@@ -1,6 +1,6 @@
 ---
 title: This site, a flight simulation in the browser
-summary: A planned instrument flight from Boston Logan to Hanscom Field and back, flown live by a flight model, autopilot and flight management system, with a glass cockpit whose instruments all read the same simulation.
+summary: A planned instrument flight from Boston Logan, flown live by a flight model, autopilot and flight management system, on to seven other cities over a night globe, with a glass cockpit whose instruments all read the same simulation.
 kind: Personal
 period: '2026'
 stack: [TypeScript, Three.js, WebGL2, GLSL, Canvas 2D, Web Workers, Astro, Vitest]
@@ -21,7 +21,9 @@ portfolio. Outside, a generic four-engine turboprop flies a planned instrument f
 from Boston Logan to Hanscom Field, over real terrain drawn as a tactical map. A first visit
 starts on Logan's runway 33L for the takeoff (or skip it). The flight climbs out, cruises
 over a waypoint for each part of the portfolio, descends, flies an approach and lands, then
-turns around for the next flight. **Read**
+turns around for the next flight. After takeoff you can fly on: to Seattle, Chicago,
+Portland (Maine), Shanghai, Beijing, Nanjing or Chifeng, on a time-compressed great-circle
+flight over a night globe, then the arrival and a circuit over that city. **Read**
 puts the portfolio back in front, with the flight as its backdrop. Scroll to a section and
 the aircraft holds over that section's waypoint until you move on.
 
@@ -56,8 +58,9 @@ Each flight is planned like an instrument flight, using real rules of thumb on r
   to climb and descend.
 - **Profile.** Top of climb from an integrated climb; top of descent for a 3° path to the
   first approach fix.
-- **Approach.** RNAV-style: initial fix at 7 NM, final approach fix at 4 NM, a 3° glide path
-  crossing the threshold at 50 ft. It is entered straight in or via a base leg depending on
+- **Approach.** RNAV-style: intermediate fix at 7 NM (further out, up to 12 NM, where
+  terrain would make the intermediate segment steeper than 3.5°, as in hilly country), final
+  approach fix at 4 NM, a 3° glide path crossing the threshold at 50 ft. It is entered straight in or via a base leg depending on
   which side the aircraft arrives from, as in an FAA terminal arrival area. The initial
   approach altitude keeps 1,000 ft above the terrain around the base leg.
 - **Time and fuel**, segment by segment: the wind triangle on every leg, and the thrust each
@@ -137,7 +140,7 @@ the rest of the site. Touch screens drag to look; the keyboard picks displays wi
 
 ## The world
 
-The world is Boston. Elevation comes from the open Terrain Tiles dataset (SRTM, USGS NED
+The first world is Boston. Elevation comes from the open Terrain Tiles dataset (SRTM, USGS NED
 and others), cut into two grids, 125 m near the route and 1.5 km out to the horizon. They
 are quantized to bytes, deflated, and decompressed in the browser with
 `DecompressionStream`, about 140 KB in all. Water is set flat and the land smoothed, so the
@@ -153,6 +156,29 @@ spirit:
 - PAPI units that turn red or white with your angle to the glide path;
 - taxiway lights, beacons, and the lights of Boston's neighbourhoods, towns and highways.
 
+## Destinations
+
+Every place is a region of its own: a local plane around its airport, real elevation (its
+own grid, 40 to 140 KB, fetched only when chosen), real runways, the lights of its towns,
+and the same five waypoints, so the page's sections work anywhere. Around a single airport
+the waypoints form a loop: out on one radial, around at 14 to 16 NM, back in on another, so
+the approach to any runway joins without a reversal. The loop's heading and direction were
+chosen per city by planning it in nine winds against the real terrain and keeping one with
+no warnings. Mountainous regions store heights on a square-root scale: fine steps on the
+low ground, coarser on the peaks. Chicago's water is Lake Michigan, 176 m up. Where the
+public runway data was out of date, I checked it: Chifeng's runway was lengthened to
+2,800 m.
+
+The flight between regions is drawn on a night globe: Natural Earth coastlines, lakes and
+borders, a graticule, and the great circle in amber. The Earth is drawn at a tenth of its
+size. The aircraft stays at the origin and the globe turns under it, so nothing needs
+precision far from the camera; every line tests the horizon in its shader instead of the
+depth buffer. From outside, the aircraft flies 40 km above the drawn globe so its curve
+shows; from the flight deck, 3.5 km, so the horizon sits in the windshield. Meanwhile the
+destination is fetched, built (its terrain in the worker) and its first flight warmed up a
+few seconds at a time, until it is descending into the city. Then it replaces the old
+region.
+
 ## The real-time loop
 
 Physics runs at a fixed 120 Hz with fourth-order Runge–Kutta, and the autopilot at 60 Hz.
@@ -162,7 +188,7 @@ can't trigger a spiral of catch-up steps, and the integrator allocates nothing p
 
 ## Tested like a simulation
 
-There are 225 tests. They check the properties that matter, not just that code runs:
+There are 254 tests. They check the properties that matter, not just that code runs:
 
 - **Physics:**
   - a trimmed aircraft stays trimmed;
@@ -181,6 +207,8 @@ There are 225 tests. They check the properties that matter, not just that code r
   - bank, stall-margin and terrain-clearance limits respected;
   - flown time and fuel close to plan.
 - **Requests:** hold, resume and direct-to.
+- **Every destination:** flat runways, clear approaches, a clean plan in the site's
+  weather, and a full circuit flown without incident.
 - **Systems:** fuel burn, gear and flap travel, and pressurization rate and differential limits.
 - **Determinism:** bit-for-bit identical runs, and the same physics at any frame rate.
 

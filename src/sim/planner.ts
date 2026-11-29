@@ -87,6 +87,8 @@ export interface Approach {
   tch: number;
   fafAltitude: number;
   iafAltitude: number;
+  /** Distance of the intermediate fix from the threshold [m]: 7 NM, more in high terrain. */
+  ifDistance: number;
 }
 
 export interface FlightPlan {
@@ -132,6 +134,9 @@ const GLIDE = 3 * DEG;
 const TCH = 50 * FT;
 const FAF_DIST = 4 * NM;
 const IF_DIST = 7 * NM;
+/** How far out the intermediate fix may move where terrain raises the approach altitudes. */
+const IF_MAX = 12 * NM;
+const MAX_INTERMEDIATE = Math.tan(3.5 * DEG);
 const IAF_OFFSET = 4 * NM;
 const ACCEL_HEIGHT = 1000 * FT;
 
@@ -268,13 +273,28 @@ export function areaMax(terrain: PlanRequest['terrain'], c: Point, radius: numbe
 /**
  * The approach to a runway end, entered from the direction of `from`. With a terrain
  * function, the initial approach altitude also keeps 1,000 ft above the terrain within
- * 2 NM of the initial segment (the base leg, or the IF on a straight-in).
+ * 2 NM of the initial segment (the base leg, or the IF on a straight-in); where that
+ * pushes it high, the intermediate fix moves out (7 NM, up to 12 NM) until the
+ * intermediate segment descends no steeper than 3.5°, as procedures in hilly country do.
  */
 export function buildApproach(runway: RunwayEnd, from: Point, terrain?: PlanRequest['terrain']): Approach {
+  const fafAltitude = roundUp(runway.elevation + TCH + FAF_DIST * Math.tan(GLIDE), 100 * FT);
+  const steep = (a: Approach) => (a.iafAltitude - fafAltitude) / (a.ifDistance - FAF_DIST) > MAX_INTERMEDIATE;
+  const standard = approachWith(runway, from, terrain, IF_DIST, fafAltitude);
+  if (!terrain || !steep(standard)) return standard;
+  // Further out only if the longer intermediate segment is clear too (no ridge under it);
+  // otherwise keep the standard one, and the plan warns about it.
+  for (let d = IF_DIST + NM; d <= IF_MAX + 1; d += NM) {
+    const a = approachWith(runway, from, terrain, d, fafAltitude);
+    if (!steep(a) && corridorMax(terrain, a.if, a.faf, 600, 300) <= fafAltitude - 500 * FT) return a;
+  }
+  return standard;
+}
+
+function approachWith(runway: RunwayEnd, from: Point, terrain: PlanRequest['terrain'] | undefined, ifDistance: number, fafAltitude: number): Approach {
   const outbound = runway.heading + Math.PI;
   const T = runway.threshold;
-  const fafAltitude = roundUp(runway.elevation + TCH + FAF_DIST * Math.tan(GLIDE), 100 * FT);
-  const ifPoint = offset(T, outbound, IF_DIST);
+  const ifPoint = offset(T, outbound, ifDistance);
   const id = `${runway.airport}${runway.ident}`;
 
   const rel = wrapPi(bearing(ifPoint, from) - outbound);
@@ -307,6 +327,7 @@ export function buildApproach(runway: RunwayEnd, from: Point, terrain?: PlanRequ
     tch: TCH,
     fafAltitude,
     iafAltitude,
+    ifDistance,
   };
 }
 
@@ -525,7 +546,7 @@ export function planFlight(req: PlanRequest): FlightPlan {
   }
   // Intermediate segment: from the initial approach altitude down to the FAF's, no steeper
   // than about 3.5°, with 500 ft of terrain clearance.
-  if ((approach.iafAltitude - approach.fafAltitude) / (IF_DIST - FAF_DIST) > Math.tan(3.5 * DEG)) {
+  if ((approach.iafAltitude - approach.fafAltitude) / (approach.ifDistance - FAF_DIST) > MAX_INTERMEDIATE + 1e-9) {
     warnings.push('Intermediate segment descent is steeper than 3.5°.');
   }
   if (corridorMax(terrain, approach.if, approach.faf, 600, 300) > approach.fafAltitude - 500 * FT) {

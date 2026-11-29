@@ -1,5 +1,6 @@
 ---
 import { profile } from '../data/profile';
+import { MUSIC } from '../scripts/audio';
 
 const year = new Date().getFullYear();
 ---
@@ -9,7 +10,8 @@ const year = new Date().getFullYear();
   <p class="colophon">
     <span>Built with <a href="https://astro.build">Astro</a> and <a href="https://threejs.org">Three.js</a>.</span>
     <span>Set in <a href="https://github.com/polarsys/b612">B612</a>, a typeface designed for Airbus cockpit displays, and IBM Plex Sans.</span>
-    <span>Map data: runways from <a href="https://ourairports.com/data/">OurAirports</a>; elevation from the <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> open dataset (Mapzen, SRTM, USGS NED). Simulated, not for navigation.</span>
+    <span>Map data: runways from <a href="https://ourairports.com/data/">OurAirports</a>; elevation from the <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> open dataset (Mapzen, SRTM, USGS NED); coastlines from <a href="https://www.naturalearthdata.com/">Natural Earth</a>. Simulated, not for navigation.</span>
+    <span>Music: “{MUSIC.title}” by {MUSIC.artist} (<a href={MUSIC.source}>incompetech.com</a>), licensed under <a href={MUSIC.licenseUrl}>Creative Commons: By Attribution 4.0</a>.</span>
     <span><a href={profile.source}>Source on GitHub</a>.</span>
   </p>
 </footer>

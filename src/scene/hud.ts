@@ -84,8 +84,11 @@ export class Hud {
     root.addEventListener('click', this.onClick);
   }
 
+  /** Follow a simulation (again, after a move to another region: its plans start from id 0 too). */
   bind(controller: SceneController, sim: FlightSimulation): void {
     this.controller = controller;
+    this.planKey = '';
+    this.legKey = '';
     this.update(controller.data(), sim);
   }
 

@@ -65,12 +65,15 @@ résumé always works no matter what the 3D is doing.
 - **Takeoff:** a session's first visit starts on Logan's runway 33L, with a skip button;
   later visits, Read and reduced motion start airborne.
 
-### Next: destinations and sound
-- After takeoff, a choice of destination: Seattle, Chicago, Portland (Maine), Shanghai,
-  Beijing, Nanjing or Chifeng. A time-compressed great-circle cruise on a world map, then the
-  arrival. Runway data for all of them is already in `src/world/data/airports.ts`.
-- Classic rock to fly to (a properly licensed track, credited, off unless chosen), and more
-  cockpit sound effects.
+### Milestone 7: destinations and sound
+- **Destinations** after takeoff: Seattle, Chicago, Portland (Maine), Shanghai, Beijing,
+  Nanjing and Chifeng, each a region with its own elevation data, runways, town lights and
+  waypoint loop (chosen per city against the terrain in nine winds).
+- **The flight between** on a night globe (Natural Earth lines, great-circle route), sped up
+  20 to 90 seconds, with the next region built and warmed up meanwhile; skippable; the
+  session remembers where you are.
+- **Music:** "Slow Burn" by Kevin MacLeod (CC BY 4.0), off unless chosen, credited.
+- Planner: in hilly country the intermediate fix moves out until the descent is 3.5° or less.
 
 ## Your turn (content only you can write)
 

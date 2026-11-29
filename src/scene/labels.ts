@@ -1,7 +1,8 @@
 import { type PerspectiveCamera, Vector3 } from 'three';
+import type { NavWorld } from '../sim/simulation';
 import type { FlightPlan } from '../sim/planner';
-import { AIRPORTS } from '../world/navdata';
-import { ROUTE } from '../world/route';
+import { SECTION_LABELS } from '../world/route';
+import { terrainHeight } from '../world/terrain';
 
 type Kind = 'section' | 'airport' | 'approach' | 'marker';
 
@@ -30,10 +31,15 @@ export class FixLabels {
   private activeIdent = '';
   private planKey = '';
 
-  constructor(private readonly root: HTMLElement) {
+  constructor(
+    private readonly root: HTMLElement,
+    world: Pick<NavWorld, 'airports' | 'route'>,
+  ) {
     root.replaceChildren();
-    for (const stop of ROUTE.slice(1)) this.fixed.push(this.make(stop.fix, 'section', stop.label, new Vector3(stop.x, 1450, stop.z)));
-    for (const a of AIRPORTS) this.fixed.push(this.make(a.ident, 'airport', a.name, new Vector3(a.x, a.elevation + 260, a.z)));
+    for (const f of world.route) {
+      this.fixed.push(this.make(f.ident, 'section', SECTION_LABELS[f.section ?? ''] ?? '', new Vector3(f.x, terrainHeight(f.x, f.z) + 1400, f.z)));
+    }
+    for (const a of world.airports) this.fixed.push(this.make(a.ident, 'airport', a.name, new Vector3(a.x, a.elevation + 260, a.z)));
   }
 
   private make(ident: string, kind: Kind, sub: string, world: Vector3): Label {
@@ -82,6 +88,11 @@ export class FixLabels {
     if (ident === this.activeIdent) return;
     this.activeIdent = ident;
     for (const l of [...this.fixed, ...this.dynamic]) l.el.classList.toggle('active', l.ident === ident);
+  }
+
+  /** Hide every label (while the globe is shown); the next update() brings them back. */
+  hide(): void {
+    for (const l of [...this.fixed, ...this.dynamic]) if (l.el.style.opacity !== '0') l.el.style.opacity = '0';
   }
 
   update(camera: PerspectiveCamera, width: number, height: number): void {

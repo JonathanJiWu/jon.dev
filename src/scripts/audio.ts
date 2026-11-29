@@ -1,11 +1,11 @@
 /**
- * The cockpit's sounds, synthesized with Web Audio (nothing to download): switch clicks,
- * on by default, and an engine sound, off by default. Both choices are remembered on this
- * device. Browsers only allow sound after the visitor interacts with the page, which a
- * click always is.
+ * The cockpit's sounds: switch clicks (on by default) and an engine sound (off by
+ * default), both synthesized with Web Audio, and music, off by default and downloaded only
+ * when chosen. Every choice is remembered on this device. Browsers only allow sound after
+ * the visitor interacts with the page, which a click always is.
  */
 
-const KEY = { clicks: 'jw:clicks', engines: 'jw:engines' };
+const KEY = { clicks: 'jw:clicks', engines: 'jw:engines', music: 'jw:music' };
 
 function stored(key: string, fallback: boolean): boolean {
   try {
@@ -24,7 +24,7 @@ function store(key: string, on: boolean): void {
   }
 }
 
-export const sound = { clicks: stored(KEY.clicks, true), engines: stored(KEY.engines, false) };
+export const sound = { clicks: stored(KEY.clicks, true), engines: stored(KEY.engines, false), music: stored(KEY.music, false) };
 
 let ctx: AudioContext | null = null;
 function audio(): AudioContext | null {
@@ -134,4 +134,56 @@ export function updateEngines(power: number, inside: boolean): void {
   engine.noise.frequency.setTargetAtTime(320 + 520 * p, t, 0.5);
   engine.propGain.gain.setTargetAtTime(0.03 + 0.06 * p, t, 0.5);
   engine.out.gain.setTargetAtTime((inside ? 0.2 : 0.12) * (0.6 + 0.4 * p), t, 0.5);
+}
+
+// Music: one licensed track (see MUSIC), looped, faded in and out.
+export const MUSIC = {
+  title: 'Slow Burn',
+  artist: 'Kevin MacLeod',
+  source: 'https://incompetech.com',
+  license: 'CC BY 4.0',
+  licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+  url: `${import.meta.env.BASE_URL.replace(/\/$/, '')}/audio/slow-burn.mp3`,
+};
+const MUSIC_VOLUME = 0.32;
+let track: HTMLAudioElement | null = null;
+let fade = 0;
+
+function fadeTo(target: number, then?: () => void): void {
+  clearInterval(fade);
+  const el = track;
+  if (!el) return;
+  fade = window.setInterval(() => {
+    const v = el.volume + Math.sign(target - el.volume) * 0.02;
+    if (Math.abs(target - el.volume) <= 0.02) {
+      el.volume = target;
+      clearInterval(fade);
+      then?.();
+    } else {
+      el.volume = Math.min(1, Math.max(0, v));
+    }
+  }, 40);
+}
+
+/** Turn the music on or off (and remember it). Returns false if the browser refused to play. */
+export async function setMusic(on: boolean): Promise<boolean> {
+  sound.music = on;
+  store(KEY.music, on);
+  if (!on) {
+    fadeTo(0, () => track?.pause());
+    return true;
+  }
+  if (!track) {
+    track = new Audio(MUSIC.url);
+    track.loop = true;
+    track.preload = 'auto';
+    track.volume = 0;
+  }
+  try {
+    await track.play();
+    fadeTo(MUSIC_VOLUME);
+    return true;
+  } catch {
+    return false;
+  }
 }

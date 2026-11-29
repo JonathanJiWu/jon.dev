@@ -1,6 +1,6 @@
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Points, ShaderMaterial } from 'three';
-import { PROJECTION, terrainHeight } from '../world/terrain';
-import { AIRPORT_LAYOUTS, ALL_RUNWAYS, onRunway, type PhysicalRunway } from './airportLayout';
+import { type RegionState, terrainHeight } from '../world/terrain';
+import { type AirportScene, onRunway, type PhysicalRunway } from './airportLayout';
 import { FOG_DENSITY } from './environment';
 import { LIGHTS_FRAG, LIGHTS_VERT } from './shaders';
 
@@ -36,12 +36,12 @@ const DEG = Math.PI / 180;
  *   flashers on the instrument runways, REILs on the others, and a PAPI at each end
  *   (four units whose colour depends on the angle they're seen from);
  * - taxiways (blue edge lights), apron floodlights, the airport beacons, terminal windows;
- * - towns, highways, and scattered houses across Boston and its suburbs.
+ * - the region's towns, highways (Boston's), and scattered houses across the land.
  *
  * The layout follows FAA practice in spirit (spacings, colours, PAPI angles) but is
  * simplified and not to any real airport's plan.
  */
-export function createGroundLights() {
+export function createGroundLights(airports: AirportScene, r: RegionState) {
   const pos: number[] = [];
   const col: number[] = [];
   const size: number[] = [];
@@ -58,9 +58,9 @@ export function createGroundLights() {
   };
   const onGround = (x: number, z: number, c: RGB, s: number, lift = 2, gain = 2.2) => add(x, terrainHeight(x, z) + lift, z, c, s, rand(), OMNI, gain);
 
-  for (const r of ALL_RUNWAYS) runwayLights(r, add, rand);
+  for (const rw of airports.runways) runwayLights(rw, add, rand);
 
-  for (const a of AIRPORT_LAYOUTS) {
+  for (const a of airports.layouts) {
     const y = a.elevation;
     for (const t of a.taxiways) {
       for (let u = -t.halfLength; u <= t.halfLength; u += 50) {
@@ -101,21 +101,22 @@ export function createGroundLights() {
   // Towns and neighbourhoods: gaussian-ish clusters of windows and streetlights, sized
   // roughly by population. Real places, approximate extents.
   const clearOfRunways = (x: number, z: number) =>
-    ALL_RUNWAYS.every((r) => Math.hypot(x - r.x, z - r.z) > r.length / 2 + 500);
-  const onLand = (x: number, z: number) => terrainHeight(x, z) > 0.5;
-  for (const [lat, lon, r, n] of TOWNS) {
-    const t = PROJECTION.toLocal({ lat, lon });
+    airports.runways.every((rw) => Math.hypot(x - rw.x, z - rw.z) > rw.length / 2 + 500);
+  const level = r.def.waterLevel;
+  const onLand = (x: number, z: number) => terrainHeight(x, z) > level + 0.5;
+  for (const [lat, lon, radius, n] of r.def.towns) {
+    const t = r.projection.toLocal({ lat, lon });
     for (let i = 0; i < n; i++) {
       const a = rand() * Math.PI * 2;
-      const d = r * Math.sqrt(-2 * Math.log(1 - rand() * 0.95)) * 0.6;
+      const d = radius * Math.sqrt(-2 * Math.log(1 - rand() * 0.95)) * 0.6;
       const x = t.x + Math.cos(a) * d;
       const z = t.z + Math.sin(a) * d;
       if (onLand(x, z) && clearOfRunways(x, z)) onGround(x, z, rand() < 0.8 ? WARM : WHITE, 3 + rand() * 3);
     }
   }
   // The highways between them, with streetlights.
-  for (const road of HIGHWAYS) {
-    const pts = road.map(([lat, lon]) => PROJECTION.toLocal({ lat, lon }));
+  for (const road of r.def.highways ?? []) {
+    const pts = road.map(([lat, lon]) => r.projection.toLocal({ lat, lon }));
     for (let i = 0; i + 1 < pts.length; i++) {
       const p0 = pts[i]!;
       const p1 = pts[i + 1]!;
@@ -128,9 +129,11 @@ export function createGroundLights() {
     }
   }
   // Scattered houses and farms across the rest of the land.
+  const [cx] = r.def.mesh.x;
+  const [cz] = r.def.mesh.z;
   for (let i = 0; i < 1600; i++) {
-    const x = -62_000 + rand() * 92_000;
-    const z = -50_000 + rand() * 80_000;
+    const x = cx - 46_000 + rand() * 92_000;
+    const z = cz - 40_000 + rand() * 80_000;
     if (onLand(x, z) && clearOfRunways(x, z)) onGround(x, z, WARM, 3.5);
   }
 
@@ -243,87 +246,3 @@ function runwayLights(r: PhysicalRunway, add: Add, rand: () => number): void {
     });
   });
 }
-
-/** [lat, lon, radius (m), lights]: Boston's neighbourhoods and the towns around it. */
-const TOWNS: readonly (readonly [number, number, number, number])[] = [
-  [42.357, -71.059, 1400, 700], // Downtown Boston
-  [42.3503, -71.081, 900, 300], // Back Bay
-  [42.3381, -71.0476, 900, 260], // South Boston
-  [42.3016, -71.0676, 1500, 380], // Dorchester
-  [42.3152, -71.0914, 1000, 250], // Roxbury
-  [42.3097, -71.1151, 900, 200], // Jamaica Plain
-  [42.375, -71.039, 700, 180], // East Boston
-  [42.3782, -71.0602, 600, 150], // Charlestown
-  [42.3736, -71.1097, 1500, 450], // Cambridge
-  [42.3876, -71.0995, 1100, 330], // Somerville
-  [42.3318, -71.1212, 1000, 250], // Brookline
-  [42.3918, -71.0328, 600, 170], // Chelsea
-  [42.4084, -71.0537, 700, 170], // Everett
-  [42.4084, -71.012, 900, 200], // Revere
-  [42.3751, -70.9828, 500, 100], // Winthrop
-  [42.4251, -71.0662, 900, 220], // Malden
-  [42.4184, -71.1062, 1000, 220], // Medford
-  [42.2529, -71.0023, 1500, 330], // Quincy
-  [42.337, -71.2092, 2000, 330], // Newton
-  [42.3709, -71.1828, 800, 170], // Watertown
-  [42.3765, -71.2356, 1200, 240], // Waltham
-  [42.4154, -71.1565, 1000, 180], // Arlington
-  [42.4473, -71.2245, 1300, 150], // Lexington
-  [42.4906, -71.276, 900, 80], // Bedford
-  [42.5048, -71.1956, 1100, 140], // Burlington
-  [42.4793, -71.1523, 1100, 180], // Woburn
-  [42.4523, -71.137, 800, 110], // Winchester
-  [42.4584, -71.0662, 700, 120], // Melrose
-  [42.4801, -71.0995, 700, 100], // Stoneham
-  [42.4648, -71.0101, 900, 120], // Saugus
-  [42.4668, -70.9495, 1300, 300], // Lynn
-  [42.4709, -70.9176, 600, 80], // Swampscott
-  [42.5195, -70.8967, 1100, 200], // Salem
-  [42.5279, -70.9287, 1300, 200], // Peabody
-  [42.5584, -70.88, 1300, 180], // Beverly
-  [42.5001, -70.8578, 700, 90], // Marblehead
-  [42.5751, -70.9301, 1000, 110], // Danvers
-  [42.5387, -71.0479, 800, 60], // Lynnfield
-  [42.5065, -71.0723, 900, 120], // Wakefield
-  [42.5257, -71.0953, 900, 110], // Reading
-  [42.5465, -71.1737, 1000, 90], // Wilmington
-  [42.5584, -71.2689, 1300, 120], // Billerica
-  [42.6107, -71.2342, 1100, 110], // Tewksbury
-  [42.6583, -71.1368, 1300, 140], // Andover
-  [42.6987, -71.1351, 1100, 110], // North Andover
-  [42.707, -71.1631, 1100, 260], // Lawrence
-  [42.7262, -71.1909, 1200, 160], // Methuen
-  [42.7762, -71.0773, 1400, 200], // Haverhill
-  [42.6334, -71.3162, 1500, 330], // Lowell
-  [42.6704, -71.302, 1100, 110], // Dracut
-  [42.5998, -71.3673, 1200, 130], // Chelmsford
-  [42.6765, -71.4245, 900, 60], // Tyngsborough
-  [42.7654, -71.4676, 1500, 250], // Nashua
-  [42.5793, -71.4378, 1100, 80], // Westford
-  [42.4604, -71.3489, 1100, 80], // Concord
-  [42.4851, -71.4328, 1100, 80], // Acton
-  [42.4259, -71.304, 900, 40], // Lincoln
-  [42.3834, -71.4162, 1100, 70], // Sudbury
-  [42.3626, -71.3614, 1000, 70], // Wayland
-  [42.3667, -71.3031, 1100, 50], // Weston
-  [42.2968, -71.2924, 1100, 120], // Wellesley
-  [42.2809, -71.2378, 1100, 120], // Needham
-  [42.2418, -71.1662, 1000, 110], // Dedham
-  [42.2495, -71.0662, 1100, 100], // Milton
-  [42.2079, -71.004, 1200, 120], // Braintree
-  [42.2181, -70.941, 1300, 140], // Weymouth
-  [42.302, -70.9078, 500, 60], // Hull
-  [42.2793, -71.4162, 1500, 220], // Framingham
-  [42.2834, -71.3495, 1100, 130], // Natick
-];
-
-/** Major highways as [lat, lon] polylines, simplified: I-93, Route 128/I-95, the Pike, Route 1, I-495, Route 3, Route 2. */
-const HIGHWAYS: readonly (readonly (readonly [number, number])[])[] = [
-  [[42.22, -71.02], [42.255, -71.03], [42.29, -71.045], [42.32, -71.056], [42.348, -71.06], [42.37, -71.064], [42.393, -71.08], [42.415, -71.1], [42.45, -71.105], [42.49, -71.112], [42.53, -71.13], [42.58, -71.16], [42.64, -71.18], [42.7, -71.195]],
-  [[42.22, -71.03], [42.23, -71.16], [42.29, -71.23], [42.34, -71.26], [42.39, -71.26], [42.44, -71.25], [42.49, -71.2], [42.51, -71.15], [42.51, -71.07], [42.53, -71.03], [42.55, -70.96]],
-  [[42.348, -71.06], [42.35, -71.1], [42.355, -71.15], [42.35, -71.2], [42.33, -71.25], [42.31, -71.32], [42.3, -71.4]],
-  [[42.39, -71.035], [42.42, -71.015], [42.47, -71.01], [42.53, -70.99], [42.58, -70.96]],
-  [[42.5, -71.5], [42.57, -71.43], [42.62, -71.33], [42.66, -71.18], [42.72, -71.13], [42.77, -71.08]],
-  [[42.49, -71.2], [42.54, -71.26], [42.59, -71.33], [42.67, -71.43]],
-  [[42.395, -71.14], [42.415, -71.17], [42.435, -71.26], [42.46, -71.35], [42.47, -71.43]],
-];

@@ -11,7 +11,8 @@ Water at or below sea level becomes a flat -8 m; land is smoothed (SIGMA, in cel
   SIGMA=1 python3 scripts/build-dem.py grid <tile_cache> <tmp>/outer 42.3656 -71.0096 \
       -160000 140000 -150000 150000 1500 8 4 -120
 
-  (args: lat0 lon0 xmin xmax zmin zmax cell zoom step offset)
+  (args: lat0 lon0 xmin xmax zmin zmax cell zoom step offset; step and offset may be
+  'auto'. WATER_LEVEL: the surface treated as water, 0 by default; Lake Michigan is 176.)
 
 Then pack them, finest first, into the container src/world/dem.ts reads ('DEM1', a count,
 then per grid a JSON header and a zlib payload, each length-prefixed):
@@ -44,7 +45,10 @@ from PIL import Image
 tiles_dir, out_prefix = sys.argv[1], sys.argv[2]
 lat0, lon0 = float(sys.argv[3]), float(sys.argv[4])
 xmin, xmax, zmin, zmax, cell = (float(v) for v in sys.argv[5:10])
-zoom = int(sys.argv[10]); step = float(sys.argv[11]); offset = float(sys.argv[12])
+zoom = int(sys.argv[10])
+# step and offset may be 'auto': linear bytes if the range allows 2 m steps, else square.
+step_arg, offset_arg = sys.argv[11], sys.argv[12]
+water_level = float(os.environ.get("WATER_LEVEL", "0"))
 
 M_LAT = 110574.0
 M_LON = 111320.0 * math.cos(math.radians(lat0))
@@ -78,6 +82,20 @@ mosaic = np.zeros(((iy1 - iy0 + 1) * 256, (ix1 - ix0 + 1) * 256))
 for ty in range(iy0, iy1 + 1):
     for tx in range(ix0, ix1 + 1):
         mosaic[(ty - iy0) * 256:(ty - iy0 + 1) * 256, (tx - ix0) * 256:(tx - ix0 + 1) * 256] = fetch(zoom, tx, ty)
+# Some tiles have void pixels (+/-32767): fill them from the mean of their valid neighbours.
+bad = (mosaic > 9000) | (mosaic < -11000)
+def box(a, r=2):
+    p = np.pad(a, r, mode="edge")
+    c = np.pad(p.cumsum(0).cumsum(1), ((1, 0), (1, 0)))
+    w = 2 * r + 1
+    return c[w:, w:] - c[:-w, w:] - c[w:, :-w] + c[:-w, :-w]
+for _ in range(50):
+    if not bad.any():
+        break
+    sums, counts = box(np.where(bad, 0.0, mosaic)), box((~bad).astype(np.float64))
+    fill = bad & (counts > 0)
+    mosaic[fill] = sums[fill] / counts[fill]
+    bad &= ~fill
 # Bilinear sample at each grid point
 LON, LAT = np.meshgrid(lons, lats)
 n = 2 ** zoom
@@ -92,7 +110,7 @@ h = (mosaic[y0, x0] * (1 - fx) * (1 - fy) + mosaic[y0, x0 + 1] * fx * (1 - fy)
 # contour is crisp. Land is smoothed (normalized convolution over land cells only) to keep
 # the large shapes and drop the sensor noise, and kept at least 1 m above the sea.
 sigma = float(os.environ.get("SIGMA", "2"))
-water = h <= 0.3
+water = h <= water_level + 0.3
 def blur(a):
     r = int(3 * sigma) + 1
     k = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2); k /= k.sum()
@@ -100,10 +118,26 @@ def blur(a):
     return np.apply_along_axis(lambda v: np.convolve(np.pad(v, r, mode="edge"), k, mode="valid"), 1, a)
 land = (~water).astype(np.float64)
 hs = blur(np.where(water, 0, h)) / np.maximum(blur(land), 1e-6)
-h = np.where(water, -8.0, np.maximum(hs, 1.0))
-q = np.clip(np.round((h - offset) / step), 0, 255).astype(np.uint8)
-print(f"grid {nx}x{nz} cell {cell} m; height {h.min():.1f}..{h.max():.1f} m; tiles {(ix1-ix0+1)*(iy1-iy0+1)}")
+h = np.where(water, water_level - 8.0, np.maximum(hs, water_level + 1.0))
+curve = None
+if step_arg == "auto":
+    offset = float(np.floor(h.min()))
+    span = float(h.max()) - offset
+    if span / 255 <= 2.0:
+        step = max(0.25, float(np.ceil(span / 255 / 0.25)) * 0.25)
+    else:
+        curve = "sq"
+        step = span * 1.0005 / (255 * 255)
+else:
+    step, offset = float(step_arg), float(offset_arg)
+if curve == "sq":
+    q = np.clip(np.round(np.sqrt(np.maximum(h - offset, 0) / step)), 0, 255).astype(np.uint8)
+else:
+    q = np.clip(np.round((h - offset) / step), 0, 255).astype(np.uint8)
+print(f"grid {nx}x{nz} cell {cell} m; height {h.min():.1f}..{h.max():.1f} m; tiles {(ix1-ix0+1)*(iy1-iy0+1)}; step {step:.4g} {curve or 'linear'}")
 header = dict(x0=xmin, z0=zmin, cell=cell, nx=nx, nz=nz, step=step, offset=offset)
+if curve:
+    header["curve"] = curve
 raw = q.tobytes()
 packed = zlib.compress(raw, 9)
 print(f"raw {len(raw)} bytes, deflated {len(packed)} bytes")

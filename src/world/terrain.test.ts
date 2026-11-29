@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { offset } from '../sim/navdata';
 import { AIRPORTS, ROUTE_FIXES } from './navdata';
-import { AIRPORT_SITES, FIELD_ELEVATION, PROJECTION, runwayFrame, terrainHeight } from './terrain';
+import { region, runwayFrame, terrainHeight } from './terrain';
+
+const { sites: AIRPORT_SITES, fieldElevation: FIELD_ELEVATION, projection: PROJECTION } = region();
 
 const NM = 1852;
 

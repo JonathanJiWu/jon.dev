@@ -2,9 +2,9 @@ import { AdditiveBlending, Color, CylinderGeometry, Group, Mesh, ShaderMaterial,
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import type { Fix } from '../sim/navdata';
 import type { FlightPlan } from '../sim/planner';
 import type { FlightSimulation } from '../sim/simulation';
-import { ROUTE_FIXES } from '../world/navdata';
 import { terrainHeight } from '../world/terrain';
 import { FOG_DENSITY } from './environment';
 import { BEAM_FRAG, BEAM_VERT } from './shaders';
@@ -39,7 +39,7 @@ function routePoints(plan: FlightPlan, fromLeg: number): number[] {
  * planned altitudes (climb, cruise, descent, approach), the active leg in magenta, a
  * hold when one is being flown, and a column of light at each of the page's fixes.
  */
-export function createRouteViz() {
+export function createRouteViz(fixes: readonly Fix[]) {
   const group = new Group();
   const resolution = new Vector2(1, 1);
 
@@ -75,9 +75,9 @@ export function createRouteViz() {
   group.add(holdLine);
 
   // A column of light at each fix that stands for a page section.
-  const beams = ROUTE_FIXES.map((fix) => {
+  const beams = fixes.map((fix) => {
     const ground = terrainHeight(fix.x, fix.z);
-    const height = 1700 - ground;
+    const height = 1700;
     const geo = new CylinderGeometry(6, 6, height, 12, 1, true);
     geo.translate(0, height / 2, 0);
     const mat = new ShaderMaterial({

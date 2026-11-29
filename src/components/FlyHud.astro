@@ -8,6 +8,16 @@
  */
 import { getCollection } from 'astro:content';
 import { profile } from '../data/profile';
+import { AIRPORT_DATA } from '../world/data/airports';
+import { REGION_ORDER, REGIONS } from '../world/regions';
+import { MUSIC } from '../scripts/audio';
+
+// Where the visitor can fly after takeoff (the scene fills in distances from wherever it is).
+const destinations = REGION_ORDER.map((id) => {
+  const def = REGIONS[id];
+  const airport = AIRPORT_DATA.find((a) => a.ident === def.airports[0])!;
+  return { id, name: def.name, where: def.where, ident: airport.ident, airport: airport.name };
+});
 
 // What the radar shows: one contact per project.
 const radar = (await getCollection('projects'))
@@ -24,7 +34,7 @@ const radar = (await getCollection('projects'))
     <p class="role">{profile.title} · {profile.focus}</p>
     <p class="about">
       You’re in the left seat of a C-130J-style cockpit. Each display holds part of my portfolio: move the mouse to look
-      around, then click a display to open it.
+      around, then click a display to open it. Destinations, in the toolbar, flies you on to other cities.
     </p>
     <div class="cta">
       <button type="button" class="btn primary" data-welcome-close>Explore the cockpit</button>
@@ -83,11 +93,47 @@ const radar = (await getCollection('projects'))
       <button type="button" data-camera="chase" aria-pressed="false">Chase</button>
       <button type="button" data-camera="orbit" aria-pressed="false">Orbit</button>
     </div>
+    <button type="button" class="tool" data-action="destinations" aria-expanded="false" aria-controls="destinations">Destinations</button>
     <button type="button" class="tool" data-action="clicks" aria-pressed="true">Clicks</button>
     <button type="button" class="tool" data-action="engines" aria-pressed="false">Engine sound</button>
+    <button type="button" class="tool" data-action="music" aria-pressed="false" aria-describedby="music-credit">Music</button>
     <button type="button" class="tool" data-hud-pause aria-pressed="false">Pause</button>
     <button type="button" class="tool" data-action="engineering" aria-pressed="false">Engineering</button>
   </div>
+
+  <section class="destinations panel" id="destinations" data-destinations aria-labelledby="dest-title" hidden>
+    <div class="dest-head">
+      <h2 id="dest-title" tabindex="-1">Where to?</h2>
+      <button type="button" class="btn-quiet" data-dest-close>Stay here</button>
+    </div>
+    <p class="dest-sub">A great-circle flight on the globe, sped up, then the arrival and a circuit over the city.</p>
+    <ul class="dest-list">
+      {
+        destinations.map((d) => (
+          <li data-dest-item={d.id}>
+            <button type="button" class="dest" data-dest={d.id}>
+              <span class="dest-name">{d.name}</span>
+              <span class="dest-where">{d.where}</span>
+              <span class="dest-ident mono">{d.ident}</span>
+              <span class="dest-airport">{d.airport}</span>
+              <span class="dest-dist mono" data-dest-dist />
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <div class="voyage panel mono" data-voyage hidden>
+    <p class="voyage-status" role="status" data-voyage-status></p>
+    <div class="voyage-bar" aria-hidden="true"><span data-voyage-bar></span></div>
+    <p class="voyage-detail" data-voyage-detail></p>
+    <button type="button" class="btn-quiet" data-skip-voyage>Skip to arrival</button>
+  </div>
+
+  <p class="music-credit" id="music-credit" data-music-credit hidden>
+    Music: “{MUSIC.title}” by {MUSIC.artist} (<a href={MUSIC.source}>incompetech.com</a>), <a href={MUSIC.licenseUrl}>{MUSIC.license}</a>
+  </p>
 
   <div class="takeoff panel mono" data-takeoff hidden>
     <p class="takeoff-status" role="status" data-takeoff-status>Departing Boston Logan</p>
@@ -465,6 +511,186 @@ const radar = (await getCollection('projects'))
   }
 
   /* What the pointer is over, beside the pointer. */
+  /* Destinations: a list over the view, beside the toolbar. */
+  .destinations {
+    position: absolute;
+    right: var(--gutter);
+    top: 6.4rem;
+    width: min(26rem, calc(100% - 2 * var(--gutter)));
+    max-height: calc(100% - 8rem);
+    overflow-y: auto;
+    padding: 0.9rem 1rem 1rem;
+  }
+
+  .destinations[hidden] {
+    display: none;
+  }
+
+  /* In the cockpit the toolbar has a third row (the display picker). */
+  :global(html[data-camera='cockpit']) .destinations {
+    top: 9.2rem;
+    max-height: calc(100% - 10.8rem);
+  }
+
+  .dest-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .destinations h2 {
+    margin: 0;
+    font-size: var(--step-1);
+    color: var(--ink);
+  }
+
+  .dest-sub {
+    margin: 0.35rem 0 0.8rem;
+    color: var(--ink-2);
+  }
+
+  .dest-list {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dest-list li[hidden] {
+    display: none;
+  }
+
+  .dest {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.05rem 0.8rem;
+    width: 100%;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: rgb(4 9 6 / 0.6);
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .dest:hover,
+  .dest:focus-visible {
+    border-color: var(--cyan);
+    background: rgb(116 201 193 / 0.08);
+  }
+
+  .dest-name {
+    font-weight: 600;
+  }
+
+  .dest-ident {
+    color: var(--amber);
+    text-align: right;
+  }
+
+  .dest-where,
+  .dest-airport {
+    color: var(--ink-3);
+    font-size: 0.85em;
+  }
+
+  .dest-airport {
+    grid-column: 1;
+  }
+
+  .dest-dist {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    align-self: end;
+    color: var(--ink-2);
+    font-size: 0.85em;
+    text-align: right;
+  }
+
+  /* A long flight: where to, how far, and a way to skip it. */
+  .voyage {
+    position: absolute;
+    left: 50%;
+    bottom: 1.25rem;
+    transform: translateX(-50%);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.35rem 1rem;
+    width: min(34rem, calc(100% - 2 * var(--gutter)));
+    padding: 0.6rem 0.75rem 0.65rem 1rem;
+    font-size: 0.8rem;
+  }
+
+  .voyage[hidden] {
+    display: none;
+  }
+
+  /* Outside views show the data strip at the bottom centre (once the flight resumes). */
+  :global(html:not([data-camera='cockpit'])) .voyage {
+    bottom: 8.4rem;
+  }
+
+  .voyage-status {
+    margin: 0;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .voyage-bar {
+    grid-column: 1 / -1;
+    height: 3px;
+    border-radius: 2px;
+    background: rgb(93 255 143 / 0.15);
+    overflow: hidden;
+  }
+
+  .voyage-bar span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--amber);
+  }
+
+  .voyage-detail {
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  .voyage [data-skip-voyage] {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  :global(html.long-haul) .plan,
+  :global(html.long-haul) .strip,
+  :global(html.long-haul) .takeoff {
+    display: none;
+  }
+
+  .music-credit {
+    position: absolute;
+    left: var(--gutter);
+    bottom: 1.25rem;
+    margin: 0;
+    max-width: 22rem;
+    color: var(--ink-3);
+    font-size: 0.72rem;
+  }
+
+  .music-credit[hidden] {
+    display: none;
+  }
+
+  .music-credit a {
+    color: var(--ink-2);
+  }
+
   /* The first visit opens on the runway: what's happening, and a way past it. */
   .takeoff {
     position: absolute;
@@ -545,8 +771,20 @@ const radar = (await getCollection('projects'))
       max-width: none;
       justify-content: center;
     }
-    .takeoff {
+    .takeoff,
+    .voyage {
       bottom: 4.6rem;
+    }
+    :global(html:not([data-camera='cockpit'])) .voyage {
+      bottom: 12.8rem;
+    }
+    .destinations,
+    :global(html[data-camera='cockpit']) .destinations {
+      top: 0.75rem;
+      max-height: calc(100% - 6rem);
+    }
+    .music-credit {
+      display: none;
     }
     :global(html:not([data-camera='cockpit'])) .takeoff {
       bottom: 12.8rem;

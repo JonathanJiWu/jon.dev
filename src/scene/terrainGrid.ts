@@ -1,3 +1,5 @@
+import type { RegionDef } from '../world/regions';
+
 /**
  * The terrain mesh's vertex grid, as plain arrays (no three.js), so it can be built in a
  * Web Worker. A separable grid: fine spacing over the strip where flights are flown,
@@ -100,14 +102,15 @@ export function buildTerrainArrays(spec: GridSpec, height: (x: number, z: number
   return { nx, nz, positions, normals, index };
 }
 
-/** The grid used by the scene, for a fine or a modest quality profile. */
-export function terrainSpec(fine: boolean): GridSpec {
+/** The grid used by the scene for a region, for a fine or a modest quality profile. */
+export function terrainSpec(fine: boolean, region: RegionDef): GridSpec {
   const step = fine ? 150 : 240;
+  // Fine over everything a flight can reach (the region says where: its airports, every
+  // approach and base leg, and the waypoint loop), then coarser out to the horizon.
+  const [cx, hx] = region.mesh.x;
+  const [cz, hz] = region.mesh.z;
   return {
-    // Fine over everything a flight can reach: Logan and Hanscom with every approach and
-    // base leg (to 15 km out), and the route's U up through the Merrimack Valley. Beyond,
-    // coarser out to the horizon.
-    x: { center: -13_500, fineHalf: 31_000, half: 90_000, step, growth: 1.05 },
-    z: { center: -11_500, fineHalf: 29_000, half: 90_000, step, growth: 1.05 },
+    x: { center: cx, fineHalf: hx, half: 90_000, step, growth: 1.05 },
+    z: { center: cz, fineHalf: hz, half: 90_000, step, growth: 1.05 },
   };
 }

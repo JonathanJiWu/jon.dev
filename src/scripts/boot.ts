@@ -7,8 +7,8 @@
  * the session; a link to a section, a software renderer or Save-Data starts in Read.
  * Everything here degrades to plain, working links.
  */
-import type { CameraMode, PortfolioProject, SceneController, ViewMode } from '../scene/types';
-import { click, setClicks, setEngines, sound, updateEngines } from './audio';
+import type { CameraMode, Destination, PortfolioProject, RegionId, SceneController, ViewMode } from '../scene/types';
+import { click, setClicks, setEngines, setMusic, sound, updateEngines } from './audio';
 
 type SceneState = 'off' | 'starting' | 'running' | 'declined' | 'unsupported' | 'error';
 type Reason = 'no-webgl2' | 'software' | 'reduced-motion' | 'save-data';
@@ -21,6 +21,9 @@ const WELCOME_KEY = 'jw:welcome';
 const BACKGROUND_KEY = 'jw:background';
 /** Set once a session has seen the takeoff from Logan; later starts are already airborne. */
 const TAKEOFF_KEY = 'jw:takeoff';
+/** The region the session is in, so a reload stays there. */
+const REGION_KEY = 'jw:region';
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 let canvas = document.querySelector<HTMLCanvasElement>('[data-scene-canvas]');
 const labels = document.querySelector<HTMLElement>('[data-scene-labels]');
@@ -292,6 +295,12 @@ function showHoverTag(info: { label: string; x: number; y: number } | null): voi
 function pressed(id: string): void {
   if (id === 'clicks') setClicks(!sound.clicks);
   else if (id === 'engines') setEngines(!sound.engines);
+  else if (id === 'music') {
+    click();
+    void setMusic(!sound.music).then(showMusic);
+    showMusic();
+    return;
+  }
   else if (id === 'efb') {
     click();
     setView('read', 'top');
@@ -305,6 +314,128 @@ function pressed(id: string): void {
 
 document.querySelectorAll('[data-action="clicks"]').forEach((b) => b.setAttribute('aria-pressed', String(sound.clicks)));
 document.querySelectorAll('[data-action="engines"]').forEach((b) => b.setAttribute('aria-pressed', String(sound.engines)));
+
+// Music: off unless chosen; a choice remembered from an earlier visit starts with the
+// first interaction (browsers don't play sound before one).
+const musicCredit = document.querySelector<HTMLElement>('[data-music-credit]');
+function showMusic(): void {
+  document.querySelectorAll('[data-action="music"]').forEach((b) => b.setAttribute('aria-pressed', String(sound.music)));
+  if (musicCredit) musicCredit.hidden = !sound.music;
+}
+showMusic();
+if (sound.music) {
+  const resume = () => void setMusic(true).then(showMusic);
+  document.addEventListener('pointerdown', resume, { once: true });
+  document.addEventListener('keydown', resume, { once: true });
+}
+
+// ---------------------------------------------------------------------------
+// Destinations: offered after the takeoff, and from the toolbar. A choice flies there
+// on the globe; a banner shows the flight and offers to skip it.
+
+const destPanel = document.querySelector<HTMLElement>('[data-destinations]');
+const REGION_IDS = [...document.querySelectorAll<HTMLElement>('[data-dest-item]')].map((li) => li.dataset.destItem!);
+const voyage = document.querySelector<HTMLElement>('[data-voyage]');
+const voyageStatus = document.querySelector<HTMLElement>('[data-voyage-status]');
+const voyageBar = document.querySelector<HTMLElement>('[data-voyage-bar]');
+const voyageDetail = document.querySelector<HTMLElement>('[data-voyage-detail]');
+const voyageSkip = document.querySelector<HTMLButtonElement>('[data-skip-voyage]');
+let voyageTimer = 0;
+let offeredDestinations = false;
+
+function formatHours(h: number): string {
+  const m = Math.round(h * 60);
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`;
+}
+
+function showDestinations(open: boolean, focus = true): void {
+  if (!destPanel) return;
+  if (open && controller) {
+    offeredDestinations = true;
+    const list = controller.destinations();
+    destPanel.querySelectorAll<HTMLElement>('[data-dest-item]').forEach((li) => {
+      const d = list.find((x) => x.id === li.dataset.destItem);
+      li.hidden = !d;
+      const dist = li.querySelector<HTMLElement>('[data-dest-dist]');
+      if (d && dist) dist.textContent = `${d.distanceKm.toLocaleString('en-US')} km · ${formatHours(d.hours)}`;
+    });
+  }
+  destPanel.hidden = !open || !controller;
+  document.querySelectorAll('[data-action="destinations"]').forEach((b) => b.setAttribute('aria-expanded', String(!destPanel.hidden)));
+  if (!destPanel.hidden && focus) destPanel.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+}
+
+function updateVoyage(): void {
+  const lh = controller?.longHaul;
+  if (!lh || !voyage) return;
+  if (voyageBar) voyageBar.style.width = `${(lh.progress * 100).toFixed(1)}%`;
+  if (voyageDetail) {
+    voyageDetail.textContent =
+      lh.progress >= 1
+        ? 'Arriving…'
+        : `${lh.remainingKm.toLocaleString('en-US')} km to go · ${formatHours(lh.remainingHours)} of flying${lh.speedup ? `, shown ${lh.speedup}× faster` : ''}`;
+  }
+}
+
+function onLongHaul(to: Destination | null): void {
+  clearInterval(voyageTimer);
+  html.classList.toggle('long-haul', !!to);
+  if (!voyage) return;
+  if (to) {
+    showDestinations(false);
+    const from = controller?.longHaul?.from ?? '';
+    if (voyageStatus) voyageStatus.textContent = `${from} → ${to.airport} · ${to.name}`;
+    if (voyageSkip) voyageSkip.hidden = false;
+    voyage.hidden = false;
+    updateVoyage();
+    voyageTimer = window.setInterval(updateVoyage, 250);
+  } else {
+    const region = controller?.region;
+    if (voyageSkip) voyageSkip.hidden = true;
+    if (voyageBar) voyageBar.style.width = '100%';
+    if (voyageStatus) voyageStatus.textContent = `Arrived · ${region ? arrivalName(region) : ''}`;
+    if (voyageDetail) voyageDetail.textContent = 'Descending for the approach. Destinations, in the toolbar, goes on from here.';
+    voyageTimer = window.setTimeout(() => {
+      voyage.hidden = true;
+    }, 7000);
+  }
+}
+
+/** "Shanghai, ZSPD", from the list rendered into the page. */
+function arrivalName(id: RegionId): string {
+  const li = destPanel?.querySelector<HTMLElement>(`[data-dest-item="${id}"]`);
+  const name = li?.querySelector('.dest-name')?.textContent ?? id;
+  const ident = li?.querySelector('.dest-ident')?.textContent ?? '';
+  return ident ? `${name} (${ident})` : name;
+}
+
+voyageSkip?.addEventListener('click', () => {
+  click(true);
+  controller?.skipLongHaul();
+});
+
+document.addEventListener('click', (e) => {
+  const t = (e.target as Element).closest<HTMLElement>('[data-dest], [data-dest-close], [data-action="destinations"]');
+  if (!t) return;
+  if (t.matches('[data-action="destinations"]')) {
+    click(true);
+    showDestinations(destPanel?.hidden === true);
+  } else if (t.matches('[data-dest-close]')) {
+    click(true);
+    showDestinations(false);
+    document.querySelector<HTMLElement>('[data-action="destinations"]')?.focus();
+  } else if (t.dataset.dest && controller) {
+    click();
+    controller.flyTo(t.dataset.dest as RegionId);
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && destPanel && !destPanel.hidden) {
+    showDestinations(false);
+    document.querySelector<HTMLElement>('[data-action="destinations"]')?.focus();
+  }
+});
 
 document.addEventListener('click', (e) => {
   const t = (e.target as Element).closest<HTMLElement>('[data-panel-close]');
@@ -339,7 +470,9 @@ function endTakeoffBanner(): void {
   if (!takeoffBanner || takeoffBanner.hidden) return;
   const hadFocus = document.activeElement === skipButton;
   takeoffBanner.hidden = true;
-  if (hadFocus) document.querySelector<HTMLElement>('[data-focus=""]')?.focus();
+  // Airborne: where to next? (Once per visit, and only in Fly.)
+  if (controller && view === 'fly' && !offeredDestinations) showDestinations(true, hadFocus);
+  else if (hadFocus) document.querySelector<HTMLElement>('[data-focus=""]')?.focus();
 }
 
 function watchTakeoff(): void {
@@ -362,8 +495,11 @@ async function start(): Promise<void> {
   if (!canvas || !labels || controller || state === 'starting') return;
   setState('starting');
   try {
-    // Boston's elevation data downloads alongside the scene's code, not after it.
-    const demData = fetch(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/data/bos.dem`)
+    // The session's region (Boston unless the visitor flew somewhere). Its elevation data
+    // downloads alongside the scene's code, not after it.
+    const saved = session(REGION_KEY);
+    const region = (saved && REGION_IDS.includes(saved) && !posterMode ? saved : 'BOS') as RegionId;
+    const demData = fetch(`${BASE}/data/${region.toLowerCase()}.dem`)
       .then((r) => (r.ok ? r.arrayBuffer() : null))
       .catch(() => null);
     const { startScene } = await import('../scene/main');
@@ -371,7 +507,7 @@ async function start(): Promise<void> {
     // session's first start in Fly is the takeoff roll at Logan; later ones (and reduced
     // motion, Read, the poster) start just airborne.
     const at = params.get('at') ?? '';
-    const takeoff = !posterMode && !reducedMotion && view === 'fly' && session(TAKEOFF_KEY) === null;
+    const takeoff = !posterMode && !reducedMotion && view === 'fly' && region === 'BOS' && session(TAKEOFF_KEY) === null;
     const startAt = /^\d{1,4}$/.test(at) ? Math.min(Number(at), 3600) : takeoff ? 0 : undefined;
     if (startAt === 0) session(TAKEOFF_KEY, '1');
     controller = await startScene({
@@ -384,7 +520,10 @@ async function start(): Promise<void> {
       reducedMotion,
       poster: posterMode,
       startAt,
+      region,
       demData,
+      onLongHaul,
+      onRegionChange: (id) => session(REGION_KEY, id),
       onFirstFrame: () => {
         setState('running');
         if (posterMode) (window as Window & { __sceneReady?: boolean }).__sceneReady = true;
@@ -461,6 +600,8 @@ document.addEventListener('click', (e) => {
     pressed('clicks');
   } else if (t.matches('[data-action="engines"]')) {
     pressed('engines');
+  } else if (t.matches('[data-action="music"]')) {
+    pressed('music');
   } else if (t.matches('[data-sim-rate]')) {
     controller?.setSimRate(Number(t.dataset.simRate));
     document.querySelectorAll('[data-sim-rate]').forEach((b) => b.setAttribute('aria-pressed', String(b === t)));

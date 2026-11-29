@@ -4,8 +4,10 @@ Jonathan Wu's portfolio, with a live flight simulation. It opens in **Fly**, in 
 seat of a C-130J-style cockpit at night whose displays hold the portfolio. Outside, a
 generic four-engine turboprop flies a planned instrument flight from Boston Logan to
 Hanscom Field and back, over real terrain drawn as a tactical map; a first visit starts
-with the takeoff from Logan's runway 33L. Chase and orbit views too, and every instrument
-reads the same simulation. **Read** is a fast, plain-HTML résumé with the flight as its backdrop.
+with the takeoff from Logan's runway 33L. After takeoff, **Destinations** flies on to
+Seattle, Chicago, Portland (Maine), Shanghai, Beijing, Nanjing or Chifeng: a sped-up
+great-circle flight over a night globe, then the arrival and a circuit there. Chase and
+orbit views too, music if you want it, and every instrument reads the same simulation. **Read** is a fast, plain-HTML résumé with the flight as its backdrop.
 Each section is a waypoint; scroll to one and the aircraft holds over it. The
 **engineering view** shows the forces, control loops and timing underneath.
 
@@ -89,14 +91,16 @@ src/
                 flightData.ts               the one snapshot every display reads
                 simulation.ts               fixed-step loop tying it together
   world/      Terrain, airports and fixes: pure functions shared by physics and graphics.
-                dem.ts, geo.ts              Boston elevation grids; lat/lon ↔ local plane
-                data/airports.ts            runways from OurAirports (generated)
+                regions.ts                  Boston and the seven destinations: airports, waypoints, towns
+                dem.ts, geo.ts              elevation grids; lat/lon ↔ local plane; great circles
+                data/airports.ts            runways from OurAirports (generated, Chifeng corrected)
   scene/      three.js rendering. Reads the simulation, never writes to it:
                 main.ts                     render loop, input, Fly/Read
                 cameraRig.ts                chase / orbit / cockpit, blended transitions
                 aircraftModel.ts, airframe.ts   the aircraft, and the shape it shares with the cockpit
                 cockpit/                    flight deck geometry and the six canvas displays
                 terrainMesh.ts, terrain.worker.ts, groundLights.ts, airportLayout.ts
+                globe.ts                    the night globe for flights between regions
                 hud.ts, routeViz.ts, labels.ts, engineering.ts
   scripts/    boot.ts: Fly/Read, section tracking, the "should this device run 3D?" decision.
   components/ Astro components (hero, sections, Fly HUD, flight plan, engineering panel…).
@@ -157,7 +161,7 @@ for example Cloudflare Pages, Netlify or Vercel.
 
 ## Testing
 
-`npm test` runs 225 tests on the simulation and the world (about 8 seconds):
+`npm test` runs 254 tests on the simulation and the world (about 15 seconds):
 
 - physics: ISA against standard tables; trimmed flight stays trimmed; coordinated turns at
   g·tan φ / V; RK4 fourth-order convergence; exact wind drift; flaps, gear and thrust lapse;
@@ -170,7 +174,9 @@ for example Cloudflare Pages, Netlify or Vercel.
 - full flights both ways in five winds: no incidents, every phase in order, touchdown in
   the touchdown zone below 360 fpm, envelope and terrain clearance, time and fuel near plan;
 - hold, resume and direct-to; systems limits; the FlightData snapshot against the state;
-- determinism, frame-rate independence, warm-up, and the terrain (flat runways, clear approaches).
+- determinism, frame-rate independence, warm-up, and the terrain (flat runways, clear approaches);
+- every destination: its elevation data, flat runways, clear approaches, a clean plan and a
+  full circuit flown without incident.
 
 ## License
 
@@ -179,4 +185,11 @@ Code: MIT (see `LICENSE`).
 Data: runways from [OurAirports](https://ourairports.com/data/) (public domain). Elevation
 in `public/data/bos.dem` is derived from the [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)
 open dataset on AWS (Mapzen; SRTM, USGS NED, ETOPO1 and other sources, see its
-attribution); `scripts/build-dem.py` rebuilds it. Simulated, not for navigation.
+attribution); `scripts/build-dem.py` rebuilds them (`public/data/*.dem`, one per region).
+Coastlines, lakes and borders on the globe (`public/data/world.bin`, from
+`scripts/build-world.py`) are from [Natural Earth](https://www.naturalearthdata.com/)
+(public domain). Simulated, not for navigation.
+
+Music: "Slow Burn" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), licensed
+under [Creative Commons: By Attribution 4.0](https://creativecommons.org/licenses/by/4.0/),
+re-encoded to 112 kbps (`public/audio/slow-burn.mp3`). It plays only when chosen.

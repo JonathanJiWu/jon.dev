@@ -1,16 +1,16 @@
 import { BoxGeometry, type BufferGeometry, Color, CylinderGeometry, Mesh, MeshStandardMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { AIRPORT_LAYOUTS } from './airportLayout';
+import type { AirportScene } from './airportLayout';
 
 /**
  * Airport buildings as plain massing: terminal, hangars and a control tower with a glass
  * cab. One merged mesh for all of them; their lit windows are in the ground lights.
  */
-export function createAirportBuildings() {
+export function createAirportBuildings(airports: AirportScene) {
   const solid: BufferGeometry[] = [];
   const glass: BufferGeometry[] = [];
 
-  for (const a of AIRPORT_LAYOUTS) {
+  for (const a of airports.layouts) {
     for (const b of a.buildings) {
       if (b.kind === 'tower') {
         const shaft = new CylinderGeometry(2.6, 3.2, b.height - 5, 10);

@@ -5,9 +5,37 @@
 import type { FlightData } from '../sim/flightData';
 import type { CameraMode } from './cameraRig';
 import type { PortfolioProject, Toggles } from './cockpit/portfolio';
+import type { RegionId } from '../world/regions';
 
 export type { CameraMode } from './cameraRig';
 export type { PortfolioProject, Toggles } from './cockpit/portfolio';
+export type { RegionId } from '../world/regions';
+
+/** A place the visitor can fly to, as the destination list shows it. */
+export interface Destination {
+  id: RegionId;
+  /** City, and where it is ('Seattle', 'Washington'). */
+  name: string;
+  where: string;
+  /** The airport: ICAO ident and name. */
+  airport: string;
+  airportName: string;
+  /** Great-circle distance from here [km], and the real flight time at a jet's cruise [h]. */
+  distanceKm: number;
+  hours: number;
+}
+
+/** A long flight between regions, in progress. */
+export interface LongHaul {
+  from: string;
+  to: Destination;
+  /** 0 … 1 along the great circle. */
+  progress: number;
+  remainingKm: number;
+  /** Real flight time left [h], and how much faster than real time it is shown. */
+  remainingHours: number;
+  speedup: number;
+}
 
 /** Fly: the 3D flight fills the screen and takes input. Read: it's the page's backdrop. */
 export type ViewMode = 'fly' | 'read';
@@ -38,6 +66,15 @@ export interface SceneController {
   readonly takingOff: boolean;
   /** Jump past the takeoff to just after it (a no-op once airborne). */
   skipTakeoff(): void;
+  /** The region being flown, and where else the visitor can go from it. */
+  readonly region: RegionId;
+  destinations(): Destination[];
+  /** Fly to another region: a time-compressed great-circle flight on the globe, then the arrival there. */
+  flyTo(id: RegionId): void;
+  /** The long flight under way, or null. */
+  readonly longHaul: LongHaul | null;
+  /** Cut the long flight short: arrive as soon as the destination is ready. */
+  skipLongHaul(): void;
   /** Stop rendering and free the GPU context. */
   dispose(): void;
 }
@@ -56,8 +93,14 @@ export interface SceneOptions {
   reducedMotion?: boolean;
   /** Start this many seconds into the flight (deterministic; for links and captures). 0: the takeoff roll. */
   startAt?: number;
-  /** The elevation file, already being fetched (boot starts it alongside the scene chunk). */
+  /** The region to start in (Boston by default). */
+  region?: RegionId;
+  /** Its elevation file, already being fetched (boot starts it alongside the scene chunk). */
   demData?: Promise<ArrayBuffer | null>;
+  /** A long flight began (with where to) or ended (null). */
+  onLongHaul?: (to: Destination | null) => void;
+  /** The scene arrived in a region. */
+  onRegionChange?: (id: RegionId) => void;
   /** Deterministic still capture for the poster and social image. */
   poster?: boolean;
   onFirstFrame?: () => void;

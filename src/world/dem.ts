@@ -2,8 +2,10 @@
  * Real ground elevation, from compact grids built from the open Terrain Tiles dataset
  * (Mapzen / AWS Open Data: SRTM, NED, ETOPO1 and others). Each grid covers a rectangle
  * of the local plane (x east, z south, metres) at one cell size, with heights packed
- * into bytes: h = offset + step × byte. Water is a flat −8 m and land is smoothed, so
- * the shoreline and the contours read cleanly on a tactical map.
+ * into bytes: h = offset + step × byte, or h = offset + step × byte² for mountainous
+ * regions ('sq': fine steps low down where the ground is flat, coarse ones on the peaks).
+ * Water is flat, 8 m below its level, and land is smoothed, so the shoreline and the
+ * contours read cleanly on a tactical map.
  *
  * The file holds several grids, finest first; sampling uses the finest one that covers
  * a point and blends into the next one near its edge, so there is no seam.
@@ -17,6 +19,8 @@ export interface DemGrid {
   nz: number;
   step: number;
   offset: number;
+  /** How bytes map to heights: linear (default) or square. */
+  curve?: 'sq';
   data: Uint8Array;
 }
 
@@ -64,7 +68,17 @@ export function sampleGrid(g: DemGrid, x: number, z: number): number | null {
   const v = fz - j;
   const d = g.data;
   const k = j * g.nx + i;
-  const b = d[k]! * (1 - u) * (1 - v) + d[k + 1]! * u * (1 - v) + d[k + g.nx]! * (1 - u) * v + d[k + g.nx + 1]! * u * v;
+  let b00 = d[k]!;
+  let b10 = d[k + 1]!;
+  let b01 = d[k + g.nx]!;
+  let b11 = d[k + g.nx + 1]!;
+  if (g.curve === 'sq') {
+    b00 *= b00;
+    b10 *= b10;
+    b01 *= b01;
+    b11 *= b11;
+  }
+  const b = b00 * (1 - u) * (1 - v) + b10 * u * (1 - v) + b01 * (1 - u) * v + b11 * u * v;
   return g.offset + g.step * b;
 }
 
@@ -77,8 +91,8 @@ function inset(g: DemGrid, x: number, z: number): number {
 
 const BLEND = 4000;
 
-/** Ground height from the finest covering grid, blended into the coarser one near its edge. */
-export function demHeight(dem: Dem, x: number, z: number): number {
+/** Ground height from the finest covering grid, blended into the coarser one near its edge; `outside` beyond them all. */
+export function demHeight(dem: Dem, x: number, z: number, outside = -8): number {
   const gs = dem.grids;
   for (let i = 0; i < gs.length; i++) {
     const g = gs[i]!;
@@ -95,5 +109,5 @@ export function demHeight(dem: Dem, x: number, z: number): number {
     }
     return h;
   }
-  return -8;
+  return outside;
 }

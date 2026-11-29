@@ -3,7 +3,8 @@
  * extracted for the airports this site flies from and to. Runway ends are the
  * published threshold positions; lengths and widths in metres, elevations in metres.
  * Chifeng's runway has no published coordinates there: it is placed on the airport
- * reference point along its designator's heading (see geo.ts). Simulated use only.
+ * reference point along its designator's heading (see terrain.ts), at its current length.
+ * Simulated use only.
  */
 export interface RunwayData {
   /** Designators of the two ends, low end first, e.g. ['04L', '22R']. */
@@ -143,6 +144,8 @@ export const AIRPORT_DATA: readonly AirportData[] = [
     lat: 42.159723,
     lon: 118.840971,
     elevation: 615.1,
-    runways: [{ ends: ['03', '21'], le: [], he: [], length: 1760, width: 45 }],
+    // OurAirports still has the old 1,760 m runway; it was lengthened to 2,800 m × 55 m
+    // (CAAC statistics, via Wikipedia's "Chifeng Yulong Airport").
+    runways: [{ ends: ['03', '21'], le: [], he: [], length: 2800, width: 55 }],
   },
 ];

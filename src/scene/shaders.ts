@@ -30,7 +30,7 @@ export const SKY_CHUNK = /* glsl */ `
   }
 `;
 
-const OUTPUT = /* glsl */ `
+export const OUTPUT = /* glsl */ `
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 `;
@@ -87,6 +87,7 @@ export const TERRAIN_FRAG = /* glsl */ `
   varying vec3 vNormal;
   uniform float uFogDensity;
   uniform float uContour;        // contour interval [m]
+  uniform float uWaterLevel;     // the water surface [m]: the sea, or a lake
   uniform float uEngineering;    // 0..1
 
   // Runways: centre (x, z) and heading as (sin, cos); half length, half width, and the
@@ -149,8 +150,9 @@ export const TERRAIN_FRAG = /* glsl */ `
 
     // A tactical map at night: near-black ground, a shade lighter with height; water darker
     // and bluer. The contour lines (below) carry the shape.
-    vec3 base = mix(vec3(0.006, 0.013, 0.009), vec3(0.014, 0.028, 0.019), smoothstep(0.0, 900.0, h));
-    float water = 1.0 - smoothstep(-0.6, 0.2, h);
+    float hw = h - uWaterLevel;
+    vec3 base = mix(vec3(0.006, 0.013, 0.009), vec3(0.014, 0.028, 0.019), smoothstep(0.0, 900.0, hw));
+    float water = 1.0 - smoothstep(-0.6, 0.2, hw);
     base = mix(base, vec3(0.003, 0.010, 0.013), water);
 
     // Pavement: aprons, taxiways (yellow centrelines), runways (markings), near airports only.
@@ -224,7 +226,7 @@ export const TERRAIN_FRAG = /* glsl */ `
     float contours = lines(hc / uContour, 1.1) * 0.16 + lines(hc / (uContour * 5.0), 1.6) * 0.42;
     vec3 lineCol = mix(vec3(0.14, 0.62, 0.30), vec3(0.30, 0.85, 0.75), uEngineering);
     col += lineCol * contours * fade * (1.0 + 0.8 * uEngineering);
-    float shore = (1.0 - smoothstep(0.0, max(fwidth(h) * 1.6, 0.05), abs(h))) * (1.0 - smoothstep(20000.0, 45000.0, dist));
+    float shore = (1.0 - smoothstep(0.0, max(fwidth(h) * 1.6, 0.05), abs(hw))) * (1.0 - smoothstep(20000.0, 45000.0, dist));
     col += vec3(0.20, 0.75, 0.62) * shore * 0.6;
 
     // The map grid: faint lines every 2 km, and a 1 km survey grid in the engineering view.
