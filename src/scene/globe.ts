@@ -281,7 +281,7 @@ export function createGlobe(lines: WorldLines, markers: readonly GlobeMarker[], 
   scene.add(group);
 
   // Stars, turning with the globe.
-  const starCount = 1400;
+  const starCount = 3600;
   const starPos = new Float32Array(starCount * 3);
   const starSize = new Float32Array(starCount);
   let seed = 7;
@@ -290,7 +290,7 @@ export function createGlobe(lines: WorldLines, markers: readonly GlobeMarker[], 
   for (let i = 0; i < starCount; i++) {
     v.set(rand() * 2 - 1, rand() * 2 - 1, rand() * 2 - 1).normalize().multiplyScalar(3);
     starPos.set([v.x, v.y, v.z], i * 3);
-    starSize[i] = 0.8 + rand() * rand() * 2.6;
+    starSize[i] = 0.7 + rand() * rand() * rand() * 3.2;
   }
   const starGeo = new BufferGeometry();
   starGeo.setAttribute('position', new BufferAttribute(starPos, 3));

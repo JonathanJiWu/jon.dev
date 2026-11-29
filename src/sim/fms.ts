@@ -21,7 +21,7 @@ import type { Systems } from './systems';
  * resuming continues the plan from the next fix.
  */
 
-export type Phase = 'takeoff' | 'climb' | 'cruise' | 'descent' | 'approach' | 'final' | 'landing' | 'parked' | 'hold';
+export type Phase = 'taxi' | 'takeoff' | 'climb' | 'cruise' | 'descent' | 'approach' | 'final' | 'landing' | 'parked' | 'hold';
 
 export interface Fma {
   thrust: 'TOGA' | 'THR CLB' | 'SPD' | 'IDLE' | 'REV' | '';

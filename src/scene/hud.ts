@@ -12,6 +12,7 @@ const KT = 0.514_444;
 
 const SECTION_OF = new Map(ROUTE.slice(1).map((s) => [s.fix, s]));
 const PHASE: Record<FlightData['phase'], string> = {
+  taxi: 'Taxiing',
   takeoff: 'Takeoff',
   climb: 'Climb',
   cruise: 'Cruise',

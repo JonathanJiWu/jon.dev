@@ -16,8 +16,10 @@ function rng(seed: number) {
 }
 
 type RGB = readonly [number, number, number];
-const WARM: RGB = [1.0, 0.72, 0.42];
 const SODIUM: RGB = [1.0, 0.55, 0.22];
+/** Towns, houses and lit windows: greens, as on a night-vision map (no white). */
+const TOWN: RGB = [0.28, 1.0, 0.42];
+const TOWN_PALE: RGB = [0.5, 1.0, 0.5];
 /** Runway and approach lights, in the night palette: a pale green where white would be. */
 const WHITE: RGB = [0.62, 1.0, 0.72];
 const EDGE: RGB = [0.7, 1.0, 0.66];
@@ -62,10 +64,20 @@ export function createGroundLights(airports: AirportScene, r: RegionState) {
 
   for (const a of airports.layouts) {
     const y = a.elevation;
+    // A light that would stand on other pavement (where taxiways join, or on a runway) is left out.
+    const inside = (p: { x: number; z: number }, q: { x: number; z: number; heading: number; halfLength: number; halfWidth: number }) => {
+      const dx = p.x - q.x;
+      const dz = p.z - q.z;
+      const u = dx * Math.sin(q.heading) - dz * Math.cos(q.heading);
+      const v = dx * Math.cos(q.heading) + dz * Math.sin(q.heading);
+      return Math.abs(u) < q.halfLength && Math.abs(v) < q.halfWidth;
+    };
+    const rects = [...a.taxiways, ...a.aprons, ...a.runways.map((rw) => ({ ...rw, halfLength: rw.length / 2, halfWidth: rw.width / 2 + 4 }))];
     for (const t of a.taxiways) {
       for (let u = -t.halfLength; u <= t.halfLength; u += 50) {
         for (const side of [-1, 1]) {
           const p = onRunway(t, u, side * (t.halfWidth + 1));
+          if (rects.some((q) => q !== t && inside(p, q))) continue;
           add(p.x, y + 0.4, p.z, BLUE, 1.5, rand(), OMNI, 1.8);
         }
       }
@@ -83,7 +95,7 @@ export function createGroundLights(airports: AirportScene, r: RegionState) {
           for (const h of [4, 9]) {
             if (rand() < 0.25) continue;
             const p = onRunway(b, u, -b.depth / 2 - 0.5);
-            add(p.x, y + h, p.z, rand() < 0.7 ? WARM : WHITE, 1.4, rand(), OMNI, 1.6);
+            add(p.x, y + h, p.z, rand() < 0.7 ? TOWN : TOWN_PALE, 1.4, rand(), OMNI, 1.6);
           }
         }
       } else if (b.kind === 'tower') {
@@ -111,7 +123,7 @@ export function createGroundLights(airports: AirportScene, r: RegionState) {
       const d = radius * Math.sqrt(-2 * Math.log(1 - rand() * 0.95)) * 0.6;
       const x = t.x + Math.cos(a) * d;
       const z = t.z + Math.sin(a) * d;
-      if (onLand(x, z) && clearOfRunways(x, z)) onGround(x, z, rand() < 0.8 ? WARM : WHITE, 3 + rand() * 3);
+      if (onLand(x, z) && clearOfRunways(x, z)) onGround(x, z, rand() < 0.8 ? TOWN : TOWN_PALE, 3 + rand() * 3, 2, 1.9);
     }
   }
   // The highways between them, with streetlights.
@@ -134,7 +146,7 @@ export function createGroundLights(airports: AirportScene, r: RegionState) {
   for (let i = 0; i < 1600; i++) {
     const x = cx - 46_000 + rand() * 92_000;
     const z = cz - 40_000 + rand() * 80_000;
-    if (onLand(x, z) && clearOfRunways(x, z)) onGround(x, z, WARM, 3.5);
+    if (onLand(x, z) && clearOfRunways(x, z)) onGround(x, z, TOWN, 3.5, 2, 1.7);
   }
 
   const n = size.length;

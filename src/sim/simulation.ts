@@ -14,6 +14,7 @@ import {
   Rk4Workspace,
   rk4Step,
   S,
+  type State,
 } from './dynamics';
 import { Fms, type Phase } from './fms';
 import { groundStep, runwayFrame } from './ground';
@@ -21,6 +22,7 @@ import { clamp, DEG, lerp, lerpAngle, wrapPi } from './math';
 import { type Airport, type Fix, type Point, type Wind, windVector } from './navdata';
 import { type FlightPlan, planFlight } from './planner';
 import { Systems } from './systems';
+import { buildTaxiPath, poseAt, speedLimit, type TaxiPath, type TaxiPose } from './taxiPath';
 
 /** Everything the simulation needs to know about the world it flies in. */
 export interface NavWorld {
@@ -45,7 +47,13 @@ export interface SimulationOptions {
   fuel?: number;
   /** Seconds to pre-simulate before the first frame (deterministic). */
   warmup?: number;
+  /** Start the first flight parked at a stand: taxi to the runway, then take off. */
+  taxi?: boolean;
 }
+
+/** Taxi: speeds on the straight and in turns [m/s], turn rate [rad/s], the pause before moving [s]. */
+/** Taxi: straight-leg and turn speeds [m/s], acceleration and braking [m/s²], turn radius [m], the wait before it starts [s]. */
+const TAXI = { speed: 12, turnSpeed: 6, accel: 0.9, decel: 0.8, radius: 28, wait: 4 };
 
 /** Interpolated pose and configuration for drawing a frame. */
 export interface RenderState {
@@ -144,6 +152,11 @@ export class FlightSimulation {
   private readonly weather: (flight: number) => Wind;
   private readonly fuelLoad: number;
   private originIndex = 0;
+  /** The taxi under way: the path, how far along it, and the pause before it starts. */
+  private taxi: { path: TaxiPath; d: number; wait: number } | null = null;
+  private readonly taxiPose: TaxiPose = { x: 0, z: 0, heading: 0 };
+  /** The first flight's taxi route, from the stand to the runway (for the scene to pave). */
+  taxiRoute: readonly Point[] | null = null;
   private accumulator = 0;
   private historyCountdown = 0;
 
@@ -159,6 +172,7 @@ export class FlightSimulation {
     this.systems = new Systems(this.params, this.fuelLoad, this.world.airports[0]!.elevation);
     this.context = createContext(this.systems.mass());
     this.startFlight();
+    if (opts.taxi) this.beginTaxi();
     if (opts.warmup) {
       const n = Math.round(opts.warmup / this.dt);
       for (let i = 0; i < n; i++) this.step();
@@ -240,6 +254,28 @@ export class FlightSimulation {
     ctx.flaps = sys.flaps;
     ctx.gear = sys.gear;
 
+    if (this.taxi) {
+      this.taxiStep();
+    } else {
+      this.flightStep(s, ctx, sys, terrain);
+    }
+
+    if (this.fms.phase === 'parked' && this.fms.parkedTime >= PARKED_SECONDS) this.nextFlight();
+
+    sys.update(this.dt, {
+      altitude: s[S.Y]!,
+      onGround: this.onGround,
+      thrust: s[S.THRUST]!,
+      landingElevation: this.plan.arrival.runway.elevation,
+      descending: ['descent', 'approach', 'final', 'landing'].includes(this.fms.phase),
+    });
+
+    this.time += this.dt;
+    this.steps++;
+    this.recordHistory();
+  }
+
+  private flightStep(s: State, ctx: FlightContext, sys: Systems, terrain: NavWorld['terrain']): void {
     if (this.steps % this.autopilotDivider === 0) {
       const apDt = this.dt * this.autopilotDivider;
       this.fms.update(apDt, s, ctx, sys, terrain);
@@ -267,20 +303,82 @@ export class FlightSimulation {
       const wheel = s[S.Y]! - this.params.gearHeight - terrain(s[S.X]!, s[S.Z]!);
       if (wheel <= 0) this.contact(wheel);
     }
+  }
 
-    if (this.fms.phase === 'parked' && this.fms.parkedTime >= PARKED_SECONDS) this.nextFlight();
+  // ---- taxi
 
-    sys.update(this.dt, {
-      altitude: s[S.Y]!,
-      onGround: this.onGround,
-      thrust: s[S.THRUST]!,
-      landingElevation: this.plan.arrival.runway.elevation,
-      descending: ['descent', 'approach', 'final', 'landing'].includes(this.fms.phase),
-    });
+  /**
+   * Park the aircraft at a stand beside the departure runway and plan its taxi: out to a
+   * parallel taxiway (on whichever side is clear of other runways), along it to the
+   * runway's end, across to the centreline, and lined up a little way down it.
+   */
+  private beginTaxi(): void {
+    const rw = this.plan.departure.runway;
+    const h = rw.heading;
+    const f = { x: Math.sin(h), z: -Math.cos(h) };
+    const r = { x: Math.cos(h), z: Math.sin(h) };
+    const T = rw.threshold;
+    const route = (side: number): Point[] => {
+      const P = (along: number, across: number) => ({ x: T.x + f.x * along + r.x * across * side, z: T.z + f.z * along + r.z * across * side });
+      return [P(40, 245), P(40, 175), P(-30, 175), P(-30, 0), P(40, 0)];
+    };
+    // Clear of every other runway: no corner of the route within 100 m of its centreline.
+    const others = this.world.airports.find((a) => a.ident === this.plan.origin.ident)?.runways.filter((e) => e !== rw && Math.abs(Math.cos(e.heading - h)) < 0.9999) ?? [];
+    const clear = (path: Point[]) =>
+      path.every((p) =>
+        others.every((e) => {
+          const len = Math.hypot(e.end.x - e.threshold.x, e.end.z - e.threshold.z) || 1;
+          const ux = (e.end.x - e.threshold.x) / len;
+          const uz = (e.end.z - e.threshold.z) / len;
+          const along = (p.x - e.threshold.x) * ux + (p.z - e.threshold.z) * uz;
+          const across = Math.abs(-(p.x - e.threshold.x) * uz + (p.z - e.threshold.z) * ux);
+          return along < -100 || along > len + 100 || across > 100;
+        }),
+      );
+    const corners = clear(route(1)) || !clear(route(-1)) ? route(1) : route(-1);
+    this.taxi = { path: buildTaxiPath(corners, TAXI.radius, TAXI.speed, TAXI.turnSpeed), d: 0, wait: TAXI.wait };
+    this.taxiRoute = corners;
+    const s = this.state;
+    const p = poseAt(this.taxi.path, 0, this.taxiPose);
+    s[S.X] = p.x;
+    s[S.Z] = p.z;
+    s[S.PSI] = p.heading;
+    s[S.V] = 0;
+    this.fms.phase = 'taxi';
+    this.prev.set(s);
+  }
 
-    this.time += this.dt;
-    this.steps++;
-    this.recordHistory();
+  /** Roll along the taxi path at a sensible speed, slowing for the turns, and stop lined up. */
+  private taxiStep(): void {
+    const t = this.taxi!;
+    const s = this.state;
+    const dt = this.dt;
+    const rw = this.plan.departure.runway;
+    s[S.Y] = rw.elevation + this.params.gearHeight;
+    s[S.GAMMA] = 0;
+    s[S.PHI] = 0;
+    s[S.ALPHA] = 0;
+    s[S.THRUST] = 0.06;
+    if (t.wait > 0) {
+      t.wait -= dt;
+      s[S.V] = 0;
+      return;
+    }
+    const want = Math.min(TAXI.speed, speedLimit(t.path, t.d, TAXI.decel) + 0.25);
+    const v = s[S.V]! + clamp(want - s[S.V]!, -TAXI.decel * 1.5 * dt, TAXI.accel * dt);
+    s[S.V] = v;
+    t.d = Math.min(t.path.length, t.d + v * dt);
+    const p = poseAt(t.path, t.d, this.taxiPose);
+    s[S.X] = p.x;
+    s[S.Z] = p.z;
+    s[S.PSI] = p.heading;
+    if (t.d >= t.path.length) {
+      // Lined up: stopped, nose down the runway, where the takeoff roll starts.
+      s[S.PSI] = rw.heading;
+      s[S.V] = 0;
+      this.taxi = null;
+      this.fms.phase = 'takeoff';
+    }
   }
 
   /** Wheels meet the ground: a landing if it's the arrival runway, otherwise an incident. */

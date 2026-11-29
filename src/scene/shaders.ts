@@ -7,7 +7,7 @@
 
 /** Fixed sizes of the terrain shader's runway and pavement arrays. */
 export const RUNWAY_SLOTS = 8;
-export const PAVE_SLOTS = 24;
+export const PAVE_SLOTS = 32;
 
 /** The sky as a function of view direction. Shared by the sky dome and by the terrain's fog. */
 export const SKY_CHUNK = /* glsl */ `
@@ -58,12 +58,22 @@ export const SKY_FRAG = /* glsl */ `
   void main() {
     vec3 d = normalize(vWorldPos - cameraPosition);
     vec3 col = skyColor(d);
-    if (uStars > 0.0 && d.y > 0.04) {
-      vec3 q = d * 260.0;
-      float h = hash13(floor(q));
-      if (h > 0.9955) {
-        float star = smoothstep(0.16, 0.0, length(fract(q) - 0.5));
-        col += vec3(0.42, 0.78, 0.55) * star * smoothstep(0.06, 0.45, d.y) * (0.3 + 0.55 * fract(h * 97.0)) * uStars;
+    if (uStars > 0.0 && d.y > -0.03) {
+      // Down to the horizon, so they show through the windscreen as well as overhead.
+      float up = smoothstep(-0.03, 0.14, d.y) * uStars;
+      // The Milky Way: a faint band of glow, and more stars along it.
+      float band = exp(-pow(dot(d, normalize(vec3(0.32, 0.55, -0.77))) / 0.2, 2.0));
+      col += vec3(0.035, 0.075, 0.055) * band * up;
+      vec3 q = d * 300.0;
+      vec3 cell = floor(q);
+      float h = hash13(cell);
+      if (h > 0.981 - 0.014 * band) {
+        // Most stars faint, a few bright; each somewhere in its cell, not on a grid.
+        float m = fract(h * 97.0);
+        float b = 0.14 + 0.95 * m * m * m;
+        vec3 at = 0.25 + 0.5 * vec3(hash13(cell + 17.0), hash13(cell + 41.0), hash13(cell + 73.0));
+        float star = smoothstep(0.13 + 0.15 * m, 0.0, length(fract(q) - at));
+        col += mix(vec3(0.38, 0.74, 0.52), vec3(0.66, 0.95, 0.78), m) * star * b * up;
       }
     }
     gl_FragColor = vec4(col, 1.0);
@@ -287,7 +297,8 @@ export const LIGHTS_VERT = /* glsl */ `
     } else {
       k *= 0.88 + 0.12 * sin(uTime * 2.3 + phase * 6.2831);
     }
-    gl_PointSize = k > 0.001 ? clamp(size * uScale / dist, 1.6, 14.0) * uPixelRatio : 0.0;
+    // Capped small: a light a few metres away is still a point, not a snowball.
+    gl_PointSize = k > 0.001 ? clamp(size * uScale / dist, 1.6, 8.0) * uPixelRatio : 0.0;
     vColor = col * k;
     vAlpha = exp(-pow(dist * uFogDensity * 0.7, 2.0));
   }

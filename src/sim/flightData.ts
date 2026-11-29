@@ -327,7 +327,7 @@ export class FlightDataBus {
     d.selectedSpeed = t.speed * Math.sqrt(air.density / ISA.rho0) * MS_TO_KT;
     d.selectedAltitude = selectedAltitude(sim) * M_TO_FT;
     const leg = plan.legs[fms.legIndex]!;
-    d.desiredTrack = magDeg(fms.phase === 'takeoff' || leg.type === 'VA' ? plan.departure.runway.heading : bearing(fms.legStart, leg), variation);
+    d.desiredTrack = magDeg(fms.phase === 'takeoff' || fms.phase === 'taxi' || leg.type === 'VA' ? plan.departure.runway.heading : bearing(fms.legStart, leg), variation);
     d.selectedCourse = magDeg(plan.arrival.runway.heading, variation);
 
     // Reference speeds
@@ -346,7 +346,7 @@ export class FlightDataBus {
     d.eteActive = fms.toActive / gs;
     let remaining = d.eteActive;
     for (let i = fms.legIndex + 1; i < plan.legs.length; i++) remaining += plan.legs[i]!.time;
-    d.eteDestination = fms.phase === 'takeoff' && gv.speed < 30 ? plan.ete : remaining;
+    d.eteDestination = (fms.phase === 'takeoff' || fms.phase === 'taxi') && gv.speed < 30 ? plan.ete : remaining;
     d.etaDestination = (d.clock + d.eteDestination) % 86_400;
     const st = sim.autopilot.status;
     d.fdBank = st.bankCmd / DEG;
@@ -397,7 +397,7 @@ export class FlightDataBus {
     const i = fms.legIndex;
     const before = i > 0 ? legs[i - 1]!.fuel : 0;
     const done = leg.length > 0 ? clamp(1 - fms.toActive / leg.length, 0, 1) : 1;
-    const plannedSoFar = fms.phase === 'takeoff' ? 0 : before + done * (leg.fuel - before);
+    const plannedSoFar = fms.phase === 'takeoff' || fms.phase === 'taxi' ? 0 : before + done * (leg.fuel - before);
     d.fuelAtDestination = Math.max(0, sys.fuel - Math.max(0, plan.tripFuel - plannedSoFar));
     d.reserveFuel = plan.reserveFuel;
     d.grossWeight = sys.mass();
@@ -426,6 +426,7 @@ function selectedAltitude(sim: FlightSimulation): number {
   const plan = sim.plan;
   const fms = sim.fms;
   switch (fms.phase) {
+    case 'taxi':
     case 'takeoff':
     case 'climb':
     case 'cruise':

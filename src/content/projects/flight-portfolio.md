@@ -19,7 +19,8 @@ Instead of describing real-time simulation, this site runs one. It opens in **Fl
 left seat of a C-130J-style cockpit at night, where each display holds part of the
 portfolio. Outside, a generic four-engine turboprop flies a planned instrument flight
 from Boston Logan to Hanscom Field, over real terrain drawn as a tactical map. A first visit
-starts on Logan's runway 33L for the takeoff (or skip it). The flight climbs out, cruises
+starts parked at a stand at Logan: the aircraft taxis out to runway 33L and takes off by
+itself (or skip it). The flight climbs out, cruises
 over a waypoint for each part of the portfolio, descends, flies an approach and lands, then
 turns around for the next flight. After takeoff you can fly on: to Seattle, Chicago,
 Portland (Maine), Shanghai, Beijing, Nanjing or Chifeng, on a time-compressed great-circle
@@ -121,22 +122,31 @@ labels it as a simplified, simulated controller.
 
 The flight deck is a second render pass in the aircraft's own frame, so the
 millimetre-scale interior and the 100 km world each get the depth precision they need.
-Its layout follows the C-130J's, under green night lighting, and each display is part of
-the portfolio:
+Its layout is taken from the C-130J main instrument panel drawing: the panel outline,
+the four head-down displays, the four avionics management units (AMUs) above them, the
+Ref Set and mode annunciator panels, the standby instruments, gear, flap and trim, all
+placed and sized from the drawing (1.786 mm per pixel), then the overhead, the centre
+console and the yokes around them. It is matte black under no flood light at all: what you
+see is lit by the displays, the legends and the switches. Each display is part of the
+portfolio:
 
-- **Primary flight display** (live attitude, tapes and heading): experience.
-- **Radar**, with a sweep and one contact per project: projects.
-- **Moving map**: about me, and the route from Shanghai to Boston.
-- **Engine and systems display** (live engine gauges): skills.
-- **Keypad units** on the console: contact, and education as a flight plan.
+- **HDD 1**, a navigation display: about me, and the route from Shanghai to Boston.
+- **HDD 2**, a log with a year tape: experience.
+- **HDD 3**, a radar with a sweep and one contact per project: projects.
+- **HDD 4**: a live primary flight display in the C-130J's style.
+- **AMUs**: contact, skills, strengths and interests.
+- **CNI-MUs** on the console: destinations, and education.
 - **Head-up display**: who this is, over live flight symbols.
-- **Annunciators** for status and the sound switches, and a **flight bag** that opens the
-  text version.
+- **Ref Set panels** on the glareshield: the site's own settings (clicks, engine sound,
+  music, view, pause, engineering view, text version, help), with the mode annunciators
+  showing their state.
 
 The view follows the mouse: still near the centre of the screen, turning further toward
-the edges. Hovering a display lights its frame and names it; clicking leans the camera in
-and opens its content as ordinary page text over the display, so it reads and links like
-the rest of the site. Touch screens drag to look; the keyboard picks displays with Tab.
+the edges. Hovering a display brightens it a quarter; clicking leans the camera in until
+the display fills the view, and the display itself turns to its detail pages, with soft
+keys to page, follow links and back out (the wheel pages too). Touch screens drag to look.
+For the keyboard, every display, key and link is a real focusable button or link laid
+over the canvas, in the panel's order.
 
 ## The world
 

@@ -19,13 +19,42 @@ const destinations = REGION_ORDER.map((id) => {
   return { id, name: def.name, where: def.where, ident: airport.ident, airport: airport.name };
 });
 
-// What the radar shows: one contact per project.
+// What the radar shows: one contact per project, with its summary and where to read more.
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const radar = (await getCollection('projects'))
   .sort((a, b) => a.data.order - b.data.order)
-  .map((p) => ({ slug: p.id, title: p.data.title, kind: p.data.kind, period: p.data.period, stack: p.data.stack }));
+  .map((p) => ({
+    slug: p.id,
+    title: p.data.title,
+    kind: p.data.kind,
+    period: p.data.period,
+    stack: p.data.stack,
+    summary: p.data.summary,
+    href: p.data.featured ? `${base}/projects/${p.id}/` : undefined,
+    links: (p.data.links ?? []).map((l) => ({ label: l.label, href: l.href })),
+  }));
+// The regions the scene can fly to, so the page can name them (arrivals, a saved region).
+const regions = destinations.map((d) => ({ id: d.id, name: d.name, ident: d.ident }));
 ---
 
 <script type="application/json" id="cockpit-projects" set:html={JSON.stringify(radar)} />
+<script type="application/json" id="cockpit-regions" set:html={JSON.stringify(regions)} />
+
+<!--
+  The flight deck for the keyboard and screen readers. The screens draw their content
+  themselves (src/scene/cockpit/); boot.ts keeps a focusable spot over each display, and
+  over the keys of the one that is open. Every word on the screens is also in Read.
+-->
+<section class="flight-deck" aria-label="Flight deck">
+  <p class="sr-only">
+    In front of the captain, the navigation display holds About; across the panel, the log display holds Experience,
+    the tactical radar holds Projects, and the first officer's display shows the live flight. Above them, four small
+    screens hold Contact, Skills, Strengths and Interests; on the centre console, two keypad units hold Destinations and
+    Education. The Ref Set panels at either end of the glareshield hold the site's settings and the flight's: open one
+    for its switches. Open a display and its keys page through it; Escape backs out.
+  </p>
+  <div class="hotspots" data-hotspots></div>
+</section>
 
 <div class="fly-hud" data-hud role="region" aria-label="Live flight">
   <section class="welcome panel" data-welcome aria-labelledby="welcome-title">
@@ -33,8 +62,9 @@ const radar = (await getCollection('projects'))
     <h1 id="welcome-title">{profile.name}</h1>
     <p class="role">{profile.title} · {profile.focus}</p>
     <p class="about">
-      You’re in the left seat of a C-130J-style cockpit. Each display holds part of my portfolio: move the mouse to look
-      around, then click a display to open it. Destinations, in the toolbar, flies you on to other cities.
+      You’re in the left seat of a C-130J flight deck. Each screen holds part of my portfolio: move the mouse to look
+      around, then click a screen to open it. The switches at the top left of the panel run the sound, the music, the views
+      and the destinations.
     </p>
     <div class="cta">
       <button type="button" class="btn primary" data-welcome-close>Explore the cockpit</button>
@@ -78,51 +108,7 @@ const radar = (await getCollection('projects'))
     <p class="status"><span data-hud="phase">—</span> · <span data-hud="eta">—</span></p>
   </div>
 
-  <div class="tools" role="toolbar" aria-label="View controls">
-    <div class="seg instruments" role="group" aria-label="Open a display" data-cockpit-only>
-      <button type="button" data-focus="" aria-pressed="true">Ahead</button>
-      <button type="button" data-focus="experience" aria-pressed="false">Experience</button>
-      <button type="button" data-focus="projects" aria-pressed="false">Projects</button>
-      <button type="button" data-focus="skills" aria-pressed="false">Skills</button>
-      <button type="button" data-focus="about" aria-pressed="false">About</button>
-      <button type="button" data-focus="contact" aria-pressed="false">Contact</button>
-      <button type="button" data-focus="education" aria-pressed="false">Education</button>
-    </div>
-    <div class="seg" role="group" aria-label="Camera">
-      <button type="button" data-camera="cockpit" aria-pressed="true">Cockpit</button>
-      <button type="button" data-camera="chase" aria-pressed="false">Chase</button>
-      <button type="button" data-camera="orbit" aria-pressed="false">Orbit</button>
-    </div>
-    <button type="button" class="tool" data-action="destinations" aria-expanded="false" aria-controls="destinations">Destinations</button>
-    <button type="button" class="tool" data-action="clicks" aria-pressed="true">Clicks</button>
-    <button type="button" class="tool" data-action="engines" aria-pressed="false">Engine sound</button>
-    <button type="button" class="tool" data-action="music" aria-pressed="false" aria-describedby="music-credit">Music</button>
-    <button type="button" class="tool" data-hud-pause aria-pressed="false">Pause</button>
-    <button type="button" class="tool" data-action="engineering" aria-pressed="false">Engineering</button>
-  </div>
-
-  <section class="destinations panel" id="destinations" data-destinations aria-labelledby="dest-title" hidden>
-    <div class="dest-head">
-      <h2 id="dest-title" tabindex="-1">Where to?</h2>
-      <button type="button" class="btn-quiet" data-dest-close>Stay here</button>
-    </div>
-    <p class="dest-sub">A great-circle flight on the globe, sped up, then the arrival and a circuit over the city.</p>
-    <ul class="dest-list">
-      {
-        destinations.map((d) => (
-          <li data-dest-item={d.id}>
-            <button type="button" class="dest" data-dest={d.id}>
-              <span class="dest-name">{d.name}</span>
-              <span class="dest-where">{d.where}</span>
-              <span class="dest-ident mono">{d.ident}</span>
-              <span class="dest-airport">{d.airport}</span>
-              <span class="dest-dist mono" data-dest-dist />
-            </button>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+  <button type="button" class="back-cockpit panel mono" data-camera-set="cockpit">◂ Cockpit</button>
 
   <div class="voyage panel mono" data-voyage hidden>
     <p class="voyage-status" role="status" data-voyage-status></p>
@@ -226,11 +212,11 @@ const radar = (await getCollection('projects'))
   /* Flight plan */
   .plan {
     position: absolute;
-    /* Below the toolbar's two rows (outside views; the cockpit hides the plan). */
-    top: 6.4rem;
+    /* Below the way back to the cockpit (outside views; the cockpit hides the plan). */
+    top: 3.6rem;
     right: var(--gutter);
     width: 21rem;
-    max-height: calc(100% - 7.4rem);
+    max-height: calc(100% - 4.6rem);
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 0.8rem 0.85rem;
@@ -445,172 +431,68 @@ const radar = (await getCollection('projects'))
     font-size: 0.78rem;
   }
 
-  /* Toolbar */
-  .tools {
-    position: absolute;
-    right: var(--gutter);
-    top: 0.75rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.4rem;
-    max-width: 30rem;
-  }
-
-  .seg {
-    display: inline-flex;
-    border: 1px solid var(--line-strong);
-    border-radius: 3px;
-    background: rgb(9 14 11 / 0.82);
-    overflow: hidden;
-  }
-
-  .seg button,
-  .tool {
-    min-height: 2.25rem;
-    padding: 0.35rem 0.75rem;
-    border: 0;
-    background: transparent;
-    color: var(--ink-2);
-    font: 0.72rem/1 var(--font-mono);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    cursor: pointer;
-  }
-
-  .tool {
-    border: 1px solid var(--line-strong);
-    border-radius: 3px;
-    background: rgb(9 14 11 / 0.82);
-  }
-
-  .seg button[aria-pressed='true'],
-  .tool[aria-pressed='true'] {
-    background: rgb(116 201 193 / 0.16);
-    color: var(--cyan);
-  }
-
-  .seg button:hover,
-  .tool:hover {
-    color: var(--ink);
-  }
-
-  .instruments {
-    display: none;
-  }
-
   /* On the flight deck the instruments carry the data: the strip and plan step aside. */
   :global(html[data-camera='cockpit']) .strip,
   :global(html[data-camera='cockpit']) .plan {
     display: none;
   }
 
-  /* While a display is open, only its panel and the picker stay. */
+  /* While a display is open, the screen has the view to itself. */
   :global(html.display-open) .welcome {
     display: none;
   }
 
-  /* What the pointer is over, beside the pointer. */
-  /* Destinations: a list over the view, beside the toolbar. */
-  .destinations {
+  /* Keyboard access: invisible spots over the displays and switches (the mouse goes to
+     the scene); a ring shows where focus is. */
+  .hotspots {
+    position: fixed;
+    inset: 0;
+    z-index: 19;
+    pointer-events: none;
+  }
+
+  .hotspots :global(.hotspot) {
     position: absolute;
-    right: var(--gutter);
-    top: 6.4rem;
-    width: min(26rem, calc(100% - 2 * var(--gutter)));
-    max-height: calc(100% - 8rem);
-    overflow-y: auto;
-    padding: 0.9rem 1rem 1rem;
-  }
-
-  .destinations[hidden] {
-    display: none;
-  }
-
-  /* In the cockpit the toolbar has a third row (the display picker). */
-  :global(html[data-camera='cockpit']) .destinations {
-    top: 9.2rem;
-    max-height: calc(100% - 10.8rem);
-  }
-
-  .dest-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  .destinations h2 {
-    margin: 0;
-    font-size: var(--step-1);
-    color: var(--ink);
-  }
-
-  .dest-sub {
-    margin: 0.35rem 0 0.8rem;
-    color: var(--ink-2);
-  }
-
-  .dest-list {
-    display: grid;
-    gap: 0.4rem;
+    left: 0;
+    top: 0;
     margin: 0;
     padding: 0;
-    list-style: none;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    color: transparent;
+    pointer-events: none;
   }
 
-  .dest-list li[hidden] {
+  .hotspots :global(.hotspot:focus-visible) {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgb(116 201 193 / 0.18);
+  }
+
+  :global(html:not([data-view='fly'])) .flight-deck {
     display: none;
   }
 
-  .dest {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 0.05rem 0.8rem;
-    width: 100%;
-    padding: 0.55rem 0.7rem;
-    border: 1px solid var(--line);
-    border-radius: 3px;
-    background: rgb(4 9 6 / 0.6);
-    color: var(--ink);
-    font: inherit;
-    text-align: left;
+  /* Outside the aircraft: the only control is the way back in. */
+  .back-cockpit {
+    position: absolute;
+    right: var(--gutter);
+    top: 0.75rem;
+    min-height: 2.25rem;
+    padding: 0.35rem 0.85rem;
+    color: var(--cyan);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
     cursor: pointer;
   }
 
-  .dest:hover,
-  .dest:focus-visible {
-    border-color: var(--cyan);
-    background: rgb(116 201 193 / 0.08);
+  :global(html[data-camera='cockpit']) .back-cockpit {
+    display: none;
   }
 
-  .dest-name {
-    font-weight: 600;
-  }
-
-  .dest-ident {
-    color: var(--amber);
-    text-align: right;
-  }
-
-  .dest-where,
-  .dest-airport {
-    color: var(--ink-3);
-    font-size: 0.85em;
-  }
-
-  .dest-airport {
-    grid-column: 1;
-  }
-
-  .dest-dist {
-    grid-column: 2;
-    grid-row: 2 / span 2;
-    align-self: end;
-    color: var(--ink-2);
-    font-size: 0.85em;
-    text-align: right;
-  }
-
+  /* What the pointer is over, beside the pointer. */
   /* A long flight: where to, how far, and a way to skip it. */
   .voyage {
     position: absolute;
@@ -738,10 +620,6 @@ const radar = (await getCollection('projects'))
     text-shadow: var(--glow);
   }
 
-  :global(html[data-camera='cockpit']) .instruments {
-    display: inline-flex;
-  }
-
   /* Narrower screens: the plan collapses, the strip and tools stack at the bottom. */
   @media (max-width: 1080px) {
     .plan {
@@ -763,25 +641,12 @@ const radar = (await getCollection('projects'))
       grid-template-columns: repeat(3, 1fr);
       gap: 0.35rem 0.6rem;
     }
-    .tools {
-      left: var(--gutter);
-      right: var(--gutter);
-      top: auto;
-      bottom: 0.8rem;
-      max-width: none;
-      justify-content: center;
-    }
     .takeoff,
     .voyage {
       bottom: 4.6rem;
     }
     :global(html:not([data-camera='cockpit'])) .voyage {
       bottom: 12.8rem;
-    }
-    .destinations,
-    :global(html[data-camera='cockpit']) .destinations {
-      top: 0.75rem;
-      max-height: calc(100% - 6rem);
     }
     .music-credit {
       display: none;
@@ -792,14 +657,6 @@ const radar = (await getCollection('projects'))
   }
 
   @media (max-width: 560px) {
-    .tools .tool[data-action='engineering'] {
-      display: none;
-    }
-    .instruments {
-      order: -1;
-      overflow-x: auto;
-      max-width: 100%;
-    }
     .welcome .about {
       display: none;
     }

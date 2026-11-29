@@ -1,15 +1,23 @@
 # jon.dev
 
 Jonathan Wu's portfolio, with a live flight simulation. It opens in **Fly**, in the left
-seat of a C-130J-style cockpit at night whose displays hold the portfolio. Outside, a
-generic four-engine turboprop flies a planned instrument flight from Boston Logan to
-Hanscom Field and back, over real terrain drawn as a tactical map; a first visit starts
-with the takeoff from Logan's runway 33L. After takeoff, **Destinations** flies on to
-Seattle, Chicago, Portland (Maine), Shanghai, Beijing, Nanjing or Chifeng: a sped-up
-great-circle flight over a night globe, then the arrival and a circuit there. Chase and
-orbit views too, music if you want it, and every instrument reads the same simulation. **Read** is a fast, plain-HTML résumé with the flight as its backdrop.
-Each section is a waypoint; scroll to one and the aircraft holds over it. The
-**engineering view** shows the forces, control loops and timing underneath.
+seat of a flight deck laid out after the C-130J main instrument panel, at night, whose
+displays hold the portfolio: About, Experience and Projects on the head-down displays,
+Contact, Skills, Strengths and Interests on the four AMUs above them. Click one and the
+view leans in until it fills the screen, and the display itself pages through the detail.
+The site's settings (clicks, engine sound, music, view, pause, engineering, text version)
+are switches on the Ref Set panels on the glareshield.
+
+Outside, a generic four-engine turboprop flies a planned instrument flight from Boston
+Logan to Hanscom Field and back, over real terrain drawn as a tactical map. A first visit
+starts parked at a stand at Logan: it taxis out to runway 33L and takes off by itself (in
+Read too). After takeoff, **Destinations** (on the console's CNI) flies on to Seattle,
+Chicago, Portland (Maine), Shanghai, Beijing, Nanjing or Chifeng: a sped-up great-circle
+flight over a night globe, then the arrival and a circuit there. Chase and orbit views
+too, music if you want it, and every instrument reads the same simulation. **Read** is a
+fast, plain-HTML résumé with the flight as its backdrop. Each section is a waypoint;
+scroll to one and the aircraft holds over it. The **engineering view** shows the forces,
+control loops and timing underneath.
 
 - Live site: <https://jonathanjiwu.github.io/jon.dev/> (once deployed, see below)
 - How the simulation works: [`src/content/projects/flight-portfolio.md`](src/content/projects/flight-portfolio.md)
@@ -46,8 +54,9 @@ Click a cockpit display to lean in to it; click its keys to press them.
 
 All the text comes from two places. You shouldn't need to touch any markup.
 
-- **`src/data/profile.ts`** holds the intro, bio, facts, skills, experience,
-  education and the robotics/teaching cards. To add a role, append to `experience`.
+- **`src/data/profile.ts`** holds the intro, bio, facts, what you're looking for, skills,
+  strengths, interests, experience (teaching and robotics included) and education. To add
+  a role, append to `experience`. The cockpit displays read the same data.
 - **`src/content/projects/*.md`** holds the projects, one Markdown file each. The
   frontmatter is validated at build time against the schema in
   `src/content.config.ts`, so a typo fails the build instead of shipping:

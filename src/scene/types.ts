@@ -6,10 +6,12 @@ import type { FlightData } from '../sim/flightData';
 import type { CameraMode } from './cameraRig';
 import type { PortfolioProject, Toggles } from './cockpit/portfolio';
 import type { RegionId } from '../world/regions';
+import type { Hotspot } from './cockpit/index';
 
 export type { CameraMode } from './cameraRig';
 export type { PortfolioProject, Toggles } from './cockpit/portfolio';
 export type { RegionId } from '../world/regions';
+export type { Hotspot } from './cockpit/index';
 
 /** A place the visitor can fly to, as the destination list shows it. */
 export interface Destination {
@@ -62,6 +64,10 @@ export interface SceneController {
   readonly paused: boolean;
   /** The live flight data: one shared object, refreshed every frame. */
   data(): FlightData;
+  /** Keyboard targets over the flight deck (CSS pixels), for the page's focusable overlay. */
+  hotspots(): Hotspot[];
+  /** A hotspot was activated: open a display, or press a key ('display|key'). */
+  activate(id: string): void;
   /** On the takeoff roll or just airborne (below ~800 ft), on the first flight. */
   readonly takingOff: boolean;
   /** Jump past the takeoff to just after it (a no-op once airborne). */
@@ -93,6 +99,8 @@ export interface SceneOptions {
   reducedMotion?: boolean;
   /** Start this many seconds into the flight (deterministic; for links and captures). 0: the takeoff roll. */
   startAt?: number;
+  /** Start parked at a stand and taxi to the runway before the takeoff (a first visit). */
+  taxi?: boolean;
   /** The region to start in (Boston by default). */
   region?: RegionId;
   /** Its elevation file, already being fetched (boot starts it alongside the scene chunk). */

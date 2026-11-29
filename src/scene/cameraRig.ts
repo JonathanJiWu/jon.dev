@@ -8,11 +8,17 @@ export type CameraMode = 'chase' | 'orbit' | 'cockpit';
 export const EYE = new Vector3(-0.55, 0.88, -11.7);
 
 const CHASE = { az: -0.35, el: 0.19, dist: 178 };
-const COCKPIT = { yaw: 0, pitch: -0.38, fov: 66 };
+/**
+ * The seated view from the left seat: turned a little right and down, toward the middle
+ * of the main panel, wide enough for all four head-down displays.
+ */
+const COCKPIT = { yaw: -0.3, pitch: -0.42, fov: 62 };
 /** Pointer look: how far the view turns at the screen's edges [rad], and the still zone. */
 const LOOK = { yaw: 1.2, up: 0.95, down: 0.7, deadZone: 0.12 };
 const TRANSITION = 1.4;
 const FOCUS_FOV = 40;
+/** How far below centre a focused display sits, as a fraction of the view's height. */
+const FOCUS_SHIFT = 0.035;
 
 const smootherstep = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 
@@ -171,7 +177,7 @@ export class CameraRig {
       const t = (a - LOOK.deadZone) / (1 - LOOK.deadZone);
       return Math.sign(v) * t * t * (3 - 2 * t);
     };
-    this.pointerYaw = -shape(nx) * LOOK.yaw;
+    this.pointerYaw = COCKPIT.yaw - shape(nx) * LOOK.yaw;
     const p = shape(ny);
     this.pointerPitch = COCKPIT.pitch + p * (p > 0 ? LOOK.up : LOOK.down);
     this.pointerActive = true;
@@ -192,13 +198,19 @@ export class CameraRig {
     this.clearFocus();
   }
 
-  /** Cockpit: lean in to face a display squarely, filling most of the view. */
+  /**
+   * Cockpit: lean in to face a display squarely, filling the view. It sits a little low
+   * in the frame, clear of the page header.
+   */
   focusOn(f: FocusTarget): void {
     const half = Math.tan(((FOCUS_FOV / 2) * Math.PI) / 180);
     const aspect = this.camera.aspect || 1;
-    const dist = Math.max(f.height / 2 / half, f.width / 2 / (half * aspect)) * 1.12;
-    const pos = f.center.clone().addScaledVector(f.normal, dist);
-    this.m.lookAt(pos, f.center, f.up);
+    // Its full height fits below the header (FOCUS_SHIFT of the view) with a sliver to spare.
+    const dist = Math.max(f.height / 2 / (half * (1 - 2 * FOCUS_SHIFT) * 0.985), f.width / 2 / (half * aspect * 0.97));
+    const lift = 2 * dist * half * FOCUS_SHIFT;
+    const at = f.center.clone().addScaledVector(f.up, lift);
+    const pos = at.clone().addScaledVector(f.normal, dist);
+    this.m.lookAt(pos, at, f.up);
     this.focus = { pos, q: new Quaternion().setFromRotationMatrix(this.m) };
   }
 

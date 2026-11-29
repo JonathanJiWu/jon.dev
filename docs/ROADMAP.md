@@ -63,7 +63,8 @@ résumé always works no matter what the 3D is doing.
   Hanscom; the city's neighbourhoods, towns and highways in lights; the route a U up the
   North Shore and the Merrimack Valley.
 - **Takeoff:** a session's first visit starts on Logan's runway 33L, with a skip button;
-  later visits, Read and reduced motion start airborne.
+  later visits, Read and reduced motion start airborne. (Milestone 8: from a stand, taxiing
+  out first, in Read too.)
 
 ### Milestone 7: destinations and sound
 - **Destinations** after takeoff: Seattle, Chicago, Portland (Maine), Shanghai, Beijing,
@@ -74,6 +75,23 @@ résumé always works no matter what the 3D is doing.
   session remembers where you are.
 - **Music:** "Slow Burn" by Kevin MacLeod (CC BY 4.0), off unless chosen, credited.
 - Planner: in hilly country the intermediate fix moves out until the descent is 3.5° or less.
+
+### Milestone 8: the flight deck, honestly
+- **The panel** laid out after the C-130J main instrument panel drawing (positions and
+  proportions at 1.786 mm per drawing pixel): four HDDs, four AMUs, the Ref Set and mode
+  annunciator panels, standby instruments, gear, flap and trim, hydraulics, the overhead,
+  the centre console with CNI-MUs and throttles, ram's-horn yokes. Matte black; no flood
+  lights, only the displays, legends and lit switches.
+- **Displays are the content:** HDD 1 About, HDD 2 Experience, HDD 3 Projects, HDD 4 a
+  C-130J-style PFD; AMUs Contact, Skills, Strengths, Interests; CNIs Destinations and
+  Education. Hover brightens a display; a click leans in until it fills the view and the
+  display pages through the detail (no pop-up panel). Keyboard: every display, key and
+  link is a focusable target over the canvas.
+- **Settings on the glareshield:** the Ref Set panels replace the toolbar (only Fly | Read
+  stays in the header).
+- **Taxi:** a first visit starts parked at a stand and taxis out (a path of straight legs
+  and arcs the aircraft follows exactly) before the takeoff, in Fly and in Read.
+- **World:** town and house lights in greens, more stars and a faint Milky Way.
 
 ## Your turn (content only you can write)
 

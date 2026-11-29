@@ -129,7 +129,36 @@ function autoSides(runways: readonly RunwaySite[]): { side: number; apron: boole
   return out;
 }
 
-export function buildAirportScene(r: RegionState, airports: readonly Airport[]): AirportScene {
+/** A taxi route to pave: corner points from a stand to a runway (see FlightSimulation.taxiRoute). */
+export interface TaxiRoute {
+  ident: string;
+  route: readonly { x: number; z: number }[];
+}
+
+/**
+ * Pave a taxi route: each leg as a taxiway strip, run past its corners so the turns are
+ * paved, and an apron around the stand it starts from.
+ */
+function paveRoute(route: TaxiRoute['route'], taxiways: GroundRect[], aprons: GroundRect[]): void {
+  route.slice(1).forEach((b, i) => {
+    const a = route[i]!;
+    const len = Math.hypot(b.x - a.x, b.z - a.z);
+    if (len < 1) return;
+    taxiways.push({
+      x: (a.x + b.x) / 2,
+      z: (a.z + b.z) / 2,
+      heading: Math.atan2(b.x - a.x, -(b.z - a.z)),
+      halfLength: len / 2 + TAXIWAY_HALF_WIDTH,
+      halfWidth: TAXIWAY_HALF_WIDTH,
+    });
+  });
+  // The stand: the aircraft starts there facing its first leg, the apron behind and around it.
+  const [s, n] = [route[0]!, route[1]!];
+  const heading = Math.atan2(n.x - s.x, -(n.z - s.z));
+  aprons.push({ x: s.x - Math.sin(heading) * 8, z: s.z + Math.cos(heading) * 8, heading, halfLength: 30, halfWidth: 34 });
+}
+
+export function buildAirportScene(r: RegionState, airports: readonly Airport[], taxi: TaxiRoute | null = null): AirportScene {
   let atlasCell = 0;
   const designators: string[] = [];
   const layouts = r.sites.map((site): AirportLayout => {
@@ -177,6 +206,7 @@ export function buildAirportScene(r: RegionState, airports: readonly Airport[]):
       }
       return { ...rw, elevation, ends };
     });
+    if (taxi?.ident === site.ident) paveRoute(taxi.route, taxiways, aprons);
 
     return { ident: site.ident, name: site.name, x: site.x, z: site.z, elevation, runways, taxiways, aprons, buildings };
   });

@@ -121,6 +121,29 @@ function runUntil(sim: FlightSimulation, done: () => boolean, maxSeconds: number
   while (!done() && sim.time - t0 < maxSeconds) sim.step();
 }
 
+describe('a first visit: parked at a stand', () => {
+  it('taxis to the runway, lines up, and takes off', () => {
+    const sim = new FlightSimulation({ world: WORLD, taxi: true });
+    const rw = sim.plan.departure.runway;
+    expect(sim.phase).toBe('taxi');
+    expect(sim.taxiRoute!.length).toBeGreaterThan(3);
+    runUntil(sim, () => sim.phase !== 'taxi', 180);
+    expect(sim.phase).toBe('takeoff');
+    expect(sim.time).toBeLessThan(110);
+    expect(sim.time).toBeGreaterThan(40);
+    // Lined up at the route's end, on the centreline, nose down the runway.
+    const s = sim.state;
+    const end = sim.taxiRoute!.at(-1)!;
+    expect(Math.hypot(s[S.X]! - end.x, s[S.Z]! - end.z)).toBeLessThan(0.01);
+    const across = (end.x - rw.threshold.x) * Math.cos(rw.heading) + (end.z - rw.threshold.z) * Math.sin(rw.heading);
+    expect(Math.abs(across)).toBeLessThan(0.01);
+    expect(s[S.PSI]).toBeCloseTo(rw.heading, 6);
+    runUntil(sim, () => sim.phase === 'parked', 2400);
+    expect(sim.incidents).toBe(0);
+    expect(sim.fms.touchdown).not.toBeNull();
+  });
+});
+
 describe('requests from the page', () => {
   it('defers a hold requested on the runway until safely airborne, then holds there', () => {
     const sim = new FlightSimulation({ world: WORLD });

@@ -43,7 +43,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (posterMode) html.classList.add('poster-mode');
 html.dataset.camera = view === 'fly' ? 'cockpit' : 'chase';
 
-const panels = [...document.querySelectorAll<HTMLElement>('[data-panel]')];
+
 const hoverTag = document.querySelector<HTMLElement>('[data-hover-tag]');
 let panelTimer = 0;
 
@@ -205,7 +205,7 @@ function setView(next: ViewMode, target?: string): void {
     if (!controller && state !== 'starting') void start();
     else if (controller) setCamera(controller.cameraMode);
   } else if (changed) {
-    showPanel(null);
+    onDisplay(null);
     controller?.setCamera('chase');
     setCamera('chase');
     controller?.followSection(activeId);
@@ -237,8 +237,6 @@ function setCamera(mode: CameraMode): void {
     }
   }
   html.dataset.camera = mode;
-  hud?.querySelectorAll<HTMLButtonElement>('[data-camera]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.camera === mode)));
-  hud?.querySelectorAll<HTMLButtonElement>('[data-focus]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.focus === '')));
 }
 
 function setPaused(p: boolean): void {
@@ -261,20 +259,23 @@ function readProjects(): PortfolioProject[] {
   }
 }
 
-/** Show the panel for a display once the camera has leaned in (or hide them all). */
-function showPanel(id: string | null): void {
+/**
+ * A display opened (or closed): the screen itself shows the content. A keyboard user who
+ * opened it lands on its softkeys once the camera has leaned in.
+ */
+let keyboardOpen = false;
+function onDisplay(id: string | null): void {
   clearTimeout(panelTimer);
-  for (const p of panels) p.hidden = true;
   html.classList.toggle('display-open', !!id);
-  hud?.querySelectorAll<HTMLButtonElement>('[data-focus]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.focus || null) === id)));
-  const panel = id ? panels.find((p) => p.dataset.panel === id) : null;
-  if (!panel) return;
+  if (!id || !keyboardOpen) return;
+  keyboardOpen = false;
   panelTimer = window.setTimeout(
     () => {
-      panel.hidden = false;
-      panel.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+      syncHotspots();
+      const target = hotspotLayer?.querySelector<HTMLElement>(`[data-hotspot="${id}|next"]`) ?? hotspotLayer?.querySelector<HTMLElement>(`[data-hotspot^="${id}|"]`);
+      target?.focus({ preventScroll: true });
     },
-    reducedMotion ? 0 : 650,
+    reducedMotion ? 50 : 1500,
   );
 }
 
@@ -291,29 +292,48 @@ function showHoverTag(info: { label: string; x: number; y: number } | null): voi
   hoverTag.style.top = `${info.y + 18}px`;
 }
 
-/** A key on a display or a toolbar switch. */
+/** A switch on the flight deck, a softkey, or a link on a display. */
 function pressed(id: string): void {
-  if (id === 'clicks') setClicks(!sound.clicks);
-  else if (id === 'engines') setEngines(!sound.engines);
-  else if (id === 'music') {
+  if (id.startsWith('link:')) {
     click();
-    void setMusic(!sound.music).then(showMusic);
-    showMusic();
+    const href = id.slice(5);
+    if (href.startsWith('mailto:') || href.startsWith('/')) location.href = href;
+    else window.open(href, '_blank', 'noopener');
     return;
   }
-  else if (id === 'efb') {
-    click();
-    setView('read', 'top');
-    return;
+  switch (id) {
+    case 'clicks':
+      setClicks(!sound.clicks);
+      break;
+    case 'engines':
+      setEngines(!sound.engines);
+      break;
+    case 'music':
+      void setMusic(!sound.music).then(() => {
+        showMusic();
+        controller?.setToggles({ music: sound.music });
+      });
+      break;
+    case 'pause':
+      setPaused(!(controller?.paused ?? false));
+      break;
+    case 'engineering':
+      setEngineering(!engineering);
+      break;
+    case 'text':
+      click();
+      setView('read', 'top');
+      return;
+    case 'help':
+      html.classList.remove('welcome-closed');
+      break;
+    case 'page':
+      click(true);
+      return;
   }
   click();
-  controller?.setToggles({ clicks: sound.clicks, engines: sound.engines });
-  document.querySelectorAll('[data-action="clicks"]').forEach((b) => b.setAttribute('aria-pressed', String(sound.clicks)));
-  document.querySelectorAll('[data-action="engines"]').forEach((b) => b.setAttribute('aria-pressed', String(sound.engines)));
+  controller?.setToggles({ clicks: sound.clicks, engines: sound.engines, music: sound.music });
 }
-
-document.querySelectorAll('[data-action="clicks"]').forEach((b) => b.setAttribute('aria-pressed', String(sound.clicks)));
-document.querySelectorAll('[data-action="engines"]').forEach((b) => b.setAttribute('aria-pressed', String(sound.engines)));
 
 // Music: off unless chosen; a choice remembered from an earlier visit starts with the
 // first interaction (browsers don't play sound before one).
@@ -333,8 +353,15 @@ if (sound.music) {
 // Destinations: offered after the takeoff, and from the toolbar. A choice flies there
 // on the globe; a banner shows the flight and offers to skip it.
 
-const destPanel = document.querySelector<HTMLElement>('[data-destinations]');
-const REGION_IDS = [...document.querySelectorAll<HTMLElement>('[data-dest-item]')].map((li) => li.dataset.destItem!);
+/** The regions, rendered into the page: their ids (to check a saved one) and names. */
+const REGIONS: { id: string; name: string; ident: string }[] = (() => {
+  try {
+    return JSON.parse(document.getElementById('cockpit-regions')?.textContent ?? '[]');
+  } catch {
+    return [];
+  }
+})();
+const REGION_IDS = REGIONS.map((r) => r.id);
 const voyage = document.querySelector<HTMLElement>('[data-voyage]');
 const voyageStatus = document.querySelector<HTMLElement>('[data-voyage-status]');
 const voyageBar = document.querySelector<HTMLElement>('[data-voyage-bar]');
@@ -348,21 +375,11 @@ function formatHours(h: number): string {
   return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`;
 }
 
-function showDestinations(open: boolean, focus = true): void {
-  if (!destPanel) return;
-  if (open && controller) {
-    offeredDestinations = true;
-    const list = controller.destinations();
-    destPanel.querySelectorAll<HTMLElement>('[data-dest-item]').forEach((li) => {
-      const d = list.find((x) => x.id === li.dataset.destItem);
-      li.hidden = !d;
-      const dist = li.querySelector<HTMLElement>('[data-dest-dist]');
-      if (d && dist) dist.textContent = `${d.distanceKm.toLocaleString('en-US')} km · ${formatHours(d.hours)}`;
-    });
-  }
-  destPanel.hidden = !open || !controller;
-  document.querySelectorAll('[data-action="destinations"]').forEach((b) => b.setAttribute('aria-expanded', String(!destPanel.hidden)));
-  if (!destPanel.hidden && focus) destPanel.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+/** After the takeoff, lean in to the keypad unit that lists the destinations. */
+function offerDestinations(): void {
+  if (!controller || offeredDestinations) return;
+  offeredDestinations = true;
+  controller.focusDisplay('destinations');
 }
 
 function updateVoyage(): void {
@@ -382,7 +399,6 @@ function onLongHaul(to: Destination | null): void {
   html.classList.toggle('long-haul', !!to);
   if (!voyage) return;
   if (to) {
-    showDestinations(false);
     const from = controller?.longHaul?.from ?? '';
     if (voyageStatus) voyageStatus.textContent = `${from} → ${to.airport} · ${to.name}`;
     if (voyageSkip) voyageSkip.hidden = false;
@@ -394,19 +410,17 @@ function onLongHaul(to: Destination | null): void {
     if (voyageSkip) voyageSkip.hidden = true;
     if (voyageBar) voyageBar.style.width = '100%';
     if (voyageStatus) voyageStatus.textContent = `Arrived · ${region ? arrivalName(region) : ''}`;
-    if (voyageDetail) voyageDetail.textContent = 'Descending for the approach. Destinations, in the toolbar, goes on from here.';
+    if (voyageDetail) voyageDetail.textContent = 'Descending for the approach. The DESTINATIONS switch, top left on the panel, goes on from here.';
     voyageTimer = window.setTimeout(() => {
       voyage.hidden = true;
     }, 7000);
   }
 }
 
-/** "Shanghai, ZSPD", from the list rendered into the page. */
+/** "Shanghai (ZSPD)", from the list rendered into the page. */
 function arrivalName(id: RegionId): string {
-  const li = destPanel?.querySelector<HTMLElement>(`[data-dest-item="${id}"]`);
-  const name = li?.querySelector('.dest-name')?.textContent ?? id;
-  const ident = li?.querySelector('.dest-ident')?.textContent ?? '';
-  return ident ? `${name} (${ident})` : name;
+  const r = REGIONS.find((x) => x.id === id);
+  return r ? `${r.name} (${r.ident})` : id;
 }
 
 voyageSkip?.addEventListener('click', () => {
@@ -414,39 +428,65 @@ voyageSkip?.addEventListener('click', () => {
   controller?.skipLongHaul();
 });
 
-document.addEventListener('click', (e) => {
-  const t = (e.target as Element).closest<HTMLElement>('[data-dest], [data-dest-close], [data-action="destinations"]');
-  if (!t) return;
-  if (t.matches('[data-action="destinations"]')) {
-    click(true);
-    showDestinations(destPanel?.hidden === true);
-  } else if (t.matches('[data-dest-close]')) {
-    click(true);
-    showDestinations(false);
-    document.querySelector<HTMLElement>('[data-action="destinations"]')?.focus();
-  } else if (t.dataset.dest && controller) {
-    click();
-    controller.flyTo(t.dataset.dest as RegionId);
-  }
-});
+// ---------------------------------------------------------------------------
+// Keyboard access to the flight deck: a focusable element over each display and switch
+// (invisible to the mouse, which goes to the scene), kept in place as the view moves.
 
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && destPanel && !destPanel.hidden) {
-    showDestinations(false);
-    document.querySelector<HTMLElement>('[data-action="destinations"]')?.focus();
-  }
-});
+const hotspotLayer = document.querySelector<HTMLElement>('[data-hotspots]');
+const hotspotEls = new Map<string, HTMLElement>();
 
-document.addEventListener('click', (e) => {
-  const t = (e.target as Element).closest<HTMLElement>('[data-panel-close]');
-  if (!t) return;
-  click(true);
-  controller?.focusDisplay(null);
-});
+function syncHotspots(): void {
+  if (!hotspotLayer) return;
+  const spots = controller && view === 'fly' && state === 'running' ? controller.hotspots() : [];
+  const seen = new Set<string>();
+  let prev: HTMLElement | null = null;
+  for (const h of spots) {
+    if (h.w < 2 || h.h < 2 || h.x > innerWidth || h.y > innerHeight || h.x + h.w < 0 || h.y + h.h < 0) continue;
+    seen.add(h.id);
+    let el = hotspotEls.get(h.id);
+    if (!el) {
+      el = h.href ? document.createElement('a') : document.createElement('button');
+      if (h.href) {
+        (el as HTMLAnchorElement).href = h.href.startsWith('/') || h.href.startsWith('mailto:') ? h.href : h.href;
+        if (!h.href.startsWith('mailto:') && !h.href.startsWith('/')) {
+          (el as HTMLAnchorElement).target = '_blank';
+          (el as HTMLAnchorElement).rel = 'noopener';
+        }
+      } else {
+        (el as HTMLButtonElement).type = 'button';
+        el.addEventListener('click', () => {
+          if (h.kind === 'display') keyboardOpen = true;
+          controller?.activate(h.id);
+        });
+      }
+      el.className = `hotspot ${h.kind}`;
+      el.dataset.hotspot = h.id;
+      el.setAttribute('aria-label', h.label);
+      hotspotEls.set(h.id, el);
+    }
+    // Keep the DOM order (the Tab order) the same as the scene's.
+    if (prev ? prev.nextSibling !== el : hotspotLayer.firstChild !== el) {
+      if (prev) prev.after(el);
+      else hotspotLayer.prepend(el);
+    }
+    prev = el;
+    if (h.pressed === undefined) el.removeAttribute('aria-pressed');
+    else if (el.getAttribute('aria-pressed') !== String(h.pressed)) el.setAttribute('aria-pressed', String(h.pressed));
+    el.style.transform = `translate(${h.x.toFixed(1)}px, ${h.y.toFixed(1)}px)`;
+    el.style.width = `${h.w.toFixed(1)}px`;
+    el.style.height = `${h.h.toFixed(1)}px`;
+  }
+  for (const [id, el] of hotspotEls) {
+    if (seen.has(id)) continue;
+    el.remove();
+    hotspotEls.delete(id);
+  }
+}
+window.setInterval(syncHotspots, 200);
 
 // Toolbar buttons click too.
 document.addEventListener('pointerdown', (e) => {
-  if ((e.target as Element).closest('[data-focus], [data-camera], [data-hud-pause], [data-welcome-close]')) click(true);
+  if ((e.target as Element).closest('[data-camera-set], [data-welcome-close]')) click(true);
 });
 
 // The engine sound follows the power levers.
@@ -471,17 +511,25 @@ function endTakeoffBanner(): void {
   const hadFocus = document.activeElement === skipButton;
   takeoffBanner.hidden = true;
   // Airborne: where to next? (Once per visit, and only in Fly.)
-  if (controller && view === 'fly' && !offeredDestinations) showDestinations(true, hadFocus);
-  else if (hadFocus) document.querySelector<HTMLElement>('[data-focus=""]')?.focus();
+  if (controller && view === 'fly' && !offeredDestinations) {
+    if (hadFocus) keyboardOpen = true;
+    offerDestinations();
+  }
 }
 
 function watchTakeoff(): void {
   if (!takeoffBanner || !controller?.takingOff) return;
-  const plan = controller.data().plan;
-  if (takeoffStatus) takeoffStatus.textContent = `Departing ${plan.origin.ident} · runway ${plan.departure.runway.ident}`;
+  const status = () => {
+    const d = controller!.data();
+    const rw = d.plan.departure.runway.ident;
+    const text = d.phase === 'taxi' ? `Taxiing to runway ${rw} · ${d.plan.origin.ident}` : `Departing ${d.plan.origin.ident} · runway ${rw}`;
+    if (takeoffStatus && takeoffStatus.textContent !== text) takeoffStatus.textContent = text;
+  };
+  status();
   takeoffBanner.hidden = false;
   takeoffTimer = window.setInterval(() => {
     if (!controller?.takingOff) endTakeoffBanner();
+    else status();
   }, 300);
 }
 
@@ -504,11 +552,12 @@ async function start(): Promise<void> {
       .catch(() => null);
     const { startScene } = await import('../scene/main');
     // ?at=600 starts ten minutes into the flight (clamped to an hour). Otherwise a
-    // session's first start in Fly is the takeoff roll at Logan; later ones (and reduced
-    // motion, Read, the poster) start just airborne.
+    // session's first start (Fly or Read) is parked at a stand at Logan: it taxis out and
+    // takes off by itself. Later ones (and reduced motion, the poster) start just airborne.
     const at = params.get('at') ?? '';
-    const takeoff = !posterMode && !reducedMotion && view === 'fly' && region === 'BOS' && session(TAKEOFF_KEY) === null;
-    const startAt = /^\d{1,4}$/.test(at) ? Math.min(Number(at), 3600) : takeoff ? 0 : undefined;
+    const atTime = /^\d{1,4}$/.test(at);
+    const takeoff = !atTime && !posterMode && !reducedMotion && region === 'BOS' && session(TAKEOFF_KEY) === null;
+    const startAt = atTime ? Math.min(Number(at), 3600) : takeoff ? 0 : undefined;
     if (startAt === 0) session(TAKEOFF_KEY, '1');
     controller = await startScene({
       canvas,
@@ -520,6 +569,7 @@ async function start(): Promise<void> {
       reducedMotion,
       poster: posterMode,
       startAt,
+      taxi: takeoff,
       region,
       demData,
       onLongHaul,
@@ -535,9 +585,9 @@ async function start(): Promise<void> {
       },
       onCameraChange: setCamera,
       projects: readProjects(),
-      toggles: { clicks: sound.clicks, engines: sound.engines },
+      toggles: { clicks: sound.clicks, engines: sound.engines, music: sound.music },
       onFocusDisplay: (id) => {
-        showPanel(id);
+        onDisplay(id);
         if (id) click();
       },
       onHover: showHoverTag,
@@ -582,7 +632,7 @@ function setEngineering(on: boolean): void {
 
 document.addEventListener('click', (e) => {
   const t = (e.target as Element).closest<HTMLElement>(
-    '[data-view-set], [data-action], [data-sim-rate], [data-camera], [data-focus], [data-hud-pause], [data-welcome-close], a[href^="#"]',
+    '[data-view-set], [data-action], [data-sim-rate], [data-camera-set], [data-hud-pause], [data-welcome-close], a[href^="#"]',
   );
   if (!t) return;
   if (t.matches('[data-view-set]')) {
@@ -605,12 +655,11 @@ document.addEventListener('click', (e) => {
   } else if (t.matches('[data-sim-rate]')) {
     controller?.setSimRate(Number(t.dataset.simRate));
     document.querySelectorAll('[data-sim-rate]').forEach((b) => b.setAttribute('aria-pressed', String(b === t)));
-  } else if (t.matches('[data-camera]')) {
-    const mode = t.dataset.camera as CameraMode;
+  } else if (t.matches('[data-camera-set]')) {
+    // (Not [data-camera]: <html> carries that, so it would match every click.)
+    const mode = t.dataset.cameraSet as CameraMode;
     controller?.setCamera(mode);
     setCamera(mode);
-  } else if (t.matches('[data-focus]')) {
-    controller?.focusDisplay(t.dataset.focus || null);
   } else if (t.matches('[data-hud-pause]')) {
     setPaused(!(controller?.paused ?? false));
   } else if (t.matches('[data-welcome-close]')) {

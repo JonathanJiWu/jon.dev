@@ -24,7 +24,7 @@ import { createAircraft } from './aircraftModel';
 import { buildAirportScene } from './airportLayout';
 import { createAirportBuildings } from './airportModels';
 import { CameraRig, type CameraMode } from './cameraRig';
-import { createCockpit } from './cockpit/index';
+import { type ClickResult, createCockpit } from './cockpit/index';
 import type { Toggles } from './cockpit/portfolio';
 import { EngineeringView } from './engineering';
 import { SUN_DIR } from './environment';
@@ -85,12 +85,13 @@ interface RegionWorld {
  * Make a region the active one and build it. Its first flight is warmed up by `warmup`
  * seconds here; an arrival is warmed up a little at a time afterwards (see arrived()).
  */
-async function buildRegion(def: RegionDef, dem: Dem | null, warmup: number, fine: boolean): Promise<RegionWorld> {
+async function buildRegion(def: RegionDef, dem: Dem | null, warmup: number, fine: boolean, taxi = false): Promise<RegionWorld> {
   setRegion(def, dem);
   const state = region();
   const world = buildWorld(state);
-  const sim = new FlightSimulation({ world, warmup });
-  const airports = buildAirportScene(state, world.airports);
+  const sim = new FlightSimulation({ world, warmup, taxi });
+  // A flight that starts at a stand has its taxi route paved.
+  const airports = buildAirportScene(state, world.airports, sim.taxiRoute ? { ident: sim.plan.origin.ident, route: sim.taxiRoute } : null);
   const terrain = await createTerrain(fine, state, dem, airports);
   return {
     def,
@@ -149,10 +150,11 @@ export async function startScene(opts: SceneOptions): Promise<SceneController> {
 
   // The ground has to be in place before the flight plans its altitudes over it. The
   // poster is a fixed moment on final approach into Logan; a visit starts just after
-  // lift-off, unless it asks for the takeoff roll (startAt 0).
+  // lift-off, unless it asks for the takeoff roll (startAt 0) or, on a first visit, to
+  // start parked at a stand and taxi out first.
   const startDef = REGIONS[opts.poster ? 'BOS' : (opts.region ?? 'BOS')];
   const startDem = await loadDem(startDef, startDef.id === (opts.region ?? 'BOS') ? opts.demData : undefined);
-  let current = await buildRegion(startDef, startDem, opts.startAt ?? (opts.poster ? POSTER_AT : 36), fine);
+  let current = await buildRegion(startDef, startDem, opts.startAt ?? (opts.poster ? POSTER_AT : 36), fine, !!opts.taxi && !opts.poster);
   let sim = current.sim;
   let bus = new FlightDataBus(sim);
   const pose = createRenderState();
@@ -189,7 +191,16 @@ export async function startScene(opts: SceneOptions): Promise<SceneController> {
   rig.reducedMotion = !!opts.reducedMotion;
   const engineering = new EngineeringView(opts.panel);
   scene.add(engineering.group);
-  const toggles: Toggles = { clicks: opts.toggles?.clicks ?? true, engines: opts.toggles?.engines ?? false };
+  const toggles: Toggles = {
+    clicks: opts.toggles?.clicks ?? true,
+    engines: opts.toggles?.engines ?? false,
+    music: opts.toggles?.music ?? false,
+    paused: false,
+    engineering: false,
+    view: 'cockpit',
+    rate: 1,
+    hold: false,
+  };
   const cockpit = createCockpit(renderer, { projects: opts.projects ?? [], toggles });
   const hud = opts.hud ? new Hud(opts.hud) : null;
 
@@ -265,7 +276,45 @@ export async function startScene(opts: SceneOptions): Promise<SceneController> {
       focused = null;
     }
     cockpit.clearHover();
+    cockpit.setFocused(focused);
     opts.onFocusDisplay?.(focused);
+  }
+
+  /** A switch on the flight deck: the scene's own here, the rest to the page. */
+  function press(id: string): void {
+    if (id.startsWith('dest:')) {
+      setFocus(null);
+      flyTo(id.slice(5) as RegionId);
+    } else if (id === 'view') {
+      const next = CAMERA_MODES[(CAMERA_MODES.indexOf(rig.mode) + 1) % CAMERA_MODES.length]!;
+      controller.setCamera(next);
+      opts.onCameraChange?.(next);
+    } else if (id === 'dest') {
+      setFocus('destinations');
+    } else if (id === 'hold') {
+      controller.toggleHold();
+    } else if (id === 'rate') {
+      controller.setSimRate(simRate >= 4 ? 1 : simRate * 2);
+    } else if (id === 'skip') {
+      if (longHaul) controller.skipLongHaul();
+      else controller.skipTakeoff();
+    } else if (id === 'home') {
+      sim.resume();
+    } else if (id === 'reset') {
+      setFocus(null);
+      rig.reset();
+    }
+    // The page plays the click, and handles sound, music, pause, the engineering view,
+    // the text version and links.
+    opts.onPress?.(id);
+  }
+
+  function handle(r: ClickResult | null): void {
+    if (!r) return;
+    if (r.action === 'focus') setFocus(r.id);
+    else if (r.action === 'unfocus') setFocus(null);
+    else if (r.action === 'press') press(r.id);
+    else if (r.action === 'page') opts.onPress?.('page');
   }
 
   // The mouse steers the view in the cockpit, and anything under it lights up.
@@ -328,15 +377,22 @@ export async function startScene(opts: SceneOptions): Promise<SceneController> {
       const rect = canvas.getBoundingClientRect();
       const x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       const y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-      const hit = cockpit.click(x, y, sim, focused);
-      if (hit?.action === 'focus') setFocus(hit.id);
-      else if (hit?.action === 'unfocus') setFocus(null);
-      else if (hit?.action === 'press') opts.onPress?.(hit.id);
+      handle(cockpit.click(x, y, focused));
     }
   }
+  let wheelPage = 0;
   function onWheel(e: WheelEvent): void {
     if (!flying()) return;
     e.preventDefault();
+    // On an open display the wheel turns its pages; elsewhere it zooms.
+    if (focused) {
+      wheelPage += e.deltaY;
+      if (Math.abs(wheelPage) > 60) {
+        if (cockpit.turnPage(Math.sign(wheelPage))) opts.onPress?.('page');
+        wheelPage = 0;
+      }
+      return;
+    }
     rig.zoom(Math.exp(Math.max(-100, Math.min(100, e.deltaY)) * 0.0015));
   }
   function onKey(e: KeyboardEvent): void {
@@ -396,6 +452,7 @@ export async function startScene(opts: SceneOptions): Promise<SceneController> {
     labels = new FixLabels(opts.labels, next.world);
     labels.setPlan(sim.plan);
     lastFlight = sim.flight;
+    cockpit.setDestinations(controller.destinations(), mainAirport(next.def).ident);
     engUniform = next.terrain.material.uniforms.uEngineering!;
     next.routeViz.setEngineering(engineeringOn);
     hud?.bind(controller, sim);
@@ -678,6 +735,13 @@ export async function startScene(opts: SceneOptions): Promise<SceneController> {
       hud.update(data, sim);
     }
 
+    // The panel's switches show the state of things.
+    const hold = !!(sim.fms.hold || sim.fms.pendingHold);
+    if (toggles.paused !== paused || toggles.view !== rig.mode || toggles.rate !== simRate || toggles.hold !== hold || toggles.engineering !== engineeringOn) {
+      Object.assign(toggles, { paused, view: rig.mode, rate: simRate, hold, engineering: engineeringOn });
+      cockpit.refreshToggles();
+    }
+
     renderer.autoClear = true;
     renderer.render(scene, camera);
     if (inside > 0.02) {
@@ -713,7 +777,7 @@ export async function startScene(opts: SceneOptions): Promise<SceneController> {
   canvas.addEventListener('webglcontextlost', onContextLost);
 
   function takingOff(): boolean {
-    return !longHaul && sim.flight === 0 && (sim.phase === 'takeoff' || (sim.phase === 'climb' && sim.fms.wheelHeight < TAKEOFF_DONE_HEIGHT));
+    return !longHaul && sim.flight === 0 && (sim.phase === 'taxi' || sim.phase === 'takeoff' || (sim.phase === 'climb' && sim.fms.wheelHeight < TAKEOFF_DONE_HEIGHT));
   }
 
   const controller: SceneController = {
@@ -778,9 +842,18 @@ export async function startScene(opts: SceneOptions): Promise<SceneController> {
     get takingOff() {
       return takingOff();
     },
+    hotspots() {
+      if (view !== 'fly' || rig.mode !== 'cockpit' || rig.inside < 0.9 || longHaul) return [];
+      return cockpit.hotspots(width, height);
+    },
+    activate(id) {
+      const [display, key] = id.split('|');
+      if (!key) setFocus(display === focused ? null : display!);
+      else handle(cockpit.key(display!, key));
+    },
     skipTakeoff() {
       if (!takingOff()) return;
-      sim.fastForward(180, () => !takingOff());
+      sim.fastForward(300, () => !takingOff());
       rig.jump();
     },
     get region() {
@@ -826,6 +899,7 @@ export async function startScene(opts: SceneOptions): Promise<SceneController> {
     },
   };
   hud?.bind(controller, sim);
+  cockpit.setDestinations(controller.destinations(), mainAirport(current.def).ident);
 
   raf = requestAnimationFrame(frame);
   return controller;

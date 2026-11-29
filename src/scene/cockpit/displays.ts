@@ -4,6 +4,9 @@ import { toMagnetic } from '../../sim/navdata';
 import type { FlightSimulation } from '../../sim/simulation';
 import { terrainHeight } from '../../world/terrain';
 
+/** The display font draws a curly apostrophe like an accent (I´M): use a straight one. */
+export const plainQuotes = (s: string): string => s.replace(/[\u2018\u2019]/g, "'");
+
 /**
  * The glass cockpit's displays, drawn with Canvas 2D into textures. Each reads only the
  * frame's FlightData (and the plan it points to), so every display agrees with every
@@ -53,14 +56,19 @@ export abstract class Display {
   abstract readonly interval: number;
   private last = -Infinity;
 
+  /**
+   * `width` and `height` are the drawing units; the canvas has `scale` pixels per unit
+   * (2 for the displays that are read close up, so text stays sharp when zoomed in).
+   */
   constructor(
     readonly id: string,
     readonly width: number,
     readonly height: number,
+    readonly scale = 1,
   ) {
     this.canvas = document.createElement('canvas');
-    this.canvas.width = width;
-    this.canvas.height = height;
+    this.canvas.width = Math.round(width * scale);
+    this.canvas.height = Math.round(height * scale);
     this.g = this.canvas.getContext('2d')!;
     this.texture = new CanvasTexture(this.canvas);
     this.texture.colorSpace = SRGBColorSpace;
@@ -71,6 +79,7 @@ export abstract class Display {
   update(d: FlightData, sim: FlightSimulation, now: number): void {
     if (now - this.last < this.interval) return;
     this.last = now;
+    this.g.setTransform(this.scale, 0, 0, this.scale, 0, 0);
     this.draw(d, sim);
     this.texture.needsUpdate = true;
   }
@@ -94,7 +103,7 @@ export abstract class Display {
     g.font = `${weight} ${size}px ${FONT}`;
     g.textAlign = align;
     g.textBaseline = 'middle';
-    g.fillText(s, x, y);
+    g.fillText(plainQuotes(s), x, y);
   }
 
   protected clear(): void {
