@@ -311,9 +311,13 @@ html.poster-mode .skip-link {
  * Without JavaScript there is only Read. */
 
 html:not(.js) .fly-hud,
-html:not([data-view='fly']) .fly-hud,
-html:not(.js) .cockpit-panels,
-html:not([data-view='fly']) .cockpit-panels {
+html:not([data-view='fly']) .fly-hud {
+  display: none;
+}
+
+/* In Fly the flight deck's displays carry the sections: the header keeps only Fly | Read. */
+html.js[data-view='fly'] .site-header .nav-wide,
+html.js[data-view='fly'] .site-header .nav-narrow {
   display: none;
 }
 
