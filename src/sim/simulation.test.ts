@@ -130,8 +130,9 @@ describe('requests from the page', () => {
     expect(sim.phase).toBe('hold');
     expect(sim.fms.wheelHeight).toBeGreaterThan(250);
     // Fly to the fix and settle into the orbit.
-    runFor(sim, 360);
     const hold = sim.fms.hold!;
+    runUntil(sim, () => sim.distanceTo(hold.fix) < hold.radius + NM, 900);
+    runFor(sim, 240);
     expect(hold.fix.ident).toBe('TEACH');
     expect(Math.abs(sim.distanceTo(hold.fix) - hold.radius)).toBeLessThan(200);
     expect(Math.abs(sim.state[S.Y]! - hold.altitude)).toBeLessThan(15);

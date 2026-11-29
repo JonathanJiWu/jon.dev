@@ -6,8 +6,8 @@
  */
 
 /** Fixed sizes of the terrain shader's runway and pavement arrays. */
-export const RUNWAY_SLOTS = 4;
-export const PAVE_SLOTS = 16;
+export const RUNWAY_SLOTS = 8;
+export const PAVE_SLOTS = 24;
 
 /** The sky as a function of view direction. Shared by the sky dome and by the terrain's fog. */
 export const SKY_CHUNK = /* glsl */ `
@@ -211,14 +211,17 @@ export const TERRAIN_FRAG = /* glsl */ `
       vec3 toP = vWorldPos - uLandingLightPos;
       float dl = length(toP);
       float cone = smoothstep(0.93, 0.985, dot(toP / dl, uLandingLightDir));
-      col += (base + vec3(0.01, 0.02, 0.014)) * vec3(0.85, 1.0, 0.88) * (16.0 * uLandingLight * cone / (1.0 + dl * dl / 14400.0)) * max(n.y, 0.0);
+      col += (base + vec3(0.01, 0.02, 0.014)) * vec3(0.85, 1.0, 0.88) * (9.0 * uLandingLight * cone / (1.0 + dl * dl / 14400.0)) * max(n.y, 0.0);
     }
 
     // Contour lines from height, per pixel: minor every uContour, major every 5, and the
     // shoreline brightest. This is the map: green lines on black.
     float density = fwidth(h / uContour);
     float fade = (1.0 - smoothstep(0.35, 0.9, density)) * (1.0 - smoothstep(14000.0, 38000.0, dist)) * (1.0 - paved) * (1.0 - water);
-    float contours = lines(h / uContour, 1.1) * 0.16 + lines(h / (uContour * 5.0), 1.6) * 0.42;
+    // (Offset a little: the elevation data is quantized, and a flat lake sitting exactly on a
+    // contour level would otherwise fill in solid.)
+    float hc = h + 0.37;
+    float contours = lines(hc / uContour, 1.1) * 0.16 + lines(hc / (uContour * 5.0), 1.6) * 0.42;
     vec3 lineCol = mix(vec3(0.14, 0.62, 0.30), vec3(0.30, 0.85, 0.75), uEngineering);
     col += lineCol * contours * fade * (1.0 + 0.8 * uEngineering);
     float shore = (1.0 - smoothstep(0.0, max(fwidth(h) * 1.6, 0.05), abs(h))) * (1.0 - smoothstep(20000.0, 45000.0, dist));

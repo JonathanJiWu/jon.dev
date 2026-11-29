@@ -35,8 +35,8 @@ import {
  *   Area: straight-in, or via a left or right base IAF;
  * - timing: the wind triangle on every leg; fuel by phase, plus a 45-minute reserve.
  *
- * The airports, fixes, procedures and weather are fictional. These are not real
- * procedures and must not be used for navigation.
+ * The runways may be real, but the fixes, procedures and weather are made up. These are
+ * not real procedures and must not be used for navigation.
  */
 
 export const NM = 1852;

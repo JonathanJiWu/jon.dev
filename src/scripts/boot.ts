@@ -19,6 +19,8 @@ const posterMode = params.has('poster');
 const VIEW_KEY = 'jw:view';
 const WELCOME_KEY = 'jw:welcome';
 const BACKGROUND_KEY = 'jw:background';
+/** Set once a session has seen the takeoff from Logan; later starts are already airborne. */
+const TAKEOFF_KEY = 'jw:takeoff';
 
 let canvas = document.querySelector<HTMLCanvasElement>('[data-scene-canvas]');
 const labels = document.querySelector<HTMLElement>('[data-scene-labels]');
@@ -326,11 +328,52 @@ setInterval(() => {
 // ---------------------------------------------------------------------------
 // Scene lifecycle
 
+// The first visit opens on the runway: a banner says so, with a way past it.
+const takeoffBanner = document.querySelector<HTMLElement>('[data-takeoff]');
+const takeoffStatus = document.querySelector<HTMLElement>('[data-takeoff-status]');
+const skipButton = document.querySelector<HTMLButtonElement>('[data-skip-takeoff]');
+let takeoffTimer = 0;
+
+function endTakeoffBanner(): void {
+  clearInterval(takeoffTimer);
+  if (!takeoffBanner || takeoffBanner.hidden) return;
+  const hadFocus = document.activeElement === skipButton;
+  takeoffBanner.hidden = true;
+  if (hadFocus) document.querySelector<HTMLElement>('[data-focus=""]')?.focus();
+}
+
+function watchTakeoff(): void {
+  if (!takeoffBanner || !controller?.takingOff) return;
+  const plan = controller.data().plan;
+  if (takeoffStatus) takeoffStatus.textContent = `Departing ${plan.origin.ident} · runway ${plan.departure.runway.ident}`;
+  takeoffBanner.hidden = false;
+  takeoffTimer = window.setInterval(() => {
+    if (!controller?.takingOff) endTakeoffBanner();
+  }, 300);
+}
+
+skipButton?.addEventListener('click', () => {
+  click(true);
+  controller?.skipTakeoff();
+  endTakeoffBanner();
+});
+
 async function start(): Promise<void> {
   if (!canvas || !labels || controller || state === 'starting') return;
   setState('starting');
   try {
+    // Boston's elevation data downloads alongside the scene's code, not after it.
+    const demData = fetch(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/data/bos.dem`)
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .catch(() => null);
     const { startScene } = await import('../scene/main');
+    // ?at=600 starts ten minutes into the flight (clamped to an hour). Otherwise a
+    // session's first start in Fly is the takeoff roll at Logan; later ones (and reduced
+    // motion, Read, the poster) start just airborne.
+    const at = params.get('at') ?? '';
+    const takeoff = !posterMode && !reducedMotion && view === 'fly' && session(TAKEOFF_KEY) === null;
+    const startAt = /^\d{1,4}$/.test(at) ? Math.min(Number(at), 3600) : takeoff ? 0 : undefined;
+    if (startAt === 0) session(TAKEOFF_KEY, '1');
     controller = await startScene({
       canvas,
       labels,
@@ -340,8 +383,8 @@ async function start(): Promise<void> {
       initialSection: activeId,
       reducedMotion,
       poster: posterMode,
-      // ?at=600 starts ten minutes into the flight (clamped to an hour).
-      startAt: /^\d{1,4}$/.test(params.get('at') ?? '') ? Math.min(Number(params.get('at')), 3600) : undefined,
+      startAt,
+      demData,
       onFirstFrame: () => {
         setState('running');
         if (posterMode) (window as Window & { __sceneReady?: boolean }).__sceneReady = true;
@@ -363,6 +406,8 @@ async function start(): Promise<void> {
     });
     if (sound.engines) setEngines(true);
     setPaused(controller.paused);
+    // Only a start on the runway gets the banner (a start just airborne is still "taking off").
+    if (startAt === 0) watchTakeoff();
   } catch (err) {
     console.error('Scene failed to start:', err);
     controller = null;
@@ -373,6 +418,7 @@ async function start(): Promise<void> {
 
 function stop(): void {
   if (!controller) return;
+  endTakeoffBanner();
   controller.dispose();
   controller = null;
   // Disposing releases the GPU context, and a canvas can only ever own one context:

@@ -128,6 +128,11 @@ export class CameraRig {
     this.focus = null;
   }
 
+  /** The aircraft jumped (a skip): place the camera on the next frame without easing. */
+  jump(): void {
+    this.initialized = false;
+  }
+
   /** Drag in pixels: orbit or look around. */
   drag(dx: number, dy: number): void {
     this.idle = 0;

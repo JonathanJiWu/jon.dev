@@ -1,22 +1,25 @@
 import { lerp, smoothstep } from '../sim/math';
-import { fbm, ridged } from './noise';
+import { AIRPORT_DATA, type AirportData } from './data/airports';
+import { type Dem, demHeight } from './dem';
+import { type LatLon, projection } from './geo';
 
 /**
- * The ground, as a pure function of position. The flight model samples it for terrain
- * clearance and touchdown, the planner for minimum altitudes, and the renderer to
- * build the mesh, so none of them can disagree about where the hills are.
+ * The ground, as a function of position. The flight model samples it for terrain
+ * clearance and touchdown, the planner for minimum altitudes, and the renderer to build
+ * the mesh, so none of them can disagree about where the hills are.
  *
- * Layout: rolling hills where the route is flown, a ring of ridged mountains on the
- * horizon, two airports with flattened runway pads, and approach corridors kept below
- * half the 3° glide-path height off each runway end.
+ * The world is Boston: real elevation around Logan (from a compact grid, see dem.ts),
+ * with flattened runway pads and approach corridors kept below half the 3° glide-path
+ * height off each runway end. Coordinates are a local plane at Logan's reference point:
+ * x east, z south, metres. An abstracted map for a simulation: not for navigation.
  */
 
-export const WORLD_SEED = 1971;
+/** Logan's airport reference point: the origin of the local plane. */
+export const ORIGIN: LatLon = { lat: 42.3656, lon: -71.0096 };
+export const PROJECTION = projection(ORIGIN);
 
-const RING = { x: 0, z: -500, inner: 44_000, outer: 62_000 };
-
-/** Magnetic variation, east positive: 10° W. (Simulated; Boston's is about 14° W.) */
-export const MAGNETIC_VARIATION = (-10 * Math.PI) / 180;
+/** Magnetic variation, east positive: about 14° W in Boston. */
+export const MAGNETIC_VARIATION = (-14 * Math.PI) / 180;
 
 export interface RunwaySite {
   /** Runway centre. */
@@ -26,6 +29,8 @@ export interface RunwaySite {
   heading: number;
   length: number;
   width: number;
+  /** Designators of the two ends, low end first. */
+  idents?: [string, string];
 }
 
 export interface AirportSite {
@@ -36,47 +41,40 @@ export interface AirportSite {
   runways: RunwaySite[];
 }
 
-const T = (magDeg: number) => ((magDeg * Math.PI) / 180 + MAGNETIC_VARIATION + 2 * Math.PI) % (2 * Math.PI);
+/** An airport from the data, placed on the local plane. */
+export function airportSite(a: AirportData, variation = MAGNETIC_VARIATION, proj = PROJECTION): AirportSite {
+  const ref = proj.toLocal(a);
+  return {
+    ident: a.ident,
+    name: a.name,
+    x: ref.x,
+    z: ref.z,
+    runways: a.runways.map((r) => {
+      if (r.le.length === 2 && r.he.length === 2) {
+        const le = proj.toLocal({ lat: r.le[0], lon: r.le[1] });
+        const he = proj.toLocal({ lat: r.he[0], lon: r.he[1] });
+        const heading = (Math.atan2(he.x - le.x, -(he.z - le.z)) + 2 * Math.PI) % (2 * Math.PI);
+        return { x: (le.x + he.x) / 2, z: (le.z + he.z) / 2, heading, length: Math.hypot(he.x - le.x, he.z - le.z), width: r.width, idents: r.ends };
+      }
+      // No published ends: on the reference point, along the designator's magnetic heading.
+      const mag = (Number.parseInt(r.ends[0], 10) * 10 * Math.PI) / 180;
+      return { x: ref.x, z: ref.z, heading: (mag + variation + 2 * Math.PI) % (2 * Math.PI), length: r.length, width: r.width, idents: r.ends };
+    }),
+  };
+}
 
-/** Two fictional airports. Runway headings are given magnetic, as on a chart. */
-export const AIRPORT_SITES: readonly AirportSite[] = [
-  {
-    ident: 'KJWU',
-    name: 'Wu Field',
-    x: 24_000,
-    z: 3000,
-    runways: [{ x: 24_000, z: 3000, heading: T(90), length: 2600, width: 45 }],
-  },
-  {
-    ident: 'KHLO',
-    name: 'Hello Regional',
-    x: -24_000,
-    z: -2000,
-    runways: [
-      { x: -24_000, z: -2000, heading: T(90), length: 2500, width: 45 },
-      { x: -23_200, z: -300, heading: T(180), length: 1800, width: 45 },
-    ],
-  },
-];
+const HOME = ['KBOS', 'KBED'];
 
-const PAD = { halfWidth: 380, extra: 600, blend: 650 };
+/** Boston Logan, and Hanscom Field in Bedford: the home flights go back and forth. */
+export const AIRPORT_SITES: readonly AirportSite[] = HOME.map((id) => airportSite(AIRPORT_DATA.find((a) => a.ident === id)!));
+
+/** Field elevation from the data [m]. */
+export const FIELD_ELEVATION: Record<string, number> = Object.fromEntries(
+  HOME.map((id) => [id, Math.round(AIRPORT_DATA.find((a) => a.ident === id)!.elevation)]),
+);
+
+const PAD = { halfWidth: 160, extra: 300, blend: 400 };
 const CORRIDOR = { length: 16_000, halfWidth: 1500, blend: 1400 };
-
-function hills(x: number, z: number): number {
-  return (
-    130 +
-    230 * fbm(x / 5200, z / 5200, 4, WORLD_SEED) +
-    85 * fbm(x / 1500, z / 1500, 3, WORLD_SEED + 7) +
-    70 * ridged(x / 2600, z / 2600, 3, WORLD_SEED + 13)
-  );
-}
-
-function mountains(x: number, z: number): number {
-  const r = Math.hypot(x - RING.x, z - RING.z);
-  const w = smoothstep(RING.inner, RING.outer, r);
-  if (w === 0) return 0;
-  return w * (250 + 1750 * ridged(x / 9000, z / 9000, 5, WORLD_SEED + 31));
-}
 
 /** Coordinates in a runway's frame: u along the runway (toward its heading), v across [m]. */
 export function runwayFrame(r: RunwaySite, x: number, z: number): { u: number; v: number } {
@@ -87,16 +85,22 @@ export function runwayFrame(r: RunwaySite, x: number, z: number): { u: number; v
   return { u: dx * ex + dz * ez, v: -dx * ez + dz * ex };
 }
 
-/** Field elevation: the natural ground height at the airport reference point [m]. */
-export const FIELD_ELEVATION: Record<string, number> = Object.fromEntries(
-  AIRPORT_SITES.map((a) => [a.ident, Math.round(hills(a.x, a.z))]),
-);
+let dem: Dem | null = null;
+
+/** Install the elevation data (main thread, terrain worker and tests each load it once). */
+export function setDem(d: Dem): void {
+  dem = d;
+}
+
+export function hasDem(): boolean {
+  return dem !== null;
+}
 
 const TAN3 = Math.tan((3 * Math.PI) / 180);
 
 /** Ground height above sea level at (x, z) [m]. */
 export function terrainHeight(x: number, z: number): number {
-  let h = hills(x, z) + mountains(x, z);
+  let h = dem ? demHeight(dem, x, z) : -8;
   for (const a of AIRPORT_SITES) {
     if (Math.abs(x - a.x) > 22_000 || Math.abs(z - a.z) > 22_000) continue;
     const field = FIELD_ELEVATION[a.ident]!;

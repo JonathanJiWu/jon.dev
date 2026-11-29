@@ -90,13 +90,13 @@ try {
     const card = document.createElement('div');
     card.style.cssText = [
       'position:fixed', 'inset:0', 'z-index:50', 'display:flex', 'flex-direction:column', 'justify-content:flex-end',
-      'padding:0 0 64px 64px', 'color:#e9eef5',
-      'background:linear-gradient(to right, rgb(5 8 15 / .85), rgb(5 8 15 / .45) 45%, transparent 70%)',
+      'padding:0 0 64px 64px', 'color:#b4eebf',
+      'background:linear-gradient(to right, rgb(5 8 6 / .88), rgb(5 8 6 / .5) 45%, transparent 70%)',
     ].join(';');
     card.innerHTML = `
-      <div style="font:400 18px/1 'B612 Mono',monospace;letter-spacing:.16em;color:#67d4ea;margin-bottom:18px">SOFTWARE ENGINEER · REAL-TIME SIMULATION</div>
+      <div style="font:400 18px/1 'B612 Mono',monospace;letter-spacing:.16em;color:#5dff8f;margin-bottom:18px">SOFTWARE ENGINEER · REAL-TIME SIMULATION</div>
       <div style="font:700 78px/1 B612,sans-serif;letter-spacing:-.02em">Jonathan Wu</div>
-      <div style="font:400 24px/1.4 'IBM Plex Sans Variable',sans-serif;color:#b6c2d1;margin-top:18px;max-width:560px">C++ flight simulation, physics modeling and control systems</div>`;
+      <div style="font:400 24px/1.4 'IBM Plex Sans Variable',sans-serif;color:#86c995;margin-top:18px;max-width:600px">Simulation software in C++: aircraft systems, cockpit displays and the logic behind them</div>`;
     document.body.append(card);
   });
 

@@ -102,11 +102,12 @@ export function buildTerrainArrays(spec: GridSpec, height: (x: number, z: number
 
 /** The grid used by the scene, for a fine or a modest quality profile. */
 export function terrainSpec(fine: boolean): GridSpec {
-  const step = fine ? 140 : 230;
+  const step = fine ? 150 : 240;
   return {
-    // East–west: both airports and their approaches (to ±40 km), then the mountains.
-    x: { center: 0, fineHalf: 42_000, half: 82_000, step, growth: 1.05 },
-    // North–south: the route and the base legs (±12 km), then the mountains.
-    z: { center: 0, fineHalf: 13_000, half: 82_000, step, growth: 1.05 },
+    // Fine over everything a flight can reach: Logan and Hanscom with every approach and
+    // base leg (to 15 km out), and the route's U up through the Merrimack Valley. Beyond,
+    // coarser out to the horizon.
+    x: { center: -13_500, fineHalf: 31_000, half: 90_000, step, growth: 1.05 },
+    z: { center: -11_500, fineHalf: 29_000, half: 90_000, step, growth: 1.05 },
   };
 }

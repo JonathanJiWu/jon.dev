@@ -84,8 +84,13 @@ const HISTORY_SECONDS = 30;
 const HISTORY_RATE = 10;
 const PARKED_SECONDS = 8;
 
-/** Default simulated weather: mostly westerly, varying from flight to flight. */
+/**
+ * Default simulated weather: mostly westerly, varying from flight to flight. The first
+ * flight has a light north-westerly, so a visit opens on Logan's runway 33L, departing
+ * toward the route.
+ */
 export function defaultWeather(flight: number): Wind {
+  if (flight === 0) return { from: 320 * DEG, speed: 9 * 0.514_444 };
   let seed = (flight + 1) * 0x9e3779b1;
   const rand = () => {
     seed = (seed + 0x6d2b79f5) | 0;
@@ -194,6 +199,19 @@ export class FlightSimulation {
   }
 
   // ---- stepping
+
+  /**
+   * Jump ahead: simulate up to `maxSeconds` at once (or until `until` returns true), as
+   * deterministic as a warmup. The next frame starts from the new state, not a blend.
+   */
+  fastForward(maxSeconds: number, until?: () => boolean): void {
+    const n = Math.round(Math.max(maxSeconds, 0) / this.dt);
+    for (let i = 0; i < n && !until?.(); i++) this.step();
+    this.prev.set(this.state);
+    this.prevFlaps = this.systems.flaps;
+    this.prevGear = this.systems.gear;
+    this.accumulator = 0;
+  }
 
   advance(frameSeconds: number): number {
     // A long frame (tab switch, debugger) would otherwise demand hundreds of steps.

@@ -52,11 +52,29 @@ export interface AirportLayout {
   buildings: Building[];
 }
 
-/** Which side of each runway the taxiway and apron are on (+1 = right of its heading). */
-const SIDES: Record<string, { side: number; apron: boolean }[]> = {
-  KJWU: [{ side: -1, apron: true }],
-  KHLO: [{ side: 1, apron: true }, { side: -1, apron: false }],
+/**
+ * Per runway, in the data's order: which side its parallel taxiway and apron are on (+1 =
+ * right of its heading), or no taxiway at all. Logan's six runways cross each other, so
+ * only the three long ones get one, and the terminal sits west of 4L/22R as at the real
+ * airport; Hanscom's civil apron is north of 11/29.
+ */
+const SIDES: Record<string, { side: number; apron: boolean; taxiway?: boolean }[]> = {
+  KBOS: [
+    { side: -1, apron: true }, // 04L/22R
+    { side: -1, apron: false }, // 04R/22L
+    { side: 1, apron: false, taxiway: false }, // 09/27
+    { side: 1, apron: false, taxiway: false }, // 14/32
+    { side: 1, apron: false, taxiway: false }, // 15L/33R
+    { side: -1, apron: false }, // 15R/33L
+  ],
+  KBED: [
+    { side: 1, apron: false }, // 05/23
+    { side: -1, apron: true }, // 11/29
+  ],
 };
+
+/** Runways at least this long get approach light systems; shorter ones, REILs. */
+const INSTRUMENT_LENGTH = 2000;
 
 const TAXIWAY_OFFSET = 175;
 const TAXIWAY_HALF_WIDTH = 11.5;
@@ -80,11 +98,11 @@ export const AIRPORT_LAYOUTS: readonly AirportLayout[] = AIRPORT_SITES.map((site
   const buildings: Building[] = [];
 
   const runways: PhysicalRunway[] = site.runways.map((r, i) => {
-    const { side, apron } = SIDES[site.ident]?.[i] ?? { side: 1, apron: false };
+    const { side, apron, taxiway = true } = SIDES[site.ident]?.[i] ?? { side: 1, apron: false };
     // The two RunwayEnds of this physical runway, matched by heading.
     const fwd = airport.runways.find((e) => Math.abs(Math.cos(e.heading - r.heading) - 1) < 1e-6 && near(e, r))!;
     const back = airport.runways.find((e) => Math.abs(Math.cos(e.heading - r.heading) + 1) < 1e-6 && near(e, r))!;
-    const instrument = i === 0;
+    const instrument = r.length >= INSTRUMENT_LENGTH;
     const mark = (ident: string): RunwayEndMark => {
       RUNWAY_DESIGNATORS.push(ident);
       return { cell: atlasCell++, ident, lighting: instrument ? 'malsr' : 'reil' };
@@ -93,11 +111,13 @@ export const AIRPORT_LAYOUTS: readonly AirportLayout[] = AIRPORT_SITES.map((site
 
     // Parallel taxiway with a connector at each end and one in the middle.
     const half = r.length / 2;
-    const tw = onRunway(r, 0, side * TAXIWAY_OFFSET);
-    taxiways.push({ x: tw.x, z: tw.z, heading: r.heading, halfLength: half, halfWidth: TAXIWAY_HALF_WIDTH });
-    for (const u of [-half + 15, 0, half - 15]) {
-      const c = onRunway(r, u, (side * TAXIWAY_OFFSET) / 2);
-      taxiways.push({ x: c.x, z: c.z, heading: r.heading + Math.PI / 2, halfLength: TAXIWAY_OFFSET / 2, halfWidth: TAXIWAY_HALF_WIDTH });
+    if (taxiway) {
+      const tw = onRunway(r, 0, side * TAXIWAY_OFFSET);
+      taxiways.push({ x: tw.x, z: tw.z, heading: r.heading, halfLength: half, halfWidth: TAXIWAY_HALF_WIDTH });
+      for (const u of [-half + 15, 0, half - 15]) {
+        const c = onRunway(r, u, (side * TAXIWAY_OFFSET) / 2);
+        taxiways.push({ x: c.x, z: c.z, heading: r.heading + Math.PI / 2, halfLength: TAXIWAY_OFFSET / 2, halfWidth: TAXIWAY_HALF_WIDTH });
+      }
     }
     if (apron) {
       const ap = onRunway(r, 0, side * (TAXIWAY_OFFSET + 75));

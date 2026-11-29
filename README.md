@@ -1,9 +1,11 @@
 # jon.dev
 
-Jonathan Wu's portfolio, with a live flight simulation. It opens in **Fly**: a generic
-four-engine turboprop flies a planned instrument flight between two fictional airports,
-with chase, orbit and cockpit views and a glass cockpit whose instruments all read the
-same simulation. **Read** is a fast, plain-HTML résumé with the flight as its backdrop.
+Jonathan Wu's portfolio, with a live flight simulation. It opens in **Fly**, in the left
+seat of a C-130J-style cockpit at night whose displays hold the portfolio. Outside, a
+generic four-engine turboprop flies a planned instrument flight from Boston Logan to
+Hanscom Field and back, over real terrain drawn as a tactical map; a first visit starts
+with the takeoff from Logan's runway 33L. Chase and orbit views too, and every instrument
+reads the same simulation. **Read** is a fast, plain-HTML résumé with the flight as its backdrop.
 Each section is a waypoint; scroll to one and the aircraft holds over it. The
 **engineering view** shows the forces, control loops and timing underneath.
 
@@ -87,6 +89,8 @@ src/
                 flightData.ts               the one snapshot every display reads
                 simulation.ts               fixed-step loop tying it together
   world/      Terrain, airports and fixes: pure functions shared by physics and graphics.
+                dem.ts, geo.ts              Boston elevation grids; lat/lon ↔ local plane
+                data/airports.ts            runways from OurAirports (generated)
   scene/      three.js rendering. Reads the simulation, never writes to it:
                 main.ts                     render loop, input, Fly/Read
                 cameraRig.ts                chase / orbit / cockpit, blended transitions
@@ -171,3 +175,8 @@ for example Cloudflare Pages, Netlify or Vercel.
 ## License
 
 Code: MIT (see `LICENSE`).
+
+Data: runways from [OurAirports](https://ourairports.com/data/) (public domain). Elevation
+in `public/data/bos.dem` is derived from the [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)
+open dataset on AWS (Mapzen; SRTM, USGS NED, ETOPO1 and other sources, see its
+attribution); `scripts/build-dem.py` rebuilds it. Simulated, not for navigation.

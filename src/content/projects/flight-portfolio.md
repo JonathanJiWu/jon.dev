@@ -1,12 +1,12 @@
 ---
 title: This site, a flight simulation in the browser
-summary: A planned instrument flight between two fictional airports, flown live by a flight model, autopilot and flight management system, with a glass cockpit whose instruments all read the same simulation.
+summary: A planned instrument flight from Boston Logan to Hanscom Field and back, flown live by a flight model, autopilot and flight management system, with a glass cockpit whose instruments all read the same simulation.
 kind: Personal
 period: '2026'
 stack: [TypeScript, Three.js, WebGL2, GLSL, Canvas 2D, Web Workers, Astro, Vitest]
 order: 4
 image: ../../assets/poster.jpg
-imageAlt: The site's live scene at dusk, with a four-engine transport on final approach following its magenta glide path toward a lit runway, and mountains on the horizon.
+imageAlt: The site's live scene at night, drawn as a green tactical map, with a four-engine transport on short final into Boston Logan over the harbor and the city's lights ahead.
 links:
   - label: Source on GitHub
     href: https://github.com/JonathanJiWu/jon.dev
@@ -18,8 +18,10 @@ links:
 Instead of describing real-time simulation, this site runs one. It opens in **Fly**, in the
 left seat of a C-130J-style cockpit at night, where each display holds part of the
 portfolio. Outside, a generic four-engine turboprop flies a planned instrument flight
-between two fictional airports, over terrain drawn as a tactical map. It takes off, climbs, cruises over a waypoint for each part of the portfolio,
-descends, flies an approach and lands, then turns around for the next flight. **Read**
+from Boston Logan to Hanscom Field, over real terrain drawn as a tactical map. A first visit
+starts on Logan's runway 33L for the takeoff (or skip it). The flight climbs out, cruises
+over a waypoint for each part of the portfolio, descends, flies an approach and lands, then
+turns around for the next flight. **Read**
 puts the portfolio back in front, with the flight as its backdrop. Scroll to a section and
 the aircraft holds over that section's waypoint until you move on.
 
@@ -41,7 +43,7 @@ the engineering view, and all six cockpit displays.
 
 ## Planning a flight
 
-Each flight is planned like an instrument flight, using real rules of thumb on fictional data:
+Each flight is planned like an instrument flight, using real rules of thumb on real runways:
 
 - **Runways** are chosen most into the wind, among those long enough for the takeoff and for a
   landing factored to 60% of the runway, the usual dispatch margin.
@@ -64,8 +66,8 @@ Each flight is planned like an instrument flight, using real rules of thumb on f
 - **Weather** comes as simulated METARs. The briefing in the flight-plan panel shows the
   runways, V-speeds, fuel and any warnings.
 
-Everything is labelled as simulated: the airports, weather and procedures are fictional and
-must not be used for navigation.
+Everything is labelled as simulated: the runways are real, but the weather, procedures and
+waypoints are made up, and none of it may be used for navigation.
 
 ## The flight model
 
@@ -135,16 +137,21 @@ the rest of the site. Touch screens drag to look; the keyboard picks displays wi
 
 ## The world
 
-Terrain is a pure function: rolling hills, a mountain ring on the horizon, flattened runway
-pads and approach corridors kept clear of the glide path. A Web Worker builds the mesh,
-fine where flights are flown and coarse toward the horizon, so the page never stutters.
+The world is Boston. Elevation comes from the open Terrain Tiles dataset (SRTM, USGS NED
+and others), cut into two grids, 125 m near the route and 1.5 km out to the horizon. They
+are quantized to bytes, deflated, and decompressed in the browser with
+`DecompressionStream`, about 140 KB in all. Water is set flat and the land smoothed, so the
+shoreline and 10 m contours read cleanly as a tactical map. Runways come from OurAirports.
+Terrain is still a pure function over that data, plus flattened runway pads and approach
+corridors kept clear of the glide path. A Web Worker builds the mesh, fine where flights
+are flown and coarse toward the horizon, so the page never stutters.
 Runway markings are painted in the shader so they stay crisp at any distance: threshold
 bars, designators, aiming points and touchdown zones. The lighting follows FAA practice in
 spirit:
 - edge, threshold and runway-end lights;
 - a simplified approach lighting system with sequenced flashers;
 - PAPI units that turn red or white with your angle to the glide path;
-- taxiway lights, beacons and towns.
+- taxiway lights, beacons, and the lights of Boston's neighbourhoods, towns and highways.
 
 ## The real-time loop
 

@@ -41,7 +41,7 @@ résumé always works no matter what the 3D is doing.
 - **FMS:** takeoff to parked, fly-by and fly-over turns, holds, direct-to, an FMA; a
   simplified pressurization controller; one FlightData snapshot for every display.
 - **World:**
-  - two airports with marked runways, taxiways and aprons;
+  - two airports with marked runways, taxiways and aprons (fictional at first, Boston since Milestone 6);
   - edge, threshold and end lights, sequenced approach lights and PAPI;
   - a terrain mesh built in a Web Worker.
 - **Aircraft:** a lofted fuselage with a livery; airfoil wings; moving flaps, ailerons,
@@ -50,6 +50,27 @@ résumé always works no matter what the 3D is doing.
   with blended transitions; drag, zoom, pinch and keyboard.
 - **Cockpit:** PFD, ND, engines, MFD (engines, fuel, pressurization, vertical profile), CDU
   (legs, progress, performance, direct-to, hold) and MCP, all live and clickable.
+
+### Milestone 6: a tactical cockpit over Boston
+- **Look:** a night palette from C-130J instrument lighting: matte black, green, muted
+  cyan for selection, amber for targets. No white or purple. Terrain drawn as a tactical
+  map: 10 m contours, a bright shoreline, a 2 km grid.
+- **Cockpit first:** Fly opens in the left seat; the view follows the mouse. The displays
+  hold the portfolio (PFD experience, radar projects, engines skills, moving map about,
+  datalink contact, keypad education), and clicking one leans in and opens an accessible
+  panel.
+- **Boston:** real elevation (Terrain Tiles) and real runways (OurAirports) for Logan and
+  Hanscom; the city's neighbourhoods, towns and highways in lights; the route a U up the
+  North Shore and the Merrimack Valley.
+- **Takeoff:** a session's first visit starts on Logan's runway 33L, with a skip button;
+  later visits, Read and reduced motion start airborne.
+
+### Next: destinations and sound
+- After takeoff, a choice of destination: Seattle, Chicago, Portland (Maine), Shanghai,
+  Beijing, Nanjing or Chifeng. A time-compressed great-circle cruise on a world map, then the
+  arrival. Runway data for all of them is already in `src/world/data/airports.ts`.
+- Classic rock to fly to (a properly licensed track, credited, off unless chosen), and more
+  cockpit sound effects.
 
 ## Your turn (content only you can write)
 

@@ -371,12 +371,13 @@ export class Fms {
     this.targets.lateral = { mode: 'path', path: this.line, tight: leg.role === 'approach' || leg.role === 'final' };
 
     // Fly-by: start the turn onto the next leg early enough to roll out on it. Before a
-    // DF leg the fix is flown over instead, then the turn goes direct to the next fix.
+    // DF leg the fix is flown over instead, then the turn goes direct to the next fix; so
+    // is any turn of more than 110° (the planner's rule, which a direct-to can break).
     const next = legs[this.legIndex + 1];
     if (!next || leg.type === 'RW') return;
     const remaining = (leg.x - x) * Math.sin(course) - (leg.z - z) * Math.cos(course);
-    const flyOver = next.type === 'DF';
     const turn = Math.abs(wrapPi(next.course - course));
+    const flyOver = next.type === 'DF' || (turn > 110 * DEG && next.role !== 'final');
     const radius = (groundSpeed * groundSpeed) / (ISA.g0 * Math.tan(BANK));
     const lead = flyOver ? 0 : clamp(radius * Math.tan(Math.min(turn, 150 * DEG) / 2), 150, 6000);
     if (remaining <= lead) {

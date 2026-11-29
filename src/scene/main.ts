@@ -14,7 +14,8 @@ import { damp } from '../sim/math';
 import { createRenderState, FlightSimulation } from '../sim/simulation';
 import { WORLD } from '../world/navdata';
 import { ROUTE } from '../world/route';
-import { terrainHeight } from '../world/terrain';
+import { browserInflate, type Dem, parseDem } from '../world/dem';
+import { setDem, terrainHeight } from '../world/terrain';
 import { createAircraft } from './aircraftModel';
 import { createAirportBuildings } from './airportModels';
 import { CameraRig, type CameraMode } from './cameraRig';
@@ -33,6 +34,29 @@ import { createTerrain } from './terrainMesh';
 import type { SceneController, SceneOptions, ViewMode } from './types';
 
 const CAMERA_MODES: CameraMode[] = ['chase', 'orbit', 'cockpit'];
+
+/** Boston's elevation grids (see world/dem.ts), served next to the page. */
+export const DEM_URL = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/data/bos.dem`;
+
+/** Fetch (unless boot already started it) and install the elevation data. Flat ground if it fails. */
+async function loadDem(data?: Promise<ArrayBuffer | null>): Promise<Dem | null> {
+  try {
+    const buffer = await (data ?? fetch(DEM_URL).then((r) => (r.ok ? r.arrayBuffer() : null)));
+    if (!buffer) throw new Error('no elevation data');
+    const dem = await parseDem(buffer, browserInflate);
+    setDem(dem);
+    return dem;
+  } catch (err) {
+    console.warn('Elevation data unavailable; the ground will be flat.', err);
+    return null;
+  }
+}
+
+/** The poster's moment: the second flight on short final into Logan's runway 27, over the harbor. */
+const POSTER_AT = 2232;
+
+/** On the first flight's takeoff roll, or airborne below this wheel height [m]. */
+const TAKEOFF_DONE_HEIGHT = 250;
 
 /**
  * Build the scene and start the render loop.
@@ -58,8 +82,12 @@ export async function startScene(opts: SceneOptions): Promise<SceneController> {
   const scene = new Scene();
   const camera = new PerspectiveCamera(38, 1, 3, 125_000);
 
-  // The poster is a fixed moment on final approach; a visit starts just after lift-off.
-  const sim = new FlightSimulation({ world: WORLD, warmup: opts.startAt ?? (opts.poster ? 585 : 36) });
+  // The ground has to be in place before the flight plans its altitudes over it.
+  const dem = await loadDem(opts.demData);
+
+  // The poster is a fixed moment on final approach into Logan; a visit starts just after
+  // lift-off, unless it asks for the takeoff roll (startAt 0).
+  const sim = new FlightSimulation({ world: WORLD, warmup: opts.startAt ?? (opts.poster ? POSTER_AT : 36) });
   const bus = new FlightDataBus(sim);
   const pose = createRenderState();
   const body = new Quaternion();
@@ -70,7 +98,7 @@ export async function startScene(opts: SceneOptions): Promise<SceneController> {
   const env = createSkyEnvironment(renderer);
   scene.environment = env.texture;
 
-  const terrain = await createTerrain(profile.terrainSegments > 260);
+  const terrain = await createTerrain(profile.terrainSegments > 260, dem);
   scene.add(terrain.mesh);
   const buildings = createAirportBuildings();
   scene.add(buildings.mesh);
@@ -376,6 +404,10 @@ export async function startScene(opts: SceneOptions): Promise<SceneController> {
   }
   canvas.addEventListener('webglcontextlost', onContextLost);
 
+  function takingOff(): boolean {
+    return sim.flight === 0 && (sim.phase === 'takeoff' || (sim.phase === 'climb' && sim.fms.wheelHeight < TAKEOFF_DONE_HEIGHT));
+  }
+
   const controller: SceneController = {
     followSection,
     directTo(ident) {
@@ -433,6 +465,14 @@ export async function startScene(opts: SceneOptions): Promise<SceneController> {
     },
     data() {
       return bus.data;
+    },
+    get takingOff() {
+      return takingOff();
+    },
+    skipTakeoff() {
+      if (!takingOff()) return;
+      sim.fastForward(180, () => !takingOff());
+      rig.jump();
     },
     dispose() {
       if (disposed) return;

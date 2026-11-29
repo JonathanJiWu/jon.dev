@@ -1,4 +1,5 @@
 import { BufferAttribute, BufferGeometry, CanvasTexture, Mesh, ShaderMaterial, Vector3, Vector4 } from 'three';
+import type { Dem } from '../world/dem';
 import { terrainHeight } from '../world/terrain';
 import { AIRPORT_LAYOUTS, ALL_PAVEMENT, ALL_RUNWAYS, RUNWAY_DESIGNATORS } from './airportLayout';
 import { CONTOUR_INTERVAL, FOG_DENSITY, SUN_DIR } from './environment';
@@ -31,7 +32,7 @@ function designatorAtlas(): CanvasTexture {
   return t;
 }
 
-async function buildArrays(fine: boolean): Promise<TerrainArrays> {
+async function buildArrays(fine: boolean, dem: Dem | null): Promise<TerrainArrays> {
   const spec = terrainSpec(fine);
   try {
     const worker = new Worker(new URL('./terrain.worker.ts', import.meta.url), { type: 'module' });
@@ -44,7 +45,7 @@ async function buildArrays(fine: boolean): Promise<TerrainArrays> {
         worker.terminate();
         reject(e);
       };
-      worker.postMessage(spec);
+      worker.postMessage({ spec, dem });
     });
   } catch {
     // No module workers here: build on the main thread instead (a short pause, once).
@@ -56,8 +57,8 @@ async function buildArrays(fine: boolean): Promise<TerrainArrays> {
  * Terrain as one indexed mesh, heights from the same pure function the flight model uses,
  * with runways, taxiways and aprons painted on in the shader (crisp at any distance).
  */
-export async function createTerrain(fine: boolean) {
-  const arrays = await buildArrays(fine);
+export async function createTerrain(fine: boolean, dem: Dem | null) {
+  const arrays = await buildArrays(fine, dem);
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(arrays.positions, 3));
   geometry.setAttribute('normal', new BufferAttribute(arrays.normals, 3));

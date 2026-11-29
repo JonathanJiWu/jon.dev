@@ -34,6 +34,10 @@ export interface SceneController {
   readonly paused: boolean;
   /** The live flight data: one shared object, refreshed every frame. */
   data(): FlightData;
+  /** On the takeoff roll or just airborne (below ~800 ft), on the first flight. */
+  readonly takingOff: boolean;
+  /** Jump past the takeoff to just after it (a no-op once airborne). */
+  skipTakeoff(): void;
   /** Stop rendering and free the GPU context. */
   dispose(): void;
 }
@@ -50,8 +54,10 @@ export interface SceneOptions {
   initialSection: string;
   /** Start paused, and move the camera without animation. */
   reducedMotion?: boolean;
-  /** Start this many seconds into the flight (deterministic; for links and captures). */
+  /** Start this many seconds into the flight (deterministic; for links and captures). 0: the takeoff roll. */
   startAt?: number;
+  /** The elevation file, already being fetched (boot starts it alongside the scene chunk). */
+  demData?: Promise<ArrayBuffer | null>;
   /** Deterministic still capture for the poster and social image. */
   poster?: boolean;
   onFirstFrame?: () => void;

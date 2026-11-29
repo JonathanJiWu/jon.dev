@@ -31,15 +31,15 @@ function plan(forward: boolean, wind: Wind): FlightPlan {
 }
 
 const cases = TEST_WINDS.flatMap(([name, wind]) => [
-  { name: `KJWU→KHLO, wind ${name}`, plan: plan(true, wind) },
-  { name: `KHLO→KJWU, wind ${name}`, plan: plan(false, wind) },
+  { name: `KBOS→KBED, wind ${name}`, plan: plan(true, wind) },
+  { name: `KBED→KBOS, wind ${name}`, plan: plan(false, wind) },
 ]);
 
 describe('fix names', () => {
   it('are deterministic, pronounceable five-letter names', () => {
-    expect(fixName('KJWU27IF')).toBe(fixName('KJWU27IF'));
-    expect(fixName('KJWU27IF')).not.toBe(fixName('KJWU09IF'));
-    for (const seed of ['a', 'b', 'KHLO18left base', 'xyz']) expect(fixName(seed)).toMatch(/^[BDFGKLMNPRSTVZ][AEIOU][BDFGKLMNPRSTVZ][AEIOU][BDFGKLMNPRSTVZ]$/);
+    expect(fixName('KBOS27IF')).toBe(fixName('KBOS27IF'));
+    expect(fixName('KBOS27IF')).not.toBe(fixName('KBOS09IF'));
+    for (const seed of ['a', 'b', 'KBED29left base', 'xyz']) expect(fixName(seed)).toMatch(/^[BDFGKLMNPRSTVZ][AEIOU][BDFGKLMNPRSTVZ][AEIOU][BDFGKLMNPRSTVZ]$/);
   });
 });
 
@@ -94,7 +94,7 @@ describe.each(cases)('flight plan $name', ({ plan: p }) => {
     for (let i = 1; i < roles.length; i++) expect(order.indexOf(roles[i]!)).toBeGreaterThanOrEqual(order.indexOf(roles[i - 1]!));
     // Every en-route fix is on the route, in order.
     const route = p.legs.filter((l) => l.role === 'enroute').map((l) => l.ident);
-    const expected = (p.origin.ident === 'KJWU' ? WORLD.route : [...WORLD.route].reverse()).map((f) => f.ident);
+    const expected = (p.origin.ident === WORLD.airports[0]!.ident ? WORLD.route : [...WORLD.route].reverse()).map((f) => f.ident);
     expect(route).toEqual(expected);
     // Cumulative distance, time and fuel only go up, and add up.
     let d = 0;

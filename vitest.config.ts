@@ -6,5 +6,7 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.ts'],
     environment: 'node',
+    // Boston's elevation grids, loaded once for every test file.
+    setupFiles: ['src/world/test-setup.ts'],
   },
 });

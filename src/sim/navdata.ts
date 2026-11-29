@@ -93,11 +93,13 @@ export function runwayEnds(
   width: number,
   elevation: number,
   variation: number,
+  /** Published designators (e.g. ['15R', '33L']); computed from the heading if absent. */
+  idents?: [string, string],
 ): [RunwayEnd, RunwayEnd] {
   const a = offset(centre, heading + Math.PI, length / 2);
   const b = offset(centre, heading, length / 2);
-  const make = (h: number, threshold: Point, end: Point): RunwayEnd => ({
-    ident: runwayDesignator(toMagnetic(h, variation)),
+  const make = (h: number, threshold: Point, end: Point, ident?: string): RunwayEnd => ({
+    ident: ident ?? runwayDesignator(toMagnetic(h, variation)),
     airport,
     heading: ((h % TAU) + TAU) % TAU,
     threshold,
@@ -106,7 +108,7 @@ export function runwayEnds(
     width,
     elevation,
   });
-  return [make(heading, a, b), make(heading + Math.PI, b, a)];
+  return [make(heading, a, b, idents?.[0]), make(heading + Math.PI, b, a, idents?.[1])];
 }
 
 /** Headwind (+) / tailwind (−) and crosswind (+ from the right) components [m/s]. */

@@ -89,6 +89,11 @@ const radar = (await getCollection('projects'))
     <button type="button" class="tool" data-action="engineering" aria-pressed="false">Engineering</button>
   </div>
 
+  <div class="takeoff panel mono" data-takeoff hidden>
+    <p class="takeoff-status" role="status" data-takeoff-status>Departing Boston Logan</p>
+    <button type="button" class="btn-quiet" data-skip-takeoff>Skip takeoff</button>
+  </div>
+
   <p class="hover-tag mono" data-hover-tag aria-hidden="true" hidden></p>
 </div>
 
@@ -175,10 +180,11 @@ const radar = (await getCollection('projects'))
   /* Flight plan */
   .plan {
     position: absolute;
-    top: 0.75rem;
+    /* Below the toolbar's two rows (outside views; the cockpit hides the plan). */
+    top: 6.4rem;
     right: var(--gutter);
     width: 21rem;
-    max-height: calc(100% - 9.5rem);
+    max-height: calc(100% - 7.4rem);
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 0.8rem 0.85rem;
@@ -459,6 +465,36 @@ const radar = (await getCollection('projects'))
   }
 
   /* What the pointer is over, beside the pointer. */
+  /* The first visit opens on the runway: what's happening, and a way past it. */
+  .takeoff {
+    position: absolute;
+    left: 50%;
+    bottom: 1.25rem;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.45rem 0.55rem 0.45rem 0.9rem;
+    font-size: 0.78rem;
+  }
+
+  .takeoff[hidden] {
+    display: none;
+  }
+
+  /* Outside views show the data strip at the bottom centre: sit above it. */
+  :global(html:not([data-camera='cockpit'])) .takeoff {
+    bottom: 8.4rem;
+  }
+
+  .takeoff-status {
+    margin: 0;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
   .hover-tag {
     position: fixed;
     z-index: 40;
@@ -483,6 +519,7 @@ const radar = (await getCollection('projects'))
   /* Narrower screens: the plan collapses, the strip and tools stack at the bottom. */
   @media (max-width: 1080px) {
     .plan {
+      top: 0.75rem;
       width: min(21rem, calc(100% - 2 * var(--gutter)));
       max-height: 45%;
     }
@@ -507,6 +544,12 @@ const radar = (await getCollection('projects'))
       bottom: 0.8rem;
       max-width: none;
       justify-content: center;
+    }
+    .takeoff {
+      bottom: 4.6rem;
+    }
+    :global(html:not([data-camera='cockpit'])) .takeoff {
+      bottom: 12.8rem;
     }
   }
 
