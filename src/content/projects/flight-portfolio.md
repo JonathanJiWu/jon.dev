@@ -17,8 +17,9 @@ links:
 
 Instead of describing real-time simulation, this site runs one. It opens in **Fly**, in the
 left seat of a C-130J-style cockpit at night, where each display holds part of the
-portfolio. Outside, a generic four-engine turboprop flies a planned instrument flight
-from Boston Logan to Hanscom Field, over real terrain drawn as a tactical map. A first visit
+portfolio. Outside, the aircraft (a KC-130J drawn to its flight manual's three-view, flown
+by a generic four-engine turboprop model) flies a planned instrument flight from Boston
+Logan to Hanscom Field, over real terrain drawn as a tactical map. A first visit
 starts parked at a stand at Logan: the aircraft taxis out to runway 33L and takes off by
 itself (or skip it). The flight climbs out, cruises
 over a waypoint for each part of the portfolio, descends, flies an approach and lands, then

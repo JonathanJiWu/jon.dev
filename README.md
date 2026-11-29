@@ -8,8 +8,9 @@ view leans in until it fills the screen, and the display itself pages through th
 The site's settings (clicks, engine sound, music, view, pause, engineering, text version)
 are switches on the Ref Set panels on the glareshield.
 
-Outside, a generic four-engine turboprop flies a planned instrument flight from Boston
-Logan to Hanscom Field and back, over real terrain drawn as a tactical map. A first visit
+Outside, the aircraft (a KC-130J drawn to its flight manual's three-view, flown by a
+generic four-engine turboprop model) flies a planned instrument flight from Boston Logan
+to Hanscom Field and back, over real terrain drawn as a tactical map. A first visit
 starts parked at a stand at Logan: it taxis out to runway 33L and takes off by itself (in
 Read too). After takeoff, **Destinations** (on the console's CNI) flies on to Seattle,
 Chicago, Portland (Maine), Shanghai, Beijing, Nanjing or Chifeng: a sped-up great-circle

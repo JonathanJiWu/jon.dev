@@ -92,6 +92,11 @@ résumé always works no matter what the 3D is doing.
 - **Taxi:** a first visit starts parked at a stand and taxis out (a path of straight legs
   and arcs the aircraft follows exactly) before the takeoff, in Fly and in Read.
 - **World:** town and house lights in greens, more stars and a faint Milky Way.
+- **Exterior:** the KC-130J to the flight manual's three-view at full scale (29.79 m long,
+  40.41 m span, 11.94 m tall): C-130 wing planform, AE2100 nacelles with six-blade
+  props, external tanks and refuelling pods, the upswept tail and swept fin. Known gaps:
+  the fixed nose section makes the fuselage about 0.5 m too tall, and the engines hang a
+  little low to keep the props' ground clearance.
 
 ## Your turn (content only you can write)
 
