@@ -3,42 +3,60 @@ import { profile } from '../data/profile';
 import { MUSIC } from '../scripts/audio';
 
 const year = new Date().getFullYear();
+const musicSite = new URL(MUSIC.source).hostname;
 ---
 
 <footer class="site-footer">
-  <p>© {year} {profile.name}</p>
-  <p class="colophon">
-    <span>Built with <a href="https://astro.build">Astro</a> and <a href="https://threejs.org">Three.js</a>.</span>
-    <span>Set in <a href="https://github.com/polarsys/b612">B612</a>, a typeface designed for Airbus cockpit displays, and IBM Plex Sans.</span>
-    <span>Map data: runways from <a href="https://ourairports.com/data/">OurAirports</a>; elevation from the <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> open dataset (Mapzen, SRTM, USGS NED); coastlines from <a href="https://www.naturalearthdata.com/">Natural Earth</a>. Simulated, not for navigation.</span>
-    <span>Music: “{MUSIC.title}” by {MUSIC.artist} (<a href={MUSIC.source}>incompetech.com</a>), licensed under <a href={MUSIC.licenseUrl}>Creative Commons: By Attribution 4.0</a>.</span>
-    <span><a href={profile.source}>Source on GitHub</a>.</span>
+  <p>
+    <span>© {year} {profile.name}</span>&nbsp;· <span>Built with <a href="https://astro.build">Astro</a> and <a href="https://threejs.org">Three.js</a></span>&nbsp;· <span>Set in <a href="https://github.com/polarsys/b612">B612</a> and IBM Plex Sans</span>&nbsp;· <a href={profile.source}>Source on GitHub</a>
   </p>
+  <p>
+    Map data: runways from <a href="https://ourairports.com/data/">OurAirports</a>; elevation from <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> (Mapzen, SRTM, USGS NED); coastlines from <a href="https://www.naturalearthdata.com/">Natural Earth</a>. Simulated, not for navigation.
+  </p>
+  <p>Music: <span>“{MUSIC.title}” by {MUSIC.artist}</span> <span>(<a href={MUSIC.source}>{musicSite}</a>), <a href={MUSIC.licenseUrl}>{MUSIC.license}</a></span></p>
 </footer>
 
 <style>
+  /* Small print at the very bottom of the page: no panel, no rule, just text. */
   .site-footer {
-    position: relative;
+    /* In flow on long pages; pushed to the bottom of the window on short ones (404). */
+    position: sticky;
+    top: 100vh;
     z-index: 2;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.75rem 2rem;
-    padding: 2.5rem var(--gutter) 3rem;
-    border-top: 1px solid var(--line);
-    background: var(--bg);
-    color: var(--ink-3);
-    font-size: var(--step--1);
+    display: grid;
+    gap: 0.15rem;
+    /* The case-study column. */
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: 0 var(--gutter) 0.9rem;
+    /* --ink at 62%: 6.1:1 on --bg, so still AA for small text. */
+    color: rgb(180 238 191 / 0.62);
+    font-size: 0.75rem;
+    line-height: 1.55;
   }
 
-  .colophon {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 0.35em;
-    max-width: 46rem;
+  /* Home: line up with the sections' reading column, clear of the flight plan on the right. */
+  :global(body.home) .site-footer {
+    max-width: calc(40rem + 2 * var(--gutter));
+    margin: 0;
+  }
+
+  .site-footer p {
+    text-wrap: balance;
+  }
+
+  /* On narrow screens, wrap between credits, never inside one or inside a link. */
+  .site-footer span,
+  .site-footer a {
+    white-space: nowrap;
   }
 
   .site-footer a {
-    color: var(--ink-2);
+    text-decoration-color: rgb(93 255 143 / 0.5);
+    text-decoration-thickness: 1px;
+  }
+
+  .site-footer a:hover {
+    text-decoration-color: currentColor;
   }
 </style>

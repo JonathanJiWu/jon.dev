@@ -11,7 +11,7 @@ import FlyHud from '../components/FlyHud.astro';
 import CockpitPanels from '../components/CockpitPanels.astro';
 import SceneMount from '../components/SceneMount.astro';
 import EngineeringPanel from '../components/EngineeringPanel.astro';
-import { about, beyond, facts, profile, skills } from '../data/profile';
+import { about, beyond, facts, interests, lookingFor, profile, skills, strengths } from '../data/profile';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const featured = projects.filter((p) => p.data.featured);
@@ -42,20 +42,25 @@ const more = projects.filter((p) => !p.data.featured);
         }
       </dl>
     </div>
-    <h3 class="block-title">Skills</h3>
-    <div class="skills">
-      {
-        skills.map((g) => (
-          <div class="skill-group">
-            <p class="kicker">{g.group}</p>
+    <h3 class="block-title">What I’m looking for</h3>
+    <div class="looking panel">
+      <dl>
+        <div>
+          <dt class="kicker">Role</dt>
+          <dd class="role">{lookingFor.role}</dd>
+        </div>
+        <div>
+          <dt class="kicker">Domains</dt>
+          <dd>
             <ul class="chips">
-              {g.items.map((i) => (
-                <li>{i}</li>
+              {lookingFor.domains.map((d) => (
+                <li>{d}</li>
               ))}
             </ul>
-          </div>
-        ))
-      }
+          </dd>
+        </div>
+      </dl>
+      <p class="also">{lookingFor.also}</p>
     </div>
   </Leg>
 
@@ -86,24 +91,51 @@ const more = projects.filter((p) => !p.data.featured);
 
   <Leg waypoint="experience" title="Experience">
     <ExperienceLog />
-  </Leg>
-
-  <Leg
-    waypoint="beyond"
-    title="Robotics, teaching and hardware"
-    intro="Away from the simulator: teaching programming and robotics, and years of hands-on hardware work."
-  >
-    <div class="beyond">
+    <h3 class="block-title">Teaching, robotics and hardware</h3>
+    <ul class="beyond panel">
       {
         beyond.map((b) => (
-          <article class="panel">
-            <h3>{b.title}</h3>
+          <li>
+            <h4>{b.title}</h4>
             <p>{b.body}</p>
             <p class="source mono">{b.source}</p>
-          </article>
+          </li>
+        ))
+      }
+    </ul>
+  </Leg>
+
+  <Leg waypoint="skills" title="Skills & strengths">
+    <h3 class="block-title">Skills</h3>
+    <div class="skills">
+      {
+        skills.map((g) => (
+          <div class="skill-group">
+            <p class="kicker">{g.group}</p>
+            <ul class="chips">
+              {g.items.map((i) => (
+                <li>{i}</li>
+              ))}
+            </ul>
+          </div>
         ))
       }
     </div>
+    <h3 class="block-title">What I’m good at</h3>
+    <dl class="strengths panel">
+      {
+        strengths.map((s) => (
+          <div>
+            <dt>{s.title}</dt>
+            <dd>{s.body}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <h3 class="block-title">Interests</h3>
+    <ul class="chips">
+      {interests.map((i) => <li>{i}</li>)}
+    </ul>
   </Leg>
 
   <Leg waypoint="contact" title="Contact" intro="The fastest way to reach me is email or LinkedIn.">
@@ -167,6 +199,45 @@ const more = projects.filter((p) => !p.data.featured);
     margin: 2.5rem 0 1rem;
   }
 
+  /* A section that opens on a block title (Skills & strengths) needs no gap above it. */
+  .block-title:first-child {
+    margin-top: 0;
+  }
+
+  .looking {
+    display: grid;
+    gap: 1.1rem;
+    padding: 1.4rem 1.5rem;
+  }
+
+  .looking dl {
+    display: grid;
+    gap: 1.1rem;
+    margin: 0;
+  }
+
+  .looking dl div {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .looking dd {
+    margin: 0;
+  }
+
+  .role {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .also {
+    color: var(--ink-2);
+    font-size: var(--step--1);
+    line-height: 1.55;
+  }
+
   .skills {
     display: grid;
     gap: 1.1rem;
@@ -194,24 +265,68 @@ const more = projects.filter((p) => !p.data.featured);
   }
 
   .beyond {
-    display: grid;
-    gap: 1rem;
+    margin: 0;
+    padding: 0.2rem 1.5rem;
+    list-style: none;
   }
 
-  .beyond article {
+  .beyond li {
     display: grid;
-    gap: 0.6rem;
-    padding: 1.4rem 1.5rem;
+    gap: 0.4rem;
+    padding: 1.1rem 0;
+  }
+
+  .beyond li + li {
+    border-top: 1px solid var(--line);
+  }
+
+  .beyond h4 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.02rem;
+    line-height: 1.3;
   }
 
   .beyond p {
     color: var(--ink-2);
+    font-size: 0.95rem;
+    line-height: 1.55;
   }
 
   .beyond .source {
     color: var(--ink-3);
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     letter-spacing: 0.04em;
+  }
+
+  .strengths {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 1.25rem 2rem;
+    margin: 0;
+    padding: 1.4rem 1.5rem;
+  }
+
+  .strengths div {
+    display: grid;
+    align-content: start;
+    gap: 0.2rem;
+    padding-left: 0.85rem;
+    border-left: 2px solid var(--line-strong);
+  }
+
+  .strengths dt {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .strengths dd {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--step--1);
+    line-height: 1.55;
   }
 
   .contact {
