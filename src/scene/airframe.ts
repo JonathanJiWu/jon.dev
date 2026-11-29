@@ -27,17 +27,54 @@ export const STATIONS: readonly Station[] = [
   { z: -11.9, w: 4.1, h: 4.08, cy: -0.12, n: 2.4 },
   { z: -10.8, w: 4.38, h: 4.45, cy: 0, n: 2.5 },
   { z: -9.2, w: 4.5, h: 4.6, cy: 0, n: 2.6 },
-  { z: 4.8, w: 4.5, h: 4.6, cy: 0, n: 2.6 },
-  { z: 6.6, w: 4.42, h: 4.2, cy: 0.28, n: 2.5 },
-  { z: 8.6, w: 4.15, h: 3.45, cy: 0.72, n: 2.4 },
-  { z: 10.6, w: 3.55, h: 2.7, cy: 1.1, n: 2.3 },
-  { z: 12.5, w: 2.7, h: 1.95, cy: 1.42, n: 2.2 },
-  { z: 14.1, w: 1.7, h: 1.25, cy: 1.68, n: 2.1 },
-  { z: 15.1, w: 0.85, h: 0.7, cy: 1.86, n: 2 },
-  { z: 15.55, w: 0.02, h: 0.02, cy: 1.95, n: 2 },
+  // The cabin, and the fairing on top that the wing's centre section sits in.
+  { z: -6.3, w: 4.5, h: 4.6, cy: 0, n: 2.6 },
+  { z: -4.8, w: 4.5, h: 4.77, cy: 0.085, n: 2.7 },
+  { z: -3.4, w: 4.5, h: 4.96, cy: 0.18, n: 2.8 },
+  { z: -1.6, w: 4.5, h: 5.0, cy: 0.2, n: 2.8 },
+  { z: 0.4, w: 4.5, h: 4.92, cy: 0.16, n: 2.8 },
+  { z: 1.7, w: 4.5, h: 4.74, cy: 0.07, n: 2.7 },
+  // The ramp: from its hinge the belly sweeps up at about 22° into the tail cone.
+  { z: 3.0, w: 4.5, h: 4.6, cy: 0, n: 2.6 },
+  { z: 4.2, w: 4.5, h: 4.22, cy: 0.19, n: 2.65 },
+  { z: 5.6, w: 4.44, h: 3.66, cy: 0.47, n: 2.7 },
+  { z: 7.0, w: 4.2, h: 3.07, cy: 0.745, n: 2.7 },
+  // The top line drops gently under the fin, to the tail cone below the tailplane.
+  { z: 8.5, w: 3.7, h: 2.42, cy: 1.03, n: 2.6 },
+  { z: 10.0, w: 3.0, h: 1.75, cy: 1.295, n: 2.5 },
+  { z: 11.4, w: 2.3, h: 1.18, cy: 1.49, n: 2.4 },
+  { z: 12.6, w: 1.64, h: 0.78, cy: 1.61, n: 2.3 },
+  { z: 13.6, w: 1.0, h: 0.49, cy: 1.685, n: 2.2 },
+  { z: 14.15, w: 0.64, h: 0.36, cy: 1.72, n: 2.1 },
+  // 29.79 m from the radome: the C-130J's overall length.
+  { z: 14.49, w: 0.36, h: 0.28, cy: 1.74, n: 2 },
 ];
 export const Z0 = STATIONS[0]!.z;
 export const Z1 = STATIONS[STATIONS.length - 1]!.z;
+
+/** Stations up to this one are the nose, which the cockpit's shell is built from. */
+const NOSE = 7;
+/** What's blended between stations: width, the top and bottom lines, and the exponent. */
+const CHANNELS: ((s: Station) => number)[] = [(s) => s.w, (s) => s.cy + s.h / 2, (s) => s.cy - s.h / 2, (s) => s.n];
+/**
+ * Slopes for a cubic blend between stations. The nose keeps zero slopes (a smoothstep
+ * blend, the shape the cockpit was built from); aft of it they're monotone (Fritsch–Butland),
+ * so the cabin's straight runs and the ramp's steady sweep stay straight and smooth.
+ */
+const SLOPES = CHANNELS.map((f) =>
+  STATIONS.map((s, i) => {
+    if (i <= NOSE) return 0;
+    const a = STATIONS[i - 1]!;
+    const b = STATIONS[i + 1];
+    const d0 = (f(s) - f(a)) / (s.z - a.z);
+    if (!b) return d0;
+    const d1 = (f(b) - f(s)) / (b.z - s.z);
+    if (d0 * d1 <= 0) return 0;
+    const h0 = s.z - a.z;
+    const h1 = b.z - s.z;
+    return (3 * (h0 + h1)) / ((2 * h1 + h0) / d0 + (h1 + 2 * h0) / d1);
+  }),
+);
 
 /** Ring point at angle t (0 = belly, π/2 = right, π = top, 3π/2 = left). */
 export function ringPoint(s: Station, t: number, out: Vector3): Vector3 {
@@ -53,10 +90,14 @@ export function stationAt(z: number): Station {
   while (i < STATIONS.length - 2 && STATIONS[i + 1]!.z < z) i++;
   const a = STATIONS[i]!;
   const b = STATIONS[i + 1]!;
-  const t = Math.min(Math.max((z - a.z) / (b.z - a.z), 0), 1);
+  const dz = b.z - a.z;
+  const t = Math.min(Math.max((z - a.z) / dz, 0), 1);
   const u = t * t * (3 - 2 * t);
-  const m = (p: number, q: number) => p + (q - p) * u;
-  const s = { z, w: m(a.w, b.w), h: m(a.h, b.h), cy: m(a.cy, b.cy), n: m(a.n, b.n) };
+  // Cubic Hermite: the smoothstep blend, plus the slope terms (zero in the nose).
+  const h10 = t * (1 - t) * (1 - t);
+  const h11 = t * t * (t - 1);
+  const [w, top, bottom, n] = CHANNELS.map((f, c) => f(a) + (f(b) - f(a)) * u + dz * (h10 * SLOPES[c]![i]! + h11 * SLOPES[c]![i + 1]!));
+  const s = { z, w: w!, h: top! - bottom!, cy: (top! + bottom!) / 2, n: n! };
   // Round off the very tips of the nose and tail cone.
   const cap = (d: number) => (d < 0.6 ? Math.sqrt(Math.max(0, 1 - Math.pow(1 - d / 0.6, 2))) : 1);
   const k = Math.min(cap(z - Z0), cap(Z1 - z));
@@ -94,11 +135,15 @@ export const WINDOWS: readonly WindowShape[] = [
   { z0: -12.4, z1: -12.02, t0: 1.03, t1: 1.16, radius: 3 },
 ];
 
-/** Small round cabin windows, a few each side. */
-export const CABIN_WINDOWS: readonly WindowShape[] = [-8.4, -4.6, 0.8, 5.6].flatMap((z) => [
-  { z0: z - 0.18, z1: z + 0.18, t0: 0.52, t1: 0.58, radius: 12 },
-  { z0: z - 0.18, z1: z + 0.18, t0: 1.42, t1: 1.48, radius: 12 },
-]);
+/** Small round cabin windows, a few each side, and one in each paratroop door. */
+export const CABIN_WINDOWS: readonly WindowShape[] = [
+  ...[-8.4, -4.6, 0.8].flatMap((z) => [
+    { z0: z - 0.18, z1: z + 0.18, t0: 0.52, t1: 0.58, radius: 12 },
+    { z0: z - 0.18, z1: z + 0.18, t0: 1.42, t1: 1.48, radius: 12 },
+  ]),
+  { z0: 2.47, z1: 2.83, t0: 0.37, t1: 0.43, radius: 10 },
+  { z0: 2.47, z1: 2.83, t0: 1.57, t1: 1.63, radius: 10 },
+];
 
 /** Where a fuselage loft maps a point to its texture: u along the body, v around it. */
 export const uvOf = (z: number, t: number) => ({ u: (z - Z0) / (Z1 - Z0), v: t / (Math.PI * 2) });
