@@ -64,7 +64,7 @@ export const SECTION_FIXES: readonly { ident: string; section: string }[] = [
   { ident: 'ABOUT', section: 'about' },
   { ident: 'WORKS', section: 'work' },
   { ident: 'LOGBK', section: 'experience' },
-  { ident: 'TEACH', section: 'beyond' },
+  { ident: 'STACK', section: 'skills' },
   { ident: 'RADIO', section: 'contact' },
 ];
 
@@ -86,7 +86,7 @@ export const REGIONS: Record<RegionId, RegionDef> = {
       { ident: 'ABOUT', section: 'about', lat: 42.5387, lon: -71.0479 }, // Lynnfield
       { ident: 'WORKS', section: 'work', lat: 42.6583, lon: -71.1368 }, // Andover
       { ident: 'LOGBK', section: 'experience', lat: 42.6912, lon: -71.2529 }, // Dracut
-      { ident: 'TEACH', section: 'beyond', lat: 42.664, lon: -71.3624 }, // North Chelmsford
+      { ident: 'STACK', section: 'skills', lat: 42.664, lon: -71.3624 }, // North Chelmsford
       { ident: 'RADIO', section: 'contact', lat: 42.5917, lon: -71.3867 }, // Chelmsford
     ],
     // Logan and Hanscom with every approach and base leg, and the route's U.

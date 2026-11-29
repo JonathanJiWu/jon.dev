@@ -26,7 +26,7 @@ export const SECTION_LABELS: Record<string, string> = {
   about: 'About',
   work: 'Selected work',
   experience: 'Experience',
-  beyond: 'Robotics & teaching',
+  skills: 'Skills & strengths',
   contact: 'Contact',
 };
 

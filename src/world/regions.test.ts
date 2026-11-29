@@ -51,7 +51,7 @@ describe.each(DESTINATIONS)('%s', (id: RegionId) => {
   it('keeps its waypoint loop within reach of the fine terrain', async () => {
     await useRegion(id);
     const world = buildWorld();
-    expect(world.route.map((f) => f.ident)).toEqual(['ABOUT', 'WORKS', 'LOGBK', 'TEACH', 'RADIO']);
+    expect(world.route.map((f) => f.ident)).toEqual(['ABOUT', 'WORKS', 'LOGBK', 'STACK', 'RADIO']);
     for (const f of world.route) expect(Math.hypot(f.x, f.z)).toBeLessThan(31_000);
   });
 

@@ -124,7 +124,7 @@ function runUntil(sim: FlightSimulation, done: () => boolean, maxSeconds: number
 describe('requests from the page', () => {
   it('defers a hold requested on the runway until safely airborne, then holds there', () => {
     const sim = new FlightSimulation({ world: WORLD });
-    expect(sim.holdAt('TEACH')).toBe(true);
+    expect(sim.holdAt('STACK')).toBe(true);
     expect(sim.phase).toBe('takeoff');
     runUntil(sim, () => sim.phase === 'hold', 400);
     expect(sim.phase).toBe('hold');
@@ -133,7 +133,7 @@ describe('requests from the page', () => {
     const hold = sim.fms.hold!;
     runUntil(sim, () => sim.distanceTo(hold.fix) < hold.radius + NM, 900);
     runFor(sim, 240);
-    expect(hold.fix.ident).toBe('TEACH');
+    expect(hold.fix.ident).toBe('STACK');
     expect(Math.abs(sim.distanceTo(hold.fix) - hold.radius)).toBeLessThan(200);
     expect(Math.abs(sim.state[S.Y]! - hold.altitude)).toBeLessThan(15);
     expect(sim.fms.fma.lateral).toBe('HOLD');
@@ -147,7 +147,7 @@ describe('requests from the page', () => {
     sim.resume();
     expect(sim.fms.hold).toBeNull();
     const next = sim.plan.legs[sim.fms.legIndex]!;
-    expect(next.ident).toBe('TEACH');
+    expect(next.ident).toBe('STACK');
     runUntil(sim, () => sim.phase === 'parked', 2400);
     expect(sim.phase).toBe('parked');
     expect(sim.incidents).toBe(0);

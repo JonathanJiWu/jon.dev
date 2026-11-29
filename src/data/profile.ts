@@ -67,6 +67,42 @@ export const facts: { label: string; value: string }[] = [
   { label: 'Languages', value: 'Mandarin (native), English (native)' },
 ];
 
+/** How I work. */
+export const strengths: { title: string; body: string }[] = [
+  { title: 'Methodical', body: 'Step by step, and checked before it ships.' },
+  { title: 'A careful operator', body: 'In three years at my last job, I never once broke the codebase.' },
+  { title: 'Documentation and research', body: 'I read the source, and I write down what I find.' },
+  { title: 'A thorough learner', body: 'I learn a system end to end before I change it.' },
+  { title: 'Scientific-minded', body: 'A hypothesis, a test, a measurement.' },
+  { title: 'A communicator and teacher', body: 'I explain complex systems simply; I teach code and robotics to K–12 students.' },
+  { title: 'Proactive', body: 'I raise problems early and see them through.' },
+  { title: 'Asks the obvious questions', body: 'Early, before they get expensive.' },
+  { title: 'Organized', body: 'Notes, tickets and files where the next person can find them.' },
+];
+
+export const interests: string[] = ['Space', 'Science fiction', 'Movies', 'Games', 'Hardware', 'Rock music', 'History', 'Narrative and culture'];
+
+/** The roles I'm looking for. */
+export const lookingFor = {
+  role: 'Software engineering',
+  domains: [
+    'Simulation, modeling and CAD',
+    'Aerospace and defense',
+    'Hardware and consumer electronics',
+    'VR and AR',
+    'Robotics',
+    'Scientific computing',
+    'Chip design',
+    'Medical devices',
+    'Games',
+    'Quality assurance and test',
+    'Digital education',
+    'Finance',
+    'SaaS and commercial applications',
+  ],
+  also: 'Also open to hands-on technician roles: avionics, computer hardware, VR, data centers, IT and networks, semiconductors, manufacturing, and research labs.',
+};
+
 export const skills: SkillGroup[] = [
   {
     group: 'Programming',
