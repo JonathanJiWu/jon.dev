@@ -13,6 +13,8 @@ const CHASE = { az: -0.35, el: 0.19, dist: 178 };
  * of the main panel, wide enough for all four head-down displays.
  */
 const COCKPIT = { yaw: -0.3, pitch: -0.42, fov: 62 };
+/** On a narrow (portrait) screen: at the captain's own display instead, a wider lens. */
+const NARROW_SEAT = { yaw: -0.04, fov: 74 };
 /** Pointer look: how far the view turns at the screen's edges [rad], and the still zone. */
 const LOOK = { yaw: 1.2, up: 0.95, down: 0.7, deadZone: 0.12 };
 const TRANSITION = 1.4;
@@ -113,9 +115,9 @@ export class CameraRig {
     if (mode === 'orbit' || this.mode === 'orbit') this.az = mode === 'orbit' ? 0 : CHASE.az;
     if (mode === 'cockpit') {
       this.focus = null;
-      this.lookYaw = COCKPIT.yaw;
+      this.lookYaw = this.seat().yaw;
       this.lookPitch = COCKPIT.pitch;
-      this.fov = COCKPIT.fov;
+      this.fov = this.seat().fov;
       this.localPos.copy(EYE);
       this.seatedLook(this.localQ);
       this.cockpitFov = this.fov;
@@ -177,7 +179,7 @@ export class CameraRig {
       const t = (a - LOOK.deadZone) / (1 - LOOK.deadZone);
       return Math.sign(v) * t * t * (3 - 2 * t);
     };
-    this.pointerYaw = COCKPIT.yaw - shape(nx) * LOOK.yaw;
+    this.pointerYaw = this.seat().yaw - shape(nx) * LOOK.yaw;
     const p = shape(ny);
     this.pointerPitch = COCKPIT.pitch + p * (p > 0 ? LOOK.up : LOOK.down);
     this.pointerActive = true;
@@ -186,8 +188,35 @@ export class CameraRig {
 
   /** The mouse left the view: drift back to looking ahead. */
   releasePointer(): void {
-    this.pointerYaw = COCKPIT.yaw;
+    this.pointerYaw = this.seat().yaw;
     this.pointerPitch = COCKPIT.pitch;
+  }
+
+  /** The seated view's turn and lens for the screen's shape, from narrow to wide. */
+  private seat(): { yaw: number; fov: number } {
+    const t = clamp((this.camera.aspect - 0.6) / 0.9, 0, 1);
+    return { yaw: lerp(NARROW_SEAT.yaw, COCKPIT.yaw, t), fov: lerp(NARROW_SEAT.fov, COCKPIT.fov, t) };
+  }
+
+  private seatAspect = 0;
+
+  /**
+   * The screen changed shape (a resize, a phone turned): suit the seated view to it. Small
+   * changes (a phone's address bar coming and going) leave it alone, and so does leaning in.
+   */
+  fitSeat(): void {
+    if (this.focus || Math.abs(this.camera.aspect - this.seatAspect) < 0.15) return;
+    this.seatAspect = this.camera.aspect;
+    const s = this.seat();
+    this.fov = s.fov;
+    if (!this.pointerActive) {
+      this.lookYaw = s.yaw;
+      this.pointerYaw = s.yaw;
+    }
+    if (!this.initialized && this.mode === 'cockpit') {
+      this.seatedLook(this.localQ);
+      this.cockpitFov = this.fov;
+    }
   }
 
   /** Back to the mode's default framing. */
@@ -217,10 +246,10 @@ export class CameraRig {
   clearFocus(): void {
     this.focus = null;
     if (!this.pointerActive) {
-      this.lookYaw = COCKPIT.yaw;
+      this.lookYaw = this.seat().yaw;
       this.lookPitch = COCKPIT.pitch;
     }
-    this.fov = COCKPIT.fov;
+    this.fov = this.seat().fov;
   }
 
   get focused(): boolean {

@@ -233,6 +233,7 @@ export async function startScene(opts: SceneOptions): Promise<SceneController> {
     renderer.setPixelRatio(resolution.pixelRatio);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
+    rig.fitSeat();
     // Portrait screens get a wider lens, or the aircraft fills the narrow frame.
     rig.baseFov = height > width ? 54 : view === 'fly' ? 42 : 38;
     if (view === 'read') {
