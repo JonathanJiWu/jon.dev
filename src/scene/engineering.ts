@@ -5,8 +5,8 @@ import type { FlightSimulation, RenderState, Sample } from '../sim/simulation';
 import { clamp } from '../sim/math';
 import { headingLabel, M_TO_FT, toDeg } from '../sim/units';
 
-const COLORS = { lift: 0x67d4ea, drag: 0xf4b860, thrust: 0x74dca0, weight: 0xc9d3e0 };
-const STRIP = { bank: '#67d4ea', cmd: '#f27ad9', alt: '#f4b860', xtk: '#74dca0' };
+const COLORS = { lift: 0x74c9c1, drag: 0xffb547, thrust: 0x5dff8f, weight: 0x9fe8b8 };
+const STRIP = { bank: '#74c9c1', cmd: '#ffb547', alt: '#ffd27a', xtk: '#5dff8f' };
 
 /** Arrow length per unit weight [m]. Drag and thrust are ~1/14 of lift, so they're drawn ×5. */
 const SCALE_BIG = 30;

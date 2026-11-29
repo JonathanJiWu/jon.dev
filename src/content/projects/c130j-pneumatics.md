@@ -1,24 +1,27 @@
 ---
-title: C-130J and AC-130J pneumatics simulation
-summary: A real-time C++ simulation of an aircraft pneumatic system, with a closed-loop auto-pressurization algorithm that regulates bleed air, cabin pressure and temperature.
+title: Aircraft systems for flight-simulator add-ons
+summary: Aircraft systems, cockpit displays and avionics logic in C++ for add-ons on Lockheed Martin's Prepar3D and Microsoft Flight Simulator, including the C-130J and military aircraft.
 kind: Professional
 org: Military Visualizations Inc.
 role: Software Engineer
 period: 2021 – 2025
-stack: [C++, Real-time systems, Physics modeling, Control systems, Numerical methods]
+stack: [C++, Object-oriented design, Direct2D, JavaScript, Prepar3D, Microsoft Flight Simulator]
 order: 1
 ---
 
-## The problem
+## The job
 
-An aircraft's pneumatic system takes bleed air from the engines and distributes it to systems such as cabin pressurization and air conditioning. In a flight simulator, that behavior has to respond in real time to three things at once: what the crew does, the physics of the air, and the state of the simulated hardware. It also has to stay cheap enough to run every frame alongside everything else the simulator is doing.
+Flight-simulator add-ons replace an aircraft inside an existing simulator. My part was the aircraft's systems: understanding how a real system behaves, from its documentation, and reproducing that behavior in software so the cockpit responds the way the real aircraft does. The simulator itself, Lockheed Martin's Prepar3D or Microsoft Flight Simulator, provides the world and the flight model; the add-on provides everything the crew sees and touches.
 
 ## What I built
 
-- Architected and implemented the pneumatics simulation system for the C-130J and AC-130J in C++.
-- At its core is a closed-loop auto-pressurization algorithm that dynamically regulates bleed air distribution, cabin pressure and temperature in real time, against human inputs, numerical physics and hardware parameters.
-- More broadly, I translated complex real-world aeronautical systems (pneumatics, hydraulics and avionics) into accurate, performant simulation logic, balancing physical fidelity against runtime constraints.
+- Logic and numerical calculations for bleed-air and environmental-control systems (cabin pressure and temperature), plus cruise-control algorithms.
+- Cockpit instruments and displays drawn with Direct2D sprites, including radar display behavior, all driven by the simulated aircraft's systems.
+- Onboard flight-computer functions that consolidate aircraft data to compute airspeed and approach information, and GPS data connected to the aircraft's displays, 3D behavior and flight model.
+- User-adjustable flight-tablet interfaces built with JavaScript-based frameworks.
+
+Projects included the C-130J and military aircraft such as the AC-130J, T-6A and TH-1H; the military work involved information restricted on a need-to-know basis.
 
 ## Shipping it
 
-I shipped best-selling add-ons for Microsoft Flight Simulator and Lockheed Martin's Prepar3D, and maintained zero codebase-breaking incidents across more than three years and hundreds of build iterations.
+Several of the add-ons became best sellers, and I kept a record of zero codebase-breaking incidents across more than three years and hundreds of build iterations.

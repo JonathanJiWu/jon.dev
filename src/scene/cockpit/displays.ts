@@ -7,25 +7,28 @@ import { terrainHeight } from '../../world/terrain';
 /**
  * The glass cockpit's displays, drawn with Canvas 2D into textures. Each reads only the
  * frame's FlightData (and the plan it points to), so every display agrees with every
- * other one and with the page. The symbology follows common airliner conventions
- * (white for current values, magenta for targets and the active route, green for engaged
- * modes, cyan for labels, amber for cautions) but is a generic design, not any
- * manufacturer's: these are simulated instruments.
+ * other one and with the page. The symbology follows airliner conventions in a night,
+ * single-hue palette: bright green for current values, pale amber for targets and the
+ * active route, green for engaged modes, muted cyan for labels, amber for cautions. It
+ * is a generic design, not any manufacturer's: these are simulated instruments.
  */
 
 export const C = {
-  bg: '#04060a',
-  white: '#f2f4f7',
-  green: '#3ee07f',
-  cyan: '#4fd3ff',
-  magenta: '#ff5fd6',
+  bg: '#020503',
+  /** Primary values. A bright phosphor green: this flight deck has no white. */
+  white: '#a8ffbd',
+  green: '#3dff73',
+  /** Labels and the selected item: a muted cyan. */
+  cyan: '#62c7bd',
+  /** Targets and the active route (magenta on most airliners): a pale amber here. */
+  magenta: '#ffc65a',
   amber: '#ffb020',
-  red: '#ff3b30',
-  grey: '#8a94a2',
-  dim: '#3a434f',
-  sky: '#2a64b0',
-  ground: '#6f4b2a',
-  panel: '#1a1f27',
+  red: '#ff4b3e',
+  grey: '#5f9a6f',
+  dim: '#1d3a27',
+  sky: '#0a3020',
+  ground: '#1f2410',
+  panel: '#09110c',
 };
 export const FONT = '"B612 Mono", ui-monospace, Menlo, monospace';
 const DEG = Math.PI / 180;
@@ -283,7 +286,7 @@ export class Pfd extends Display {
     g.beginPath();
     g.rect(x0, 92, x1 - x0, 262);
     g.clip();
-    g.fillStyle = '#2b323d';
+    g.fillStyle = '#0c1a12';
     g.fillRect(x0, 92, x1 - x0, 262);
     const yOf = (kt: number) => cy - (kt - d.ias) * PX;
     // Overspeed (top) and stall-warning (bottom) red/black bands.
@@ -379,7 +382,7 @@ export class Pfd extends Display {
     g.beginPath();
     g.rect(x0, 92, x1 - x0, 262);
     g.clip();
-    g.fillStyle = '#2b323d';
+    g.fillStyle = '#0c1a12';
     g.fillRect(x0, 92, x1 - x0, 262);
     const yOf = (ft: number) => cy - (ft - d.altitude) * PX;
     // The ground, from the radio altimeter: an amber band.
@@ -425,7 +428,7 @@ export class Pfd extends Display {
       const v = a < 1000 ? (a / 1000) * 0.45 : a < 2000 ? 0.45 + ((a - 1000) / 1000) * 0.3 : 0.75 + Math.min((a - 2000) / 4000, 1) * 0.25;
       return Math.sign(vs) * v * 110;
     };
-    g.fillStyle = '#2b323d';
+    g.fillStyle = '#0c1a12';
     g.fillRect(x, cy - 120, 26, 240);
     g.strokeStyle = C.grey;
     g.lineWidth = 2;
@@ -456,7 +459,7 @@ export class Pfd extends Display {
     g.beginPath();
     g.rect(120, 396, 272, 116);
     g.clip();
-    g.fillStyle = '#2b323d';
+    g.fillStyle = '#0c1a12';
     g.beginPath();
     g.arc(cx, cy, R, 0, Math.PI * 2);
     g.fill();
@@ -745,7 +748,7 @@ export class Eicas extends Display {
     g.beginPath();
     g.arc(x, y, r, at(redline), at(max));
     g.stroke();
-    g.fillStyle = 'rgba(242,244,247,0.12)';
+    g.fillStyle = 'rgba(168,255,189,0.12)';
     g.beginPath();
     g.moveTo(x, y);
     g.arc(x, y, r - 2, a0, at(value));
@@ -1262,18 +1265,18 @@ export class Mcp extends Display {
 
   protected draw(d: FlightData): void {
     const g = this.g;
-    g.fillStyle = '#20252d';
+    g.fillStyle = '#0d100e';
     g.fillRect(0, 0, 1024, 160);
     const windowBox = (x: number, w: number, label: string, value: string) => {
       this.text(label, x + w / 2, 22, C.white, 15, 'center');
-      g.fillStyle = '#0a0c0f';
+      g.fillStyle = '#020503';
       g.fillRect(x, 36, w, 46);
-      this.text(value, x + w / 2, 60, '#ffd38a', 30, 'center', 700);
+      this.text(value, x + w / 2, 60, '#ffc65a', 30, 'center', 700);
     };
     const button = (x: number, label: string, lit: boolean) => {
-      g.fillStyle = '#2c333d';
+      g.fillStyle = '#161b18';
       g.fillRect(x, 92, 92, 52);
-      g.strokeStyle = '#46505e';
+      g.strokeStyle = '#2a362e';
       g.lineWidth = 2;
       g.strokeRect(x, 92, 92, 52);
       g.fillStyle = lit ? C.green : '#1a2a20';

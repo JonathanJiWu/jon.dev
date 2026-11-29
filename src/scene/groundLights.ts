@@ -18,11 +18,12 @@ function rng(seed: number) {
 type RGB = readonly [number, number, number];
 const WARM: RGB = [1.0, 0.72, 0.42];
 const SODIUM: RGB = [1.0, 0.55, 0.22];
-const WHITE: RGB = [1.0, 0.93, 0.8];
-const EDGE: RGB = [1.0, 0.9, 0.7];
+/** Runway and approach lights, in the night palette: a pale green where white would be. */
+const WHITE: RGB = [0.62, 1.0, 0.72];
+const EDGE: RGB = [0.7, 1.0, 0.66];
 const GREEN: RGB = [0.3, 1.0, 0.45];
 const RED: RGB = [1.0, 0.18, 0.12];
-const BLUE: RGB = [0.18, 0.38, 1.0];
+const BLUE: RGB = [0.3, 0.8, 0.75];
 
 const OMNI = [0, 0, 0, 0] as const;
 const DEG = Math.PI / 180;

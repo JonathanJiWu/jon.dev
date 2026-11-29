@@ -13,26 +13,19 @@ export const PAVE_SLOTS = 16;
 export const SKY_CHUNK = /* glsl */ `
   uniform vec3 uSunDir;
 
+  // Night: near-black above, a faint green glow along the horizon from the ground's lights.
   vec3 skyColor(vec3 d) {
-    vec2 hz = normalize(d.xz + vec2(1e-5));
-    vec2 sz = normalize(uSunDir.xz);
-    float toward = dot(hz, sz) * 0.5 + 0.5;        // 1 facing the sun, 0 facing away
-
-    vec3 horizonWarm = vec3(1.00, 0.50, 0.30);
-    vec3 horizonCool = vec3(0.30, 0.28, 0.52);
-    vec3 horizon = mix(horizonCool, horizonWarm, pow(toward, 1.8));
-    vec3 mid = mix(vec3(0.10, 0.11, 0.30), vec3(0.30, 0.20, 0.38), pow(toward, 2.0));
-    vec3 zenith = vec3(0.018, 0.026, 0.075);
-
     float h = max(d.y, 0.0);
-    vec3 col = mix(horizon, mid, smoothstep(0.0, 0.16, h));
-    col = mix(col, zenith, smoothstep(0.10, 0.70, h));
+    vec3 horizon = vec3(0.022, 0.056, 0.042);
+    vec3 mid = vec3(0.008, 0.021, 0.017);
+    vec3 zenith = vec3(0.002, 0.005, 0.004);
+    vec3 col = mix(horizon, mid, smoothstep(0.0, 0.12, h));
+    col = mix(col, zenith, smoothstep(0.08, 0.6, h));
     // Below the horizon: haze, darkening toward the ground.
-    col = mix(col, horizon * 0.45, smoothstep(0.0, -0.15, d.y));
-
+    col = mix(col, horizon * 0.5, smoothstep(0.0, -0.15, d.y));
+    // A low moon's faint glow.
     float s = max(dot(d, uSunDir), 0.0);
-    col += vec3(1.0, 0.56, 0.28) * (0.25 * pow(s, 5.0) + 0.6 * pow(s, 40.0));
-    col += vec3(1.0, 0.85, 0.62) * 8.0 * pow(s, 2400.0);
+    col += vec3(0.10, 0.20, 0.15) * 0.2 * pow(s, 24.0);
     return col;
   }
 `;
@@ -70,7 +63,7 @@ export const SKY_FRAG = /* glsl */ `
       float h = hash13(floor(q));
       if (h > 0.9955) {
         float star = smoothstep(0.16, 0.0, length(fract(q) - 0.5));
-        col += vec3(0.75, 0.82, 1.0) * star * smoothstep(0.06, 0.45, d.y) * (0.35 + 0.65 * fract(h * 97.0)) * uStars;
+        col += vec3(0.42, 0.78, 0.55) * star * smoothstep(0.06, 0.45, d.y) * (0.3 + 0.55 * fract(h * 97.0)) * uStars;
       }
     }
     gl_FragColor = vec4(col, 1.0);
@@ -154,10 +147,11 @@ export const TERRAIN_FRAG = /* glsl */ `
     float dist = length(toFrag);
     vec3 vd = toFrag / dist;
 
-    // Hypsometric tint, muted for dusk: valley teal → olive → rock → snow.
-    vec3 base = mix(vec3(0.045, 0.085, 0.090), vec3(0.090, 0.115, 0.090), smoothstep(40.0, 300.0, h));
-    base = mix(base, vec3(0.20, 0.17, 0.15), smoothstep(450.0, 1150.0, h));
-    base = mix(base, vec3(0.62, 0.65, 0.74), smoothstep(1400.0, 1800.0, h) * smoothstep(0.55, 0.85, n.y));
+    // A tactical map at night: near-black ground, a shade lighter with height; water darker
+    // and bluer. The contour lines (below) carry the shape.
+    vec3 base = mix(vec3(0.006, 0.013, 0.009), vec3(0.014, 0.028, 0.019), smoothstep(0.0, 900.0, h));
+    float water = 1.0 - smoothstep(-0.6, 0.2, h);
+    base = mix(base, vec3(0.003, 0.010, 0.013), water);
 
     // Pavement: aprons, taxiways (yellow centrelines), runways (markings), near airports only.
     float paved = 0.0;
@@ -178,8 +172,8 @@ export const TERRAIN_FRAG = /* glsl */ `
         float inside = band(u, -uPaveSize[i].x, uPaveSize[i].x, aa.x) * band(v, -uPaveSize[i].y, uPaveSize[i].y, aa.y);
         if (inside <= 0.0) continue;
         bool apron = uPaveSize[i].z > 0.5;
-        vec3 surface = apron ? vec3(0.075, 0.078, 0.082) : vec3(0.045, 0.048, 0.054);
-        if (!apron) surface = mix(surface, vec3(0.5, 0.36, 0.05), band(v, -0.25, 0.25, aa.y) * step(abs(u), uPaveSize[i].x - 2.0));
+        vec3 surface = apron ? vec3(0.020, 0.030, 0.024) : vec3(0.012, 0.020, 0.016);
+        if (!apron) surface = mix(surface, vec3(0.30, 0.20, 0.03), band(v, -0.25, 0.25, aa.y) * step(abs(u), uPaveSize[i].x - 2.0));
         base = mix(base, surface, inside);
         paved = max(paved, inside);
       }
@@ -201,36 +195,40 @@ export const TERRAIN_FRAG = /* glsl */ `
         // Each end, in its own frame: end 0 lands along +u, end 1 along −u.
         m = max(m, endMarkings(u + halfL, v, halfW, uRwySize[i].z, aa));
         m = max(m, endMarkings(halfL - u, -v, halfW, uRwySize[i].w, aa));
-        vec3 asphalt = vec3(0.030, 0.033, 0.040);
-        base = mix(base, mix(asphalt, vec3(0.42, 0.43, 0.45), m), inside);
+        vec3 asphalt = vec3(0.010, 0.016, 0.013);
+        base = mix(base, mix(asphalt, vec3(0.16, 0.46, 0.25), m), inside);
         paved = max(paved, inside);
       }
     }
     base = mix(base, base * 0.55 + vec3(0.02, 0.05, 0.07), uEngineering * 0.6);
 
-    // Low warm sun, cool sky fill.
+    // Moonlight and sky glow only: enough to read the slopes.
     float ndl = max(dot(n, uSunDir), 0.0);
-    vec3 fill = mix(vec3(0.06, 0.07, 0.13), vec3(0.26, 0.25, 0.42), n.y * 0.5 + 0.5);
-    vec3 col = base * (fill + vec3(1.0, 0.58, 0.36) * 2.1 * ndl);
+    vec3 col = base * (0.75 + 0.6 * ndl) + paved * base * 0.6;
 
     // The pool of the landing lights on the ground ahead.
     if (uLandingLight > 0.0) {
       vec3 toP = vWorldPos - uLandingLightPos;
       float dl = length(toP);
       float cone = smoothstep(0.93, 0.985, dot(toP / dl, uLandingLightDir));
-      col += base * vec3(1.0, 0.95, 0.86) * (14.0 * uLandingLight * cone / (1.0 + dl * dl / 14400.0)) * max(n.y, 0.0);
+      col += (base + vec3(0.01, 0.02, 0.014)) * vec3(0.85, 1.0, 0.88) * (16.0 * uLandingLight * cone / (1.0 + dl * dl / 14400.0)) * max(n.y, 0.0);
     }
 
-    // Contour lines from height, per pixel: minor every uContour, major every 5.
+    // Contour lines from height, per pixel: minor every uContour, major every 5, and the
+    // shoreline brightest. This is the map: green lines on black.
     float density = fwidth(h / uContour);
-    float fade = (1.0 - smoothstep(0.3, 0.8, density)) * (1.0 - smoothstep(9000.0, 26000.0, dist)) * (1.0 - paved);
-    float contours = lines(h / uContour, 1.1) * 0.11 + lines(h / (uContour * 5.0), 1.5) * 0.24;
-    vec3 lineCol = mix(vec3(0.32, 0.56, 0.64), vec3(0.45, 0.85, 0.95), uEngineering);
-    col += lineCol * contours * fade * (1.0 + 1.6 * uEngineering);
+    float fade = (1.0 - smoothstep(0.35, 0.9, density)) * (1.0 - smoothstep(14000.0, 38000.0, dist)) * (1.0 - paved) * (1.0 - water);
+    float contours = lines(h / uContour, 1.1) * 0.16 + lines(h / (uContour * 5.0), 1.6) * 0.42;
+    vec3 lineCol = mix(vec3(0.14, 0.62, 0.30), vec3(0.30, 0.85, 0.75), uEngineering);
+    col += lineCol * contours * fade * (1.0 + 0.8 * uEngineering);
+    float shore = (1.0 - smoothstep(0.0, max(fwidth(h) * 1.6, 0.05), abs(h))) * (1.0 - smoothstep(20000.0, 45000.0, dist));
+    col += vec3(0.20, 0.75, 0.62) * shore * 0.6;
 
-    // Engineering view: a 1 km survey grid.
-    float grid = max(lines(vWorldPos.x / 1000.0, 1.2), lines(vWorldPos.z / 1000.0, 1.2));
-    col += vec3(0.40, 0.78, 0.90) * grid * uEngineering * 0.28 * (1.0 - smoothstep(4000.0, 16000.0, dist));
+    // The map grid: faint lines every 2 km, and a 1 km survey grid in the engineering view.
+    float grid = max(lines(vWorldPos.x / 2000.0, 1.0), lines(vWorldPos.z / 2000.0, 1.0));
+    col += vec3(0.06, 0.26, 0.14) * grid * 0.35 * (1.0 - smoothstep(6000.0, 24000.0, dist)) * (1.0 - paved);
+    float survey = max(lines(vWorldPos.x / 1000.0, 1.2), lines(vWorldPos.z / 1000.0, 1.2));
+    col += vec3(0.20, 0.70, 0.60) * survey * uEngineering * 0.28 * (1.0 - smoothstep(4000.0, 16000.0, dist));
 
     // Atmospheric perspective: fade into the horizon colour of the sky in this direction.
     float fogF = 1.0 - exp(-pow(dist * uFogDensity, 2.0));

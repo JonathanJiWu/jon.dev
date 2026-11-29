@@ -44,49 +44,49 @@ export const profile = {
   source: 'https://github.com/JonathanJiWu/jon.dev',
   /** Used for <meta name="description"> and social cards. */
   description:
-    'Jonathan Wu is a software engineer focused on real-time simulation: C++ aircraft systems, physics modeling and control systems. MS Computer Science student at Northeastern.',
+    'Jonathan Wu is a software engineer focused on simulation software: aircraft systems and cockpit displays in C++ for flight simulators. MS Computer Science student at Northeastern.',
 };
 
 export const intro = {
-  lead: 'I build real-time simulations: aircraft systems in C++, physics models, and the closed-loop controls that run them.',
+  lead: 'I build simulation software: aircraft systems, cockpit displays and the logic behind them, in C++.',
   sub: 'MS in Computer Science at Northeastern · Robotics instructor in Greater Boston',
 };
 
 /** Draft bio, written from the résumé. Rewrite it in your own voice. */
 export const about: string[] = [
-  "I'm a software engineer focused on real-time simulation. At Military Visualizations I architected and implemented the pneumatics simulation for the C-130J and AC-130J in C++, including a closed-loop auto-pressurization algorithm that regulates bleed air, cabin pressure and temperature in real time. I also shipped best-selling add-ons for Microsoft Flight Simulator and Lockheed Martin's Prepar3D.",
+  "I'm a software engineer focused on simulation software. For more than three years at Military Visualizations (MilViz) I built aircraft systems for flight-simulator add-ons in C++: bleed-air and environmental-control logic, cruise-control algorithms, flight-computer calculations, GPS integration, and cockpit instruments and radar displays drawn with Direct2D, for Lockheed Martin's Prepar3D and Microsoft Flight Simulator. Projects included the C-130J and military aircraft such as the AC-130J, T-6A and TH-1H, and several add-ons became best sellers.",
   "Today I'm working toward an MS in Computer Science at Northeastern University and teaching programming and robotics to K–12 students around Boston.",
   'The route here wasn’t a straight line: English literature in Shanghai, operations in Beijing, public administration and policy research in Chicago, then repairing and upgrading computers in Boston before a software engineering program at Per Scholas.',
 ];
 
 export const facts: { label: string; value: string }[] = [
   { label: 'Based in', value: 'Greater Boston' },
-  { label: 'Focus', value: 'Real-time simulation, C++, control systems' },
+  { label: 'Focus', value: 'Simulation software, C++, cockpit displays' },
   { label: 'Studying', value: 'MS Computer Science, Northeastern (2026–2028)' },
   { label: 'Shipped', value: 'Add-ons for Microsoft Flight Simulator and Prepar3D' },
-  { label: 'Languages', value: 'English, Mandarin (fluent)' },
+  { label: 'Languages', value: 'Mandarin (native), English (native)' },
 ];
 
 export const skills: SkillGroup[] = [
   {
     group: 'Programming',
-    items: ['C++', 'STL', 'Python', 'JavaScript', 'XML', 'DirectX', 'Raylib', 'Bash', 'Linux', 'SQL', 'Visual Studio', 'VS Code'],
+    items: ['C++ (object-oriented)', 'Python', 'JavaScript', 'Java', 'Visual Studio', 'VS Code'],
   },
   {
     group: 'Engineering',
-    items: ['Physics modeling', 'Real-time systems', 'Control systems', 'Numerical methods', 'OOP'],
+    items: ['Aircraft systems logic', 'Cockpit instruments and displays', 'Radar display behavior', 'Object-oriented design', 'Debugging and troubleshooting'],
   },
   {
-    group: 'Game & sim',
-    items: ['Unreal Engine', 'Unity', 'Microsoft Flight Simulator', 'Prepar3D', 'Blender', 'Godot'],
+    group: 'Simulation & graphics',
+    items: ['Prepar3D', 'Microsoft Flight Simulator', 'Direct2D', 'Godot (personal)', 'Unreal Engine (personal)', 'Three.js (personal)', 'Raylib (personal)'],
   },
   {
     group: 'Workflow',
-    items: ['Git', 'Agile/Scrum', 'Code review', 'Debugging', 'Technical documentation', 'Jira'],
+    items: ['Git', 'Jira', 'Agile/Scrum', 'Code review', 'Technical documentation', 'AI-assisted development'],
   },
   {
     group: 'Also',
-    items: ['Cross-team communication', 'On-call support', 'Team leadership', 'Fluent Mandarin'],
+    items: ['Teaching and mentoring', 'Team leadership', 'Cross-team communication', 'Mandarin (native)'],
   },
 ];
 
@@ -99,9 +99,11 @@ export const experience: Role[] = [
     end: '2025-02',
     location: 'Greater Boston / CA',
     highlights: [
-      'Architected and implemented a pneumatics simulation system for the C-130J and AC-130J aircraft in C++, featuring a closed-loop auto-pressurization algorithm that dynamically regulates bleed air distribution, cabin pressure and temperature in real time against human inputs, numerical physics and hardware parameters.',
-      "Shipped best-selling add-ons for Microsoft Flight Simulator and Lockheed Martin's Prepar3D; maintained zero codebase-breaking incidents across 3+ years and hundreds of build iterations.",
-      'Translated complex real-world aeronautical systems (pneumatics, hydraulics, avionics) into accurate, performant simulation logic, balancing physical fidelity with runtime constraints.',
+      "Developed aircraft systems and avionics for flight-simulator add-ons on Lockheed Martin's Prepar3D and Microsoft Flight Simulator in object-oriented C++, reproducing how real aircraft systems behave inside an existing simulator.",
+      'Implemented logic and numerical calculations for bleed-air and environmental-control systems (cabin pressure and temperature), plus cruise-control algorithms.',
+      "Built cockpit instruments and displays with Direct2D sprites, including radar display behavior, driven by the simulated aircraft's systems.",
+      "Simulated onboard flight-computer functions that compute airspeed and approach information, connected GPS data to the aircraft's displays, 3D behavior and flight model, and built user-adjustable flight-tablet interfaces with JavaScript-based frameworks.",
+      'Projects included the C-130J and military aircraft (AC-130J, T-6A, TH-1H), the military work under need-to-know restrictions. Shipped best-selling add-ons with zero codebase-breaking incidents across 3+ years and hundreds of builds.',
     ],
   },
   {
@@ -129,15 +131,14 @@ export const experience: Role[] = [
     ],
   },
   {
-    title: 'Software Engineer, AI Code Quality Specialist',
+    title: 'AI Training Contributor (freelance, intermittent)',
     org: 'DataAnnotation',
     start: '2025-07',
     end: '2025-10',
     location: 'Greater Boston / CA',
     partTime: true,
     highlights: [
-      'Reviewed AI-generated C++, Python and JavaScript for correctness, performance and best practices; identified edge cases and failure modes to improve model robustness.',
-      'Delivered structured technical feedback to AI coding assistant teams, refining prompt behavior and debugging model outputs through iterative review cycles.',
+      'Evaluated AI model outputs for accuracy and quality, including occasional code-related tasks.',
     ],
   },
   {

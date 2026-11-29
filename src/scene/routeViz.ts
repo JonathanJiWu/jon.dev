@@ -9,8 +9,8 @@ import { terrainHeight } from '../world/terrain';
 import { FOG_DENSITY } from './environment';
 import { BEAM_FRAG, BEAM_VERT } from './shaders';
 
-const MAGENTA = new Color('#ff5fd6');
-const IDLE = new Color('#9fdcf0');
+const MAGENTA = new Color('#ffb547');
+const IDLE = new Color('#3fa860');
 const HOLD_SEGMENTS = 96;
 
 /** Planned altitude along the route: through each leg end, and the top of climb and descent. */
@@ -46,7 +46,7 @@ export function createRouteViz() {
   const routeGeo = new LineGeometry();
   routeGeo.setPositions([0, 0, 0, 0, 0, 1]);
   const routeMat = new LineMaterial({
-    color: 0xc8d6ea,
+    color: 0x5fae78,
     linewidth: 1.4,
     transparent: true,
     opacity: 0.4,

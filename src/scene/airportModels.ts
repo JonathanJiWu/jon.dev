@@ -34,7 +34,7 @@ export function createAirportBuildings() {
   const solidGeo = mergeGeometries(solid)!;
   const glassGeo = mergeGeometries(glass)!;
   for (const g of [...solid, ...glass]) g.dispose();
-  const solidMat = new MeshStandardMaterial({ color: new Color('#3a4150'), roughness: 0.85, metalness: 0.05 });
+  const solidMat = new MeshStandardMaterial({ color: new Color('#1d2420'), roughness: 0.85, metalness: 0.05 });
   const glassMat = new MeshStandardMaterial({
     color: new Color('#16302c'),
     emissive: new Color('#3d8f78'),

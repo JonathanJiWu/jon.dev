@@ -65,7 +65,7 @@ const actions = links.filter((l) => l.kind === 'play' || l.kind === 'download');
 
   .card:hover,
   .card:focus-within {
-    border-color: var(--magenta);
+    border-color: var(--accent);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -96,7 +96,7 @@ const actions = links.filter((l) => l.kind === 'play' || l.kind === 'download');
     justify-self: start;
     padding: 0.1rem 0.6rem;
     border: 1px solid var(--amber);
-    border-radius: 999px;
+    border-radius: 3px;
     color: var(--amber);
     font-family: var(--font-mono);
     font-size: 0.72rem;
@@ -116,7 +116,7 @@ const actions = links.filter((l) => l.kind === 'play' || l.kind === 'download');
   }
 
   .more {
-    color: var(--magenta);
+    color: var(--accent);
     font-size: var(--step--1);
     font-weight: 600;
   }
@@ -136,7 +136,7 @@ const actions = links.filter((l) => l.kind === 'play' || l.kind === 'download');
     z-index: 1;
     padding: 0.3rem 0.75rem;
     border: 1px solid var(--line-strong);
-    border-radius: 999px;
+    border-radius: 3px;
     color: var(--ink);
     font-size: var(--step--1);
     font-weight: 600;

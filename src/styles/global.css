@@ -1,29 +1,32 @@
 /*
  * Design tokens and base styles.
- * Palette borrows avionics conventions: magenta = the flight plan, cyan = live data,
- * amber = caution and warmth. Type: B612 (designed for Airbus cockpit displays) for
- * display and HUD text, IBM Plex Sans for reading.
+ * A night flight deck: matte near-black surfaces, instrument green for text and lines,
+ * amber only for highlights and cautions, red only for warnings, and a muted cyan for
+ * the selected item. No white, no purple. Type: B612 (designed for Airbus cockpit
+ * displays) for display text, B612 Mono for data, IBM Plex Sans for long reading.
  */
 
 :root {
   color-scheme: dark;
 
-  --bg: #05080f;
-  --bg-2: #0a101d;
-  --panel: rgb(8 12 22 / 0.74);
-  --panel-strong: rgb(8 12 22 / 0.9);
-  --line: rgb(176 196 228 / 0.14);
-  --line-strong: rgb(176 196 228 / 0.28);
+  --bg: #050806;
+  --bg-2: #0a0f0c;
+  --panel: rgb(9 14 11 / 0.82);
+  --panel-strong: rgb(9 14 11 / 0.94);
+  --line: rgb(110 240 140 / 0.16);
+  --line-strong: rgb(110 240 140 / 0.32);
 
-  --ink: #e9eef5;
-  --ink-2: #b6c2d1;
-  --ink-3: #8696ab;
+  --ink: #b4eebf;
+  --ink-2: #86c995;
+  --ink-3: #62a072;
 
-  --magenta: #f27ad9;
-  --magenta-dim: rgb(242 122 217 / 0.18);
-  --cyan: #67d4ea;
-  --amber: #f4b860;
-  --green: #74dca0;
+  --accent: #5dff8f;
+  --accent-dim: rgb(93 255 143 / 0.16);
+  --cyan: #74c9c1;
+  --amber: #ffb547;
+  --green: #5dff8f;
+  --red: #ff5446;
+  --glow: 0 0 10px rgb(93 255 143 / 0.35);
 
   --font-display: 'B612', ui-sans-serif, system-ui, sans-serif;
   --font-body: 'IBM Plex Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -35,7 +38,7 @@
   --step-2: clamp(1.6rem, 1.25rem + 1.4vw, 2.35rem);
   --step-3: clamp(2.6rem, 1.6rem + 4.6vw, 5.6rem);
 
-  --radius: 14px;
+  --radius: 5px;
   --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
   --content: 44rem;
   --header-h: 3.75rem;
@@ -118,14 +121,14 @@ p {
 
 a {
   color: inherit;
-  text-decoration-color: var(--magenta);
+  text-decoration-color: var(--accent);
   text-decoration-thickness: 1.5px;
   text-underline-offset: 0.22em;
   transition: color 0.15s;
 }
 
 a:hover {
-  color: var(--magenta);
+  color: var(--accent);
 }
 
 :focus-visible {
@@ -135,8 +138,8 @@ a:hover {
 }
 
 ::selection {
-  background: var(--magenta);
-  color: #14060f;
+  background: var(--accent);
+  color: #04140a;
 }
 
 /* ---------- utilities ---------- */
@@ -213,8 +216,8 @@ html:not(.js) [data-js-only] {
   min-height: 2.75rem;
   padding: 0.55rem 1.1rem;
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background: rgb(10 16 29 / 0.6);
+  border-radius: 3px;
+  background: rgb(9 14 11 / 0.6);
   color: var(--ink);
   font: 600 0.95rem/1.2 var(--font-body);
   text-decoration: none;
@@ -227,7 +230,7 @@ html:not(.js) [data-js-only] {
 }
 
 .btn:hover {
-  border-color: var(--magenta);
+  border-color: var(--accent);
   color: var(--ink);
 }
 
@@ -236,15 +239,15 @@ html:not(.js) [data-js-only] {
 }
 
 .btn.primary {
-  background: var(--magenta);
-  border-color: var(--magenta);
-  color: #1a0716;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #04140a;
 }
 
 .btn.primary:hover {
-  background: #f794e2;
-  border-color: #f794e2;
-  color: #1a0716;
+  background: #8dffb0;
+  border-color: #8dffb0;
+  color: #04140a;
 }
 
 .btn-quiet {
@@ -252,7 +255,7 @@ html:not(.js) [data-js-only] {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--magenta);
+  color: var(--accent);
   font: inherit;
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
@@ -278,8 +281,8 @@ html:not(.js) [data-js-only] {
 .chips li {
   padding: 0.2rem 0.6rem;
   border: 1px solid var(--line);
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.03);
+  border-radius: 3px;
+  background: rgb(93 255 143 / 0.04);
   color: var(--ink-2);
   font-size: var(--step--1);
   line-height: 1.5;
@@ -308,7 +311,9 @@ html.poster-mode .skip-link {
  * Without JavaScript there is only Read. */
 
 html:not(.js) .fly-hud,
-html:not([data-view='fly']) .fly-hud {
+html:not([data-view='fly']) .fly-hud,
+html:not(.js) .cockpit-panels,
+html:not([data-view='fly']) .cockpit-panels {
   display: none;
 }
 
@@ -331,8 +336,14 @@ html.js[data-view='fly'] .scene canvas:active {
   cursor: grabbing;
 }
 
+/* In the cockpit the view follows the mouse; there is nothing to grab. */
+html.js[data-view='fly'][data-camera='cockpit'] .scene canvas,
+html.js[data-view='fly'][data-camera='cockpit'] .scene canvas:active {
+  cursor: default;
+}
+
 html.js[data-view='fly'] .scene .scrim {
-  background: linear-gradient(to top, rgb(5 8 15 / 0.55) 0%, rgb(5 8 15 / 0) 30%);
+  background: linear-gradient(to top, rgb(5 8 6 / 0.55) 0%, rgb(5 8 6 / 0) 30%);
 }
 
 html[data-camera='cockpit'] .scene .labels {
@@ -368,19 +379,19 @@ main,
   column-gap: 0.4rem;
   align-items: baseline;
   padding: 0.25rem 0.5rem;
-  border-left: 1px solid rgb(201 214 234 / 0.5);
+  border-left: 1px solid rgb(110 240 140 / 0.5);
   font-family: var(--font-mono);
   font-size: 0.7rem;
   letter-spacing: 0.12em;
-  color: rgb(226 234 245 / 0.95);
+  color: rgb(180 238 191 / 0.95);
   white-space: nowrap;
   will-change: transform, opacity;
-  text-shadow: 0 1px 6px rgb(5 8 15 / 0.9);
+  text-shadow: 0 1px 6px rgb(5 8 6 / 0.9);
 }
 
 .fix-label .fix-sym {
   font-size: 0.6rem;
-  color: rgb(159 220 240 / 0.9);
+  color: rgb(116 201 193 / 0.9);
 }
 
 .fix-label .fix-sub {
@@ -388,14 +399,14 @@ main,
   font-family: var(--font-body);
   font-size: 0.68rem;
   letter-spacing: 0.02em;
-  color: rgb(196 207 221 / 0.9);
+  color: rgb(134 201 149 / 0.9);
 }
 
 .fix-label.active {
-  border-left-color: var(--magenta);
-  color: var(--magenta);
+  border-left-color: var(--accent);
+  color: var(--accent);
 }
 
 .fix-label.active .fix-sym {
-  color: var(--magenta);
+  color: var(--accent);
 }

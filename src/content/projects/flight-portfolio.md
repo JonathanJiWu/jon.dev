@@ -15,9 +15,10 @@ links:
 
 ## Why a flight simulation
 
-Instead of describing real-time simulation, this site runs one. It opens in **Fly**: a
-generic four-engine turboprop flies a planned instrument flight between two fictional
-airports. It takes off, climbs, cruises over a waypoint for each part of the portfolio,
+Instead of describing real-time simulation, this site runs one. It opens in **Fly**, in the
+left seat of a C-130J-style cockpit at night, where each display holds part of the
+portfolio. Outside, a generic four-engine turboprop flies a planned instrument flight
+between two fictional airports, over terrain drawn as a tactical map. It takes off, climbs, cruises over a waypoint for each part of the portfolio,
 descends, flies an approach and lands, then turns around for the next flight. **Read**
 puts the portfolio back in front, with the flight as its backdrop. Scroll to a section and
 the aircraft holds over that section's waypoint until you move on.
@@ -114,22 +115,23 @@ labels it as a simplified, simulated controller.
 ## The cockpit
 
 The flight deck is a second render pass in the aircraft's own frame, so the
-millimetre-scale interior and the 100 km world each get the depth precision they need. Its
-six displays are drawn with Canvas 2D from the shared `FlightData`:
+millimetre-scale interior and the 100 km world each get the depth precision they need.
+Its layout follows the C-130J's, under green night lighting, and each display is part of
+the portfolio:
 
-- **PFD**: attitude with pitch ladder and flight director, speed and altitude tapes with
-  bugs and trend, vertical speed, heading, the mode annunciator and approach deviations.
-- **ND**: the route, active leg, holds, top of climb and descent, airports and wind, with
-  range control.
-- **Engines**: torque, turbine temperature, gas-generator and propeller speed, fuel flow,
-  flaps, gear and memo messages.
-- **MFD**: pages for engines, fuel (with a predicted arrival fuel), pressurization, and a
-  vertical profile of the route ahead over the terrain.
-- **CDU**: LEGS, PROG, PERF, DIRECT TO and HOLD pages, with working line-select keys.
-- **MCP**: selected speed, track and altitude, with the engaged modes lit.
+- **Primary flight display** (live attitude, tapes and heading): experience.
+- **Radar**, with a sweep and one contact per project: projects.
+- **Moving map**: about me, and the route from Shanghai to Boston.
+- **Engine and systems display** (live engine gauges): skills.
+- **Keypad units** on the console: contact, and education as a flight plan.
+- **Head-up display**: who this is, over live flight symbols.
+- **Annunciators** for status and the sound switches, and a **flight bag** that opens the
+  text version.
 
-You can look around, zoom, or click a display to lean in and face it squarely. Clicking a
-key presses it.
+The view follows the mouse: still near the centre of the screen, turning further toward
+the edges. Hovering a display lights its frame and names it; clicking leans the camera in
+and opens its content as ordinary page text over the display, so it reads and links like
+the rest of the site. Touch screens drag to look; the keyboard picks displays with Tab.
 
 ## The world
 

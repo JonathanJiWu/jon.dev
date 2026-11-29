@@ -4,8 +4,10 @@
  */
 import type { FlightData } from '../sim/flightData';
 import type { CameraMode } from './cameraRig';
+import type { PortfolioProject, Toggles } from './cockpit/portfolio';
 
 export type { CameraMode } from './cameraRig';
+export type { PortfolioProject, Toggles } from './cockpit/portfolio';
 
 /** Fly: the 3D flight fills the screen and takes input. Read: it's the page's backdrop. */
 export type ViewMode = 'fly' | 'read';
@@ -19,8 +21,10 @@ export interface SceneController {
   setView(view: ViewMode): void;
   setCamera(mode: CameraMode): void;
   readonly cameraMode: CameraMode;
-  /** Cockpit: look at one display ('pfd-l', 'nd-l', 'eicas', 'mfd', 'cdu-l', 'mcp'), or null for the view ahead. */
+  /** Cockpit: lean in to one display ('experience', 'projects', 'about', 'skills', 'contact', 'education', 'intro', 'efb', 'annunciator', 'afcs'), or null for the view ahead. */
   focusDisplay(id: string | null): void;
+  /** The sound switches, as the annunciator panel shows them. */
+  setToggles(t: Partial<Toggles>): void;
   /** Reset the camera to its default framing for the current mode. */
   resetCamera(): void;
   setEngineering(on: boolean): void;
@@ -54,4 +58,14 @@ export interface SceneOptions {
   onContextLost?: () => void;
   /** The camera mode changed (from a key or a cockpit click). */
   onCameraChange?: (mode: CameraMode) => void;
+  /** The projects the radar shows (from the content collection). */
+  projects?: PortfolioProject[];
+  /** Initial sound switches. */
+  toggles?: Partial<Toggles>;
+  /** The camera leaned in to a display, or back out (null). */
+  onFocusDisplay?: (id: string | null) => void;
+  /** The mouse is over a display (or nothing): its id, label and where the pointer is. */
+  onHover?: (info: { id: string; label: string; x: number; y: number } | null) => void;
+  /** A key on a display was pressed ('clicks', 'engines', 'efb'). */
+  onPress?: (id: string) => void;
 }

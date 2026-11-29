@@ -1,28 +1,38 @@
 ---
 /**
  * Fly mode: the 3D flight fills the screen and these panels sit over it. The welcome
- * card says who this is and how to get to the portfolio; the flight plan, data strip and
- * briefing are filled in live by src/scene/hud.ts from the simulation's FlightData.
- * Hidden in Read mode and without JavaScript (see global.css).
+ * card says who this is and how to use the cockpit; the display picker leans in to each
+ * display; the flight plan, data strip and briefing (outside views) are filled in live
+ * by src/scene/hud.ts from the simulation's FlightData. Hidden in Read mode and without
+ * JavaScript (see global.css).
  */
+import { getCollection } from 'astro:content';
 import { profile } from '../data/profile';
+
+// What the radar shows: one contact per project.
+const radar = (await getCollection('projects'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((p) => ({ slug: p.id, title: p.data.title, kind: p.data.kind, period: p.data.period, stack: p.data.stack }));
 ---
+
+<script type="application/json" id="cockpit-projects" set:html={JSON.stringify(radar)} />
 
 <div class="fly-hud" data-hud role="region" aria-label="Live flight">
   <section class="welcome panel" data-welcome aria-labelledby="welcome-title">
-    <p class="kicker">Live flight simulation</p>
+    <p class="kicker">Flight deck · night</p>
     <h1 id="welcome-title">{profile.name}</h1>
     <p class="role">{profile.title} · {profile.focus}</p>
     <p class="about">
-      You’re watching a flight model, autopilot and flight management system I wrote for this site, flying a planned
-      instrument flight between two fictional airports. Everything on screen comes from the simulation.
+      You’re in the left seat of a C-130J-style cockpit. Each display holds part of my portfolio: move the mouse to look
+      around, then click a display to open it.
     </p>
     <div class="cta">
-      <a class="btn primary" href="#top" data-view-set="read">Read the portfolio</a>
-      <button type="button" class="btn" data-welcome-close>Fly along</button>
+      <button type="button" class="btn primary" data-welcome-close>Explore the cockpit</button>
+      <a class="btn" href="#top" data-view-set="read">Text version</a>
     </div>
     <p class="hint">
-      Drag to look around · scroll or pinch to zoom · <kbd>C</kbd> changes the view · simulated procedures, not for navigation
+      Touch screens: drag to look, tap a display · <kbd>Tab</kbd> picks a display · <kbd>Esc</kbd> backs out ·
+      <kbd>C</kbd> changes the view · simulated, not for navigation
     </p>
   </section>
 
@@ -59,22 +69,27 @@ import { profile } from '../data/profile';
   </div>
 
   <div class="tools" role="toolbar" aria-label="View controls">
-    <div class="seg" role="group" aria-label="Camera">
-      <button type="button" data-camera="chase" aria-pressed="true">Chase</button>
-      <button type="button" data-camera="orbit" aria-pressed="false">Orbit</button>
-      <button type="button" data-camera="cockpit" aria-pressed="false">Cockpit</button>
-    </div>
-    <div class="seg instruments" role="group" aria-label="Look at an instrument" data-cockpit-only>
+    <div class="seg instruments" role="group" aria-label="Open a display" data-cockpit-only>
       <button type="button" data-focus="" aria-pressed="true">Ahead</button>
-      <button type="button" data-focus="pfd-l" aria-pressed="false">PFD</button>
-      <button type="button" data-focus="nd-l" aria-pressed="false">ND</button>
-      <button type="button" data-focus="eicas" aria-pressed="false">Engines</button>
-      <button type="button" data-focus="mfd" aria-pressed="false">MFD</button>
-      <button type="button" data-focus="cdu-l" aria-pressed="false">CDU</button>
+      <button type="button" data-focus="experience" aria-pressed="false">Experience</button>
+      <button type="button" data-focus="projects" aria-pressed="false">Projects</button>
+      <button type="button" data-focus="skills" aria-pressed="false">Skills</button>
+      <button type="button" data-focus="about" aria-pressed="false">About</button>
+      <button type="button" data-focus="contact" aria-pressed="false">Contact</button>
+      <button type="button" data-focus="education" aria-pressed="false">Education</button>
     </div>
+    <div class="seg" role="group" aria-label="Camera">
+      <button type="button" data-camera="cockpit" aria-pressed="true">Cockpit</button>
+      <button type="button" data-camera="chase" aria-pressed="false">Chase</button>
+      <button type="button" data-camera="orbit" aria-pressed="false">Orbit</button>
+    </div>
+    <button type="button" class="tool" data-action="clicks" aria-pressed="true">Clicks</button>
+    <button type="button" class="tool" data-action="engines" aria-pressed="false">Engine sound</button>
     <button type="button" class="tool" data-hud-pause aria-pressed="false">Pause</button>
     <button type="button" class="tool" data-action="engineering" aria-pressed="false">Engineering</button>
   </div>
+
+  <p class="hover-tag mono" data-hover-tag aria-hidden="true" hidden></p>
 </div>
 
 <style>
@@ -93,7 +108,7 @@ import { profile } from '../data/profile';
   .panel {
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    background: rgb(8 12 22 / 0.72);
+    background: rgb(9 14 11 / 0.82);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
   }
@@ -106,8 +121,8 @@ import { profile } from '../data/profile';
   .welcome {
     position: absolute;
     left: var(--gutter);
-    bottom: 1.25rem;
-    width: min(27rem, calc(100% - 2 * var(--gutter)));
+    top: 0.75rem;
+    width: min(25rem, calc(100% - 2 * var(--gutter)));
     display: grid;
     gap: 0.55rem;
     padding: 1.2rem 1.3rem;
@@ -216,8 +231,8 @@ import { profile } from '../data/profile';
   }
 
   .legs :global(li.active) {
-    border-left-color: var(--magenta);
-    background: var(--magenta-dim);
+    border-left-color: var(--accent);
+    background: var(--accent-dim);
   }
 
   .legs :global(.leg-main) {
@@ -233,7 +248,7 @@ import { profile } from '../data/profile';
   }
 
   .legs :global(li.active .ident) {
-    color: var(--magenta);
+    color: var(--accent);
   }
 
   .legs :global(.alt) {
@@ -273,8 +288,8 @@ import { profile } from '../data/profile';
   }
 
   .legs :global(.dir:hover) {
-    border-color: var(--magenta);
-    color: var(--magenta);
+    border-color: var(--accent);
+    color: var(--accent);
   }
 
   .plan-actions {
@@ -382,7 +397,7 @@ import { profile } from '../data/profile';
   .tools {
     position: absolute;
     right: var(--gutter);
-    bottom: 1.25rem;
+    top: 0.75rem;
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
@@ -393,8 +408,8 @@ import { profile } from '../data/profile';
   .seg {
     display: inline-flex;
     border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    background: rgb(8 12 22 / 0.72);
+    border-radius: 3px;
+    background: rgb(9 14 11 / 0.82);
     overflow: hidden;
   }
 
@@ -413,13 +428,13 @@ import { profile } from '../data/profile';
 
   .tool {
     border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    background: rgb(8 12 22 / 0.72);
+    border-radius: 3px;
+    background: rgb(9 14 11 / 0.82);
   }
 
   .seg button[aria-pressed='true'],
   .tool[aria-pressed='true'] {
-    background: rgb(103 212 234 / 0.16);
+    background: rgb(116 201 193 / 0.16);
     color: var(--cyan);
   }
 
@@ -432,9 +447,33 @@ import { profile } from '../data/profile';
     display: none;
   }
 
-  /* On the flight deck the instruments carry the data: the strip steps aside. */
-  :global(html[data-camera='cockpit']) .strip {
+  /* On the flight deck the instruments carry the data: the strip and plan step aside. */
+  :global(html[data-camera='cockpit']) .strip,
+  :global(html[data-camera='cockpit']) .plan {
     display: none;
+  }
+
+  /* While a display is open, only its panel and the picker stay. */
+  :global(html.display-open) .welcome {
+    display: none;
+  }
+
+  /* What the pointer is over, beside the pointer. */
+  .hover-tag {
+    position: fixed;
+    z-index: 40;
+    margin: 0;
+    padding: 0.3rem 0.55rem;
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    background: rgb(4 9 6 / 0.92);
+    color: var(--accent);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: none;
+    text-shadow: var(--glow);
   }
 
   :global(html[data-camera='cockpit']) .instruments {
@@ -464,12 +503,10 @@ import { profile } from '../data/profile';
     .tools {
       left: var(--gutter);
       right: var(--gutter);
+      top: auto;
       bottom: 0.8rem;
       max-width: none;
       justify-content: center;
-    }
-    .welcome {
-      bottom: 10.5rem;
     }
   }
 

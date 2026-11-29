@@ -8,7 +8,9 @@ export type CameraMode = 'chase' | 'orbit' | 'cockpit';
 export const EYE = new Vector3(-0.55, 0.88, -11.7);
 
 const CHASE = { az: -0.35, el: 0.19, dist: 178 };
-const COCKPIT = { yaw: 0, pitch: -0.22, fov: 62 };
+const COCKPIT = { yaw: 0, pitch: -0.38, fov: 66 };
+/** Pointer look: how far the view turns at the screen's edges [rad], and the still zone. */
+const LOOK = { yaw: 1.2, up: 0.95, down: 0.7, deadZone: 0.12 };
 const TRANSITION = 1.4;
 const FOCUS_FOV = 40;
 
@@ -29,14 +31,16 @@ export interface FocusTarget {
  * - chase: behind and above, swinging after the aircraft's heading through damped
  *   smoothing (a turn is felt, not bolted on); drag to look around it, it drifts back;
  * - orbit: free, world-fixed; drag to orbit, zoom to any distance;
- * - cockpit: the captain's seat, rigid with the airframe; drag to look around, zoom the
- *   lens, or lean in to an instrument (the camera moves to face it squarely).
+ * - cockpit: the captain's seat, rigid with the airframe. The view follows the mouse
+ *   (still near the centre of the screen, turning further toward the edges), or a drag on
+ *   touch screens; zoom the lens, or lean in to a display (the camera moves to face it
+ *   squarely).
  *
  * Switching modes blends position, orientation and lens over 1.4 s in the aircraft's own
  * frame, so a transition never lags behind an aircraft doing 100 m/s.
  */
 export class CameraRig {
-  mode: CameraMode = 'chase';
+  mode: CameraMode = 'cockpit';
   /** Lens for the outside views [deg]; main.ts sets it from the screen shape. */
   baseFov = 38;
   /** Instant moves only (prefers-reduced-motion). */
@@ -51,6 +55,9 @@ export class CameraRig {
   private lookPitch = COCKPIT.pitch;
   private fov = COCKPIT.fov;
   private focus: { pos: Vector3; q: Quaternion } | null = null;
+  private pointerYaw = COCKPIT.yaw;
+  private pointerPitch = COCKPIT.pitch;
+  private pointerActive = false;
   private idle = 0;
   private initialized = false;
 
@@ -78,7 +85,9 @@ export class CameraRig {
   private readonly ax = new Vector3();
   private readonly m = new Matrix4();
 
-  constructor(private readonly camera: PerspectiveCamera) {}
+  constructor(private readonly camera: PerspectiveCamera) {
+    this.seatedLook(this.localQ);
+  }
 
   /** How far into the cockpit the camera is: 0 outside, 1 seated. */
   get inside(): number {
@@ -110,11 +119,21 @@ export class CameraRig {
     this.idle = 0;
   }
 
+  /** Start in a mode with no transition (the first frame, or a page that opens in Read). */
+  snapTo(mode: CameraMode): void {
+    this.mode = mode;
+    this.t = TRANSITION;
+    this.initialized = false;
+    this.az = mode === 'orbit' ? 0 : CHASE.az;
+    this.focus = null;
+  }
+
   /** Drag in pixels: orbit or look around. */
   drag(dx: number, dy: number): void {
     this.idle = 0;
     if (this.mode === 'cockpit') {
       this.focus = null;
+      this.pointerActive = false;
       this.lookYaw = clamp(this.lookYaw + dx * 0.004, -2.6, 2.6);
       this.lookPitch = clamp(this.lookPitch + dy * 0.003, -1.1, 0.85);
     } else {
@@ -132,6 +151,32 @@ export class CameraRig {
     } else {
       this.dist = clamp(this.dist * factor, 32, 2500);
     }
+  }
+
+  /**
+   * The mouse position over the view, -1..1 on each axis (y up). In the cockpit the view
+   * turns toward it: not at all near the centre, so reading doesn't make it drift, then
+   * progressively further toward the edges.
+   */
+  setPointer(nx: number, ny: number): void {
+    if (this.mode !== 'cockpit' || this.focus || this.reducedMotion) return;
+    const shape = (v: number) => {
+      const a = Math.min(1, Math.abs(v));
+      if (a < LOOK.deadZone) return 0;
+      const t = (a - LOOK.deadZone) / (1 - LOOK.deadZone);
+      return Math.sign(v) * t * t * (3 - 2 * t);
+    };
+    this.pointerYaw = -shape(nx) * LOOK.yaw;
+    const p = shape(ny);
+    this.pointerPitch = COCKPIT.pitch + p * (p > 0 ? LOOK.up : LOOK.down);
+    this.pointerActive = true;
+    this.idle = 0;
+  }
+
+  /** The mouse left the view: drift back to looking ahead. */
+  releasePointer(): void {
+    this.pointerYaw = COCKPIT.yaw;
+    this.pointerPitch = COCKPIT.pitch;
   }
 
   /** Back to the mode's default framing. */
@@ -154,8 +199,10 @@ export class CameraRig {
 
   clearFocus(): void {
     this.focus = null;
-    this.lookYaw = COCKPIT.yaw;
-    this.lookPitch = COCKPIT.pitch;
+    if (!this.pointerActive) {
+      this.lookYaw = COCKPIT.yaw;
+      this.lookPitch = COCKPIT.pitch;
+    }
     this.fov = COCKPIT.fov;
   }
 
@@ -182,6 +229,10 @@ export class CameraRig {
 
     let fov = this.baseFov;
     if (this.mode === 'cockpit') {
+      if (this.pointerActive && !this.focus) {
+        this.lookYaw = damp(this.lookYaw, this.pointerYaw, 3.2, dt);
+        this.lookPitch = damp(this.lookPitch, this.pointerPitch, 3.2, dt);
+      }
       // Seated look, or leaning in to an instrument: damped in the aircraft's frame.
       const targetPos = this.focus ? this.focus.pos : EYE;
       const targetQ = this.focus ? this.focus.q : this.seatedLook(this.lookQ);

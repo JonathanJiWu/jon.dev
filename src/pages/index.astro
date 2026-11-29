@@ -8,6 +8,7 @@ import ProjectMini from '../components/ProjectMini.astro';
 import ExperienceLog from '../components/ExperienceLog.astro';
 import FlightPlan from '../components/FlightPlan.astro';
 import FlyHud from '../components/FlyHud.astro';
+import CockpitPanels from '../components/CockpitPanels.astro';
 import SceneMount from '../components/SceneMount.astro';
 import EngineeringPanel from '../components/EngineeringPanel.astro';
 import { about, beyond, facts, profile, skills } from '../data/profile';
@@ -20,6 +21,7 @@ const more = projects.filter((p) => !p.data.featured);
 <Base home>
   <SceneMount slot="background" />
   <FlyHud slot="background" />
+  <CockpitPanels slot="background" />
   <EngineeringPanel slot="background" />
 
   <Hero />

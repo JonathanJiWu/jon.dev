@@ -95,16 +95,16 @@ function liveryTextures(): { map: Texture; rough: Texture } {
   const T = Math.PI;
 
   // Base: light grey, a darker belly, a dark blue cheatline and a thin pinstripe.
-  g.fillStyle = '#d5d9df';
+  g.fillStyle = '#5c6661';
   g.fillRect(0, 0, W, H);
-  g.fillStyle = '#9aa1ab';
+  g.fillStyle = '#48514d';
   g.fillRect(0, Y(0.26 * T), W, Y(-0.26 * T) - Y(0.26 * T));
   g.fillRect(0, Y(2 * T), W, Y(1.74 * T) - Y(2 * T));
   for (const [t0, t1, color] of [
-    [0.36, 0.42, '#1d2b4a'],
-    [0.43, 0.445, '#ff5fd6'],
-    [1.555, 1.57, '#ff5fd6'],
-    [1.58, 1.64, '#1d2b4a'],
+    [0.36, 0.42, '#26302b'],
+    [0.43, 0.445, '#3dff73'],
+    [1.555, 1.57, '#3dff73'],
+    [1.58, 1.64, '#26302b'],
   ] as const) {
     g.fillStyle = color;
     g.fillRect(X(-13.2), Y(t1 * T), X(12.5) - X(-13.2), Y(t0 * T) - Y(t1 * T));
@@ -142,7 +142,7 @@ function liveryTextures(): { map: Texture; rough: Texture } {
   }
 
   // Titles along the upper fuselage: the site's concept, and a fictional registration.
-  g.fillStyle = '#1d2b4a';
+  g.fillStyle = '#26302b';
   g.font = '700 30px "B612", system-ui, sans-serif';
   g.textBaseline = 'middle';
   g.textAlign = 'center';
@@ -420,7 +420,7 @@ export function createAircraft() {
   // Double-sided: the procedural panels don't all wind the same way, and three.js flips
   // the normal for back faces, so the lighting is right either way.
   const paint = track(
-    new MeshStandardMaterial({ color: new Color('#d5d9df'), roughness: 0.48, metalness: 0.22, vertexColors: true, envMapIntensity: 0.9, side: DoubleSide }),
+    new MeshStandardMaterial({ color: new Color('#c3ccc7'), roughness: 0.62, metalness: 0.18, vertexColors: true, envMapIntensity: 0.9, side: DoubleSide }),
   );
   const dark = track(new MeshStandardMaterial({ color: new Color('#262c36'), roughness: 0.55, metalness: 0.35 }));
   const rubber = track(new MeshStandardMaterial({ color: new Color('#15171b'), roughness: 0.85, metalness: 0 }));

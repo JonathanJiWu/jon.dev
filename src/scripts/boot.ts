@@ -7,7 +7,8 @@
  * the session; a link to a section, a software renderer or Save-Data starts in Read.
  * Everything here degrades to plain, working links.
  */
-import type { CameraMode, SceneController, ViewMode } from '../scene/types';
+import type { CameraMode, PortfolioProject, SceneController, ViewMode } from '../scene/types';
+import { click, setClicks, setEngines, sound, updateEngines } from './audio';
 
 type SceneState = 'off' | 'starting' | 'running' | 'declined' | 'unsupported' | 'error';
 type Reason = 'no-webgl2' | 'software' | 'reduced-motion' | 'save-data';
@@ -35,7 +36,11 @@ let engineering = false;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 if (posterMode) html.classList.add('poster-mode');
-html.dataset.camera = 'chase';
+html.dataset.camera = view === 'fly' ? 'cockpit' : 'chase';
+
+const panels = [...document.querySelectorAll<HTMLElement>('[data-panel]')];
+const hoverTag = document.querySelector<HTMLElement>('[data-hover-tag]');
+let panelTimer = 0;
 
 /** A heading as three digits, 001–360 (kept local so the page bundle stays tiny). */
 function formatHeading(deg: number): string {
@@ -193,7 +198,9 @@ function setView(next: ViewMode, target?: string): void {
   controller?.setView(view);
   if (view === 'fly') {
     if (!controller && state !== 'starting') void start();
+    else if (controller) setCamera(controller.cameraMode);
   } else if (changed) {
+    showPanel(null);
     controller?.setCamera('chase');
     setCamera('chase');
     controller?.followSection(activeId);
@@ -238,6 +245,85 @@ function setPaused(p: boolean): void {
 }
 
 // ---------------------------------------------------------------------------
+// Cockpit displays: panels, hover tag, switches
+
+/** The projects the radar shows, rendered into the page as JSON. */
+function readProjects(): PortfolioProject[] {
+  try {
+    return JSON.parse(document.getElementById('cockpit-projects')?.textContent ?? '[]') as PortfolioProject[];
+  } catch {
+    return [];
+  }
+}
+
+/** Show the panel for a display once the camera has leaned in (or hide them all). */
+function showPanel(id: string | null): void {
+  clearTimeout(panelTimer);
+  for (const p of panels) p.hidden = true;
+  html.classList.toggle('display-open', !!id);
+  hud?.querySelectorAll<HTMLButtonElement>('[data-focus]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.focus || null) === id)));
+  const panel = id ? panels.find((p) => p.dataset.panel === id) : null;
+  if (!panel) return;
+  panelTimer = window.setTimeout(
+    () => {
+      panel.hidden = false;
+      panel.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+    },
+    reducedMotion ? 0 : 650,
+  );
+}
+
+function showHoverTag(info: { label: string; x: number; y: number } | null): void {
+  if (!hoverTag) return;
+  if (!info) {
+    hoverTag.hidden = true;
+    return;
+  }
+  hoverTag.textContent = `${info.label} ▸`;
+  hoverTag.hidden = false;
+  const w = hoverTag.offsetWidth;
+  hoverTag.style.left = `${Math.min(info.x + 16, innerWidth - w - 8)}px`;
+  hoverTag.style.top = `${info.y + 18}px`;
+}
+
+/** A key on a display or a toolbar switch. */
+function pressed(id: string): void {
+  if (id === 'clicks') setClicks(!sound.clicks);
+  else if (id === 'engines') setEngines(!sound.engines);
+  else if (id === 'efb') {
+    click();
+    setView('read', 'top');
+    return;
+  }
+  click();
+  controller?.setToggles({ clicks: sound.clicks, engines: sound.engines });
+  document.querySelectorAll('[data-action="clicks"]').forEach((b) => b.setAttribute('aria-pressed', String(sound.clicks)));
+  document.querySelectorAll('[data-action="engines"]').forEach((b) => b.setAttribute('aria-pressed', String(sound.engines)));
+}
+
+document.querySelectorAll('[data-action="clicks"]').forEach((b) => b.setAttribute('aria-pressed', String(sound.clicks)));
+document.querySelectorAll('[data-action="engines"]').forEach((b) => b.setAttribute('aria-pressed', String(sound.engines)));
+
+document.addEventListener('click', (e) => {
+  const t = (e.target as Element).closest<HTMLElement>('[data-panel-close]');
+  if (!t) return;
+  click(true);
+  controller?.focusDisplay(null);
+});
+
+// Toolbar buttons click too.
+document.addEventListener('pointerdown', (e) => {
+  if ((e.target as Element).closest('[data-focus], [data-camera], [data-hud-pause], [data-welcome-close]')) click(true);
+});
+
+// The engine sound follows the power levers.
+setInterval(() => {
+  if (!controller || !sound.engines) return;
+  const d = controller.data();
+  updateEngines(d.powerSetting, controller.cameraMode === 'cockpit');
+}, 150);
+
+// ---------------------------------------------------------------------------
 // Scene lifecycle
 
 async function start(): Promise<void> {
@@ -266,7 +352,16 @@ async function start(): Promise<void> {
         setView('read');
       },
       onCameraChange: setCamera,
+      projects: readProjects(),
+      toggles: { clicks: sound.clicks, engines: sound.engines },
+      onFocusDisplay: (id) => {
+        showPanel(id);
+        if (id) click();
+      },
+      onHover: showHoverTag,
+      onPress: pressed,
     });
+    if (sound.engines) setEngines(true);
     setPaused(controller.paused);
   } catch (err) {
     console.error('Scene failed to start:', err);
@@ -316,6 +411,10 @@ document.addEventListener('click', (e) => {
     setView('read', t.getAttribute('href')!.slice(1) || 'top');
   } else if (t.matches('[data-action="engineering"]')) {
     setEngineering(!engineering);
+  } else if (t.matches('[data-action="clicks"]')) {
+    pressed('clicks');
+  } else if (t.matches('[data-action="engines"]')) {
+    pressed('engines');
   } else if (t.matches('[data-sim-rate]')) {
     controller?.setSimRate(Number(t.dataset.simRate));
     document.querySelectorAll('[data-sim-rate]').forEach((b) => b.setAttribute('aria-pressed', String(b === t)));
@@ -325,7 +424,6 @@ document.addEventListener('click', (e) => {
     setCamera(mode);
   } else if (t.matches('[data-focus]')) {
     controller?.focusDisplay(t.dataset.focus || null);
-    hud?.querySelectorAll<HTMLButtonElement>('[data-focus]').forEach((b) => b.setAttribute('aria-pressed', String(b === t)));
   } else if (t.matches('[data-hud-pause]')) {
     setPaused(!(controller?.paused ?? false));
   } else if (t.matches('[data-welcome-close]')) {

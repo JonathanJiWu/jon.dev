@@ -19,6 +19,7 @@ import { createAircraft } from './aircraftModel';
 import { createAirportBuildings } from './airportModels';
 import { CameraRig, type CameraMode } from './cameraRig';
 import { createCockpit } from './cockpit/index';
+import type { Toggles } from './cockpit/portfolio';
 import { EngineeringView } from './engineering';
 import { SUN_DIR } from './environment';
 import { createGroundLights } from './groundLights';
@@ -80,13 +81,15 @@ export async function startScene(opts: SceneOptions): Promise<SceneController> {
   const routeViz = createRouteViz();
   scene.add(routeViz.group);
 
-  const sun = new DirectionalLight(0xffb27a, 2.6);
+  // Night: a little moonlight and sky glow. Most light comes from the airport and the
+  // aircraft's own lights.
+  const sun = new DirectionalLight(0x9fd8c0, 0.35);
   sun.position.copy(SUN_DIR).multiplyScalar(1000);
   scene.add(sun);
-  scene.add(new HemisphereLight(0x6f78b0, 0x0b1214, 0.9));
+  scene.add(new HemisphereLight(0x1b3a2a, 0x030504, 0.45));
   // A soft fill from the camera's side, as an air-to-air photographer would use: it shows the
-  // airframe's shape when the sun is behind it.
-  const fill = new DirectionalLight(0xa9bce0, 0.9);
+  // airframe's shape in the dark.
+  const fill = new DirectionalLight(0x7fc8a4, 0.6);
   fill.target = aircraft.group;
   scene.add(fill);
 
@@ -96,10 +99,15 @@ export async function startScene(opts: SceneOptions): Promise<SceneController> {
   rig.reducedMotion = !!opts.reducedMotion;
   const engineering = new EngineeringView(opts.panel);
   scene.add(engineering.group);
-  const cockpit = createCockpit(renderer);
+  const toggles: Toggles = { clicks: opts.toggles?.clicks ?? true, engines: opts.toggles?.engines ?? false };
+  const cockpit = createCockpit(renderer, { projects: opts.projects ?? [], toggles });
   const hud = opts.hud ? new Hud(opts.hud) : null;
 
   let view: ViewMode = opts.view;
+  // Read mode starts outside, behind the aircraft; Fly starts in the cockpit.
+  if (view === 'read' || opts.poster) rig.snapTo('chase');
+  /** The camera Fly mode returns to: the cockpit unless the visitor picked another. */
+  let flyCamera: CameraMode = 'cockpit';
   let paused = !!opts.reducedMotion && !opts.poster;
   let simRate = 1;
   sim.timeScale = paused ? 0 : 1;
@@ -152,6 +160,45 @@ export async function startScene(opts: SceneOptions): Promise<SceneController> {
   let downAt = { x: 0, y: 0, t: 0 };
   const canvas = opts.canvas;
   const flying = () => view === 'fly';
+  let hoverId: string | null = null;
+
+  /** Lean in to a display (or back out), and tell the page so it can show the content. */
+  function setFocus(id: string | null): void {
+    const s = id ? cockpit.surface(id) : null;
+    if (s && id) {
+      if (rig.mode !== 'cockpit') rig.setMode('cockpit', aircraftPos, body);
+      rig.focusOn(s);
+      focused = id;
+    } else {
+      rig.clearFocus();
+      focused = null;
+    }
+    cockpit.clearHover();
+    opts.onFocusDisplay?.(focused);
+  }
+
+  // The mouse steers the view in the cockpit, and anything under it lights up.
+  function onMouseMove(e: PointerEvent): void {
+    if (e.pointerType !== 'mouse' || !flying() || rig.mode !== 'cockpit') return;
+    const rect = canvas.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
+    const over = e.target === canvas;
+    if (over && !focused) rig.setPointer(nx, ny);
+    const info = over && !focused ? cockpit.hover(nx, ny) : null;
+    if (!info) cockpit.clearHover();
+    canvas.style.cursor = info ? 'pointer' : '';
+    if ((info?.id ?? null) !== hoverId || info) {
+      hoverId = info?.id ?? null;
+      opts.onHover?.(info ? { ...info, x: e.clientX, y: e.clientY } : null);
+    }
+  }
+  function onMouseLeave(): void {
+    rig.releasePointer();
+    cockpit.clearHover();
+    if (hoverId) opts.onHover?.(null);
+    hoverId = null;
+  }
 
   function onPointerDown(e: PointerEvent): void {
     if (!flying()) return;
@@ -167,7 +214,7 @@ export async function startScene(opts: SceneOptions): Promise<SceneController> {
     const p = pointers.get(e.pointerId);
     if (!p || !flying()) return;
     if (pointers.size === 1) {
-      rig.drag(e.clientX - p.x, e.clientY - p.y);
+      if (!(e.pointerType === 'mouse' && rig.mode === 'cockpit' && !rig.reducedMotion)) rig.drag(e.clientX - p.x, e.clientY - p.y);
     } else if (pointers.size === 2) {
       p.x = e.clientX;
       p.y = e.clientY;
@@ -191,13 +238,9 @@ export async function startScene(opts: SceneOptions): Promise<SceneController> {
       const x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       const y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       const hit = cockpit.click(x, y, sim, focused);
-      if (hit?.action === 'focus') {
-        rig.focusOn(hit.target);
-        focused = hit.id;
-      } else if (hit?.action === 'unfocus') {
-        rig.clearFocus();
-        focused = null;
-      }
+      if (hit?.action === 'focus') setFocus(hit.id);
+      else if (hit?.action === 'unfocus') setFocus(null);
+      else if (hit?.action === 'press') opts.onPress?.(hit.id);
     }
   }
   function onWheel(e: WheelEvent): void {
@@ -223,11 +266,10 @@ export async function startScene(opts: SceneOptions): Promise<SceneController> {
         opts.onCameraChange?.(next);
         break;
       }
-      case 'r': case 'R': rig.reset(); focused = null; break;
+      case 'r': case 'R': rig.reset(); setFocus(null); break;
       case 'Escape':
         if (!rig.focused) return;
-        rig.clearFocus();
-        focused = null;
+        setFocus(null);
         break;
       default: return;
     }
@@ -239,6 +281,8 @@ export async function startScene(opts: SceneOptions): Promise<SceneController> {
   canvas.addEventListener('pointercancel', onPointerUp);
   canvas.addEventListener('wheel', onWheel, { passive: false });
   window.addEventListener('keydown', onKey);
+  window.addEventListener('pointermove', onMouseMove);
+  document.documentElement.addEventListener('pointerleave', onMouseLeave);
 
   // --- loop
   let raf = 0;
@@ -344,24 +388,26 @@ export async function startScene(opts: SceneOptions): Promise<SceneController> {
     setView(next) {
       if (next === view) return;
       view = next;
-      if (view === 'read' && rig.mode !== 'chase') rig.setMode('chase', aircraftPos, body);
-      if (view === 'read') rig.reset();
+      if (view === 'read') {
+        if (focused) setFocus(null);
+        if (rig.mode !== 'chase') rig.setMode('chase', aircraftPos, body);
+        rig.reset();
+      } else if (rig.mode !== flyCamera) {
+        rig.setMode(flyCamera, aircraftPos, body);
+      }
       resize();
     },
     setCamera(mode) {
+      if (focused) setFocus(null);
       rig.setMode(mode, aircraftPos, body);
-      focused = null;
+      if (view === 'fly') flyCamera = mode;
     },
     focusDisplay(id) {
-      if (rig.mode !== 'cockpit') rig.setMode('cockpit', aircraftPos, body);
-      const s = id ? cockpit.surface(id) : null;
-      if (s && id) {
-        rig.focusOn(s);
-        focused = id;
-      } else {
-        rig.clearFocus();
-        focused = null;
-      }
+      setFocus(id);
+    },
+    setToggles(t) {
+      Object.assign(toggles, t);
+      cockpit.refreshToggles();
     },
     get cameraMode() {
       return rig.mode;
@@ -401,6 +447,8 @@ export async function startScene(opts: SceneOptions): Promise<SceneController> {
       canvas.removeEventListener('pointercancel', onPointerUp);
       canvas.removeEventListener('wheel', onWheel);
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointermove', onMouseMove);
+      document.documentElement.removeEventListener('pointerleave', onMouseLeave);
       hud?.dispose();
       labels.dispose();
       sky.dispose();
