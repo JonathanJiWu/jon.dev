@@ -553,10 +553,10 @@ async function start(): Promise<void> {
     const { startScene } = await import('../scene/main');
     // ?at=600 starts ten minutes into the flight (clamped to an hour). Otherwise a
     // session's first start (Fly or Read) is parked at a stand at Logan: it taxis out and
-    // takes off by itself. Later ones (and reduced motion, the poster) start just airborne.
+    // takes off by itself. Later ones (and the poster) start just airborne.
     const at = params.get('at') ?? '';
     const atTime = /^\d{1,4}$/.test(at);
-    const takeoff = !atTime && !posterMode && !reducedMotion && region === 'BOS' && session(TAKEOFF_KEY) === null;
+    const takeoff = !atTime && !posterMode && region === 'BOS' && session(TAKEOFF_KEY) === null;
     const startAt = atTime ? Math.min(Number(at), 3600) : takeoff ? 0 : undefined;
     if (startAt === 0) session(TAKEOFF_KEY, '1');
     controller = await startScene({

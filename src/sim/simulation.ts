@@ -53,7 +53,7 @@ export interface SimulationOptions {
 
 /** Taxi: speeds on the straight and in turns [m/s], turn rate [rad/s], the pause before moving [s]. */
 /** Taxi: straight-leg and turn speeds [m/s], acceleration and braking [m/s²], turn radius [m], the wait before it starts [s]. */
-const TAXI = { speed: 12, turnSpeed: 6, accel: 0.9, decel: 0.8, radius: 28, wait: 4 };
+const TAXI = { speed: 12, turnSpeed: 6, accel: 0.9, decel: 0.8, radius: 28, wait: 2 };
 
 /** Interpolated pose and configuration for drawing a frame. */
 export interface RenderState {
@@ -139,7 +139,8 @@ export class FlightSimulation {
   steps = 0;
   /** Multiplier on real time (the engineering view can speed the sim up). */
   timeScale = 1;
-  maxSubsteps = 12;
+  /** Enough steps for the longest frame advance() takes (0.5 s at 120 Hz). */
+  maxSubsteps = 64;
   /** Count of unplanned ground contacts (should stay zero). */
   incidents = 0;
   /** Called when a new flight is set up (the aircraft jumps to the next runway). */
@@ -228,8 +229,9 @@ export class FlightSimulation {
   }
 
   advance(frameSeconds: number): number {
-    // A long frame (tab switch, debugger) would otherwise demand hundreds of steps.
-    this.accumulator += Math.min(Math.max(frameSeconds, 0), 0.25) * this.timeScale;
+    // A slow device still flies in real time down to 2 fps. Longer frames (a tab switch,
+    // a debugger) are cut to half a second, rather than demanding hundreds of steps.
+    this.accumulator += Math.min(Math.max(frameSeconds, 0), 0.5) * this.timeScale;
     let n = 0;
     while (this.accumulator >= this.dt && n < this.maxSubsteps) {
       this.step();
@@ -477,6 +479,13 @@ export class FlightSimulation {
 
   /** Ground track and speed right now. */
   groundVelocity() {
+    if (this.taxi) {
+      // Taxiing, S.V is the speed over the ground (the path is followed exactly).
+      const s = this.state;
+      const vx = s[S.V]! * Math.sin(s[S.PSI]!);
+      const vz = -s[S.V]! * Math.cos(s[S.PSI]!);
+      return { track: s[S.PSI]!, speed: Math.abs(s[S.V]!), vx, vz };
+    }
     return groundVelocity(this.state, this.context);
   }
 

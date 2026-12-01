@@ -228,7 +228,8 @@ There are 254 tests. They check the properties that matter, not just that code r
 Every word of the portfolio is plain HTML that works without JavaScript. The 3D scene is an
 enhancement and loads only on devices with real WebGL2 hardware:
 - a software renderer or data-saver mode starts in Read with a still image and an opt-in;
-- reduced motion starts the flight paused, with camera moves that cut instead of glide.
+- reduced motion keeps the camera still: moves cut instead of glide, and it doesn't follow
+  the mouse. The flight flies on (pause it on the glareshield, or turn the 3D off in Read).
 
 New sessions open in Fly. The choice is kept for the session, and a link to a section
 opens Read at that section. Rendering pauses in background tabs, resolution adapts when

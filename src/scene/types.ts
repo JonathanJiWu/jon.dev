@@ -95,7 +95,7 @@ export interface SceneOptions {
   view: ViewMode;
   /** The page section in view when the scene starts (Read mode holds there). */
   initialSection: string;
-  /** Start paused, and move the camera without animation. */
+  /** Move the camera without animation, and don't let it follow the mouse (prefers-reduced-motion). */
   reducedMotion?: boolean;
   /** Start this many seconds into the flight (deterministic; for links and captures). 0: the takeoff roll. */
   startAt?: number;

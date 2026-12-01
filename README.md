@@ -137,7 +137,7 @@ flashes. New sessions fly; the choice is kept for the session; a link to a secti
 no WebGL2 ............................ Read with a still image, no Fly/Read switch
 software renderer (no GPU) ........... Read with a still image + "Fly anyway"
 Save-Data ............................ Read with a still image + "Fly anyway"
-prefers-reduced-motion ............... the flight starts paused; camera moves cut, not glide
+prefers-reduced-motion ............... camera moves cut, not glide; no mouse look
 visitor turned the backdrop off ...... Read with a still image + "Turn it on" (this session)
 otherwise ............................ the live scene fades in over the still
 ```

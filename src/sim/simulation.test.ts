@@ -144,6 +144,29 @@ describe('a first visit: parked at a stand', () => {
   });
 });
 
+describe('frame rate', () => {
+  it('flies in real time even when frames are slow, down to two a second', () => {
+    const sim = new FlightSimulation({ world: WORLD, taxi: true });
+    const t0 = sim.time;
+    const step = 1 / 120;
+    // Three frames at 2 fps: a second and a half of flight (to within the one step
+    // carried over to the next frame for interpolation).
+    for (let i = 0; i < 3; i++) sim.advance(0.5);
+    expect(Math.abs(sim.time - t0 - 1.5)).toBeLessThanOrEqual(step + 1e-9);
+    // A frame much longer than that (a stall, a debugger) is cut to half a second.
+    const t1 = sim.time;
+    sim.advance(5);
+    expect(Math.abs(sim.time - t1 - 0.5)).toBeLessThanOrEqual(step + 1e-9);
+  });
+
+  it('shows the speed over the ground while taxiing, not the wind', () => {
+    const sim = new FlightSimulation({ world: WORLD, taxi: true, weather: () => ({ from: 0.5, speed: 8 }) });
+    expect(sim.groundVelocity().speed).toBe(0);
+    runUntil(sim, () => sim.state[S.V]! > 5, 60);
+    expect(sim.groundVelocity().speed).toBeCloseTo(sim.state[S.V]!, 9);
+  });
+});
+
 describe('requests from the page', () => {
   it('defers a hold requested on the runway until safely airborne, then holds there', () => {
     const sim = new FlightSimulation({ world: WORLD });

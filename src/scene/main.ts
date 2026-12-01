@@ -209,7 +209,8 @@ export async function startScene(opts: SceneOptions): Promise<SceneController> {
   if (view === 'read' || opts.poster) rig.snapTo('chase');
   /** The camera Fly mode returns to: the cockpit unless the visitor picked another. */
   let flyCamera: CameraMode = 'cockpit';
-  let paused = !!opts.reducedMotion && !opts.poster;
+  // Reduced motion calms the camera (cuts, no mouse look); the flight itself still flies.
+  let paused = false;
   let simRate = 1;
   sim.timeScale = paused ? 0 : 1;
   let engineeringOn = false;
