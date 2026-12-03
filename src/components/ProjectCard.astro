@@ -1,7 +1,8 @@
 ---
 /**
- * A featured project: the whole card opens the case study; "Play" and "Download"
- * links sit above that and go straight to the thing itself.
+ * A featured project, as an entry in the document's numbered list: the whole entry
+ * opens the case study; "Play" and "Download" links sit above that and go straight to
+ * the thing itself.
  */
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
@@ -9,22 +10,36 @@ import { url } from '../lib/url';
 
 interface Props {
   project: CollectionEntry<'projects'>;
+  /** Its number in the list (shown as 01, 02…). */
+  index: number;
 }
-const { project } = Astro.props;
+const { project, index } = Astro.props;
 const { title, summary, kind, period, stack, org, status, image, imageAlt, links } = project.data;
 const href = url(`/projects/${project.id}/`);
 const actions = links.filter((l) => l.kind === 'play' || l.kind === 'download');
 ---
 
-<article class:list={['card', 'panel', { 'has-image': image }]}>
+<li class:list={['card', { 'has-image': image }]}>
+  {
+    image ? (
+      <div class="shot">
+        <Image src={image} alt={imageAlt ?? ''} widths={[400, 640, 960]} sizes="(min-width: 760px) 15rem, calc(100vw - 3rem)" />
+      </div>
+    ) : (
+      <div class="shot empty" aria-hidden="true">
+        <span>{String(index).padStart(2, '0')}</span>
+      </div>
+    )
+  }
   <div class="text">
-    <p class="kicker">{kind} · {period}{org && ` · ${org}`}</p>
+    <p class="meta">
+      <span class="n" aria-hidden="true">{String(index).padStart(2, '0')}</span>
+      <span>{kind} · {period}{org && ` · ${org}`}</span>
+    </p>
     <h3><a href={href}>{title}</a></h3>
     {status && <p class="status">{status}</p>}
     <p class="summary">{summary}</p>
-    <ul class="chips" aria-label="Stack">
-      {stack.map((s) => <li>{s}</li>)}
-    </ul>
+    <p class="stack"><span class="sr-only">Stack: </span>{stack.join(' · ')}</p>
     <p class="actions">
       <span class="more" aria-hidden="true">Read the case study <span>→</span></span>
       {
@@ -36,76 +51,98 @@ const actions = links.filter((l) => l.kind === 'play' || l.kind === 'download');
       }
     </p>
   </div>
-  {
-    image && (
-      <div class="shot">
-        <Image src={image} alt={imageAlt ?? ''} widths={[400, 640, 960]} sizes="(min-width: 760px) 15rem, calc(100vw - 5rem)" />
-      </div>
-    )
-  }
-</article>
+</li>
 
 <style>
   .card {
     position: relative;
     display: grid;
-    gap: 1.25rem;
-    padding: 1.5rem;
-    transition:
-      border-color 0.2s,
-      transform 0.3s var(--ease-out);
+    gap: 1.1rem;
+    padding: 1.9rem 0;
+    border-bottom: 1px solid var(--line);
   }
 
   @media (min-width: 760px) {
-    .card.has-image {
-      grid-template-columns: 1fr 15rem;
+    .card {
+      grid-template-columns: 13.5rem 1fr;
+      gap: 1.75rem;
       align-items: start;
-    }
-  }
-
-  .card:hover,
-  .card:focus-within {
-    border-color: var(--accent);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .card:hover {
-      transform: translateY(-2px);
     }
   }
 
   .text {
     display: grid;
-    gap: 0.85rem;
+    gap: 0.7rem;
     min-width: 0;
+  }
+
+  .meta {
+    display: flex;
+    gap: 0.75rem;
+    color: var(--doc-ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .meta .n {
+    color: var(--accent);
+  }
+
+  h3 {
+    color: var(--ink);
+    font-size: 1.35rem;
+    line-height: 1.2;
   }
 
   h3 a {
     text-decoration: none;
+    background-image: linear-gradient(var(--accent), var(--accent));
+    background-size: 0 1.5px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition:
+      background-size 0.3s var(--ease-out),
+      color 0.2s;
   }
 
-  /* The whole card is the case-study link; the heading carries the accessible name. */
+  .card:hover h3 a,
+  .card:focus-within h3 a {
+    background-size: 100% 1.5px;
+    color: var(--accent);
+  }
+
+  /* The whole entry is the case-study link; the heading carries the accessible name. */
   h3 a::after {
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: inherit;
   }
 
   .status {
     justify-self: start;
-    padding: 0.1rem 0.6rem;
+    padding: 0.05rem 0.55rem;
     border: 1px solid var(--amber);
     border-radius: 3px;
     color: var(--amber);
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
   }
 
   .summary {
-    color: var(--ink-2);
+    color: var(--doc-ink-2);
+    line-height: 1.65;
+  }
+
+  .stack {
+    color: var(--doc-ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+    line-height: 1.6;
   }
 
   .actions {
@@ -113,6 +150,7 @@ const actions = links.filter((l) => l.kind === 'play' || l.kind === 'download');
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem 1.25rem;
+    margin-top: 0.2rem;
   }
 
   .more {
@@ -130,14 +168,14 @@ const actions = links.filter((l) => l.kind === 'play' || l.kind === 'download');
     transform: translateX(3px);
   }
 
-  /* Direct links sit above the card-wide link. */
+  /* Direct links sit above the entry-wide link. */
   .ext {
     position: relative;
     z-index: 1;
     padding: 0.3rem 0.75rem;
     border: 1px solid var(--line-strong);
     border-radius: 3px;
-    color: var(--ink);
+    color: var(--doc-ink);
     font-size: var(--step--1);
     font-weight: 600;
     text-decoration: none;
@@ -151,7 +189,7 @@ const actions = links.filter((l) => l.kind === 'play' || l.kind === 'download');
   .shot {
     overflow: hidden;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 4px;
     aspect-ratio: 16 / 10;
     background: var(--bg-2);
   }
@@ -161,11 +199,38 @@ const actions = links.filter((l) => l.kind === 'play' || l.kind === 'download');
     height: 100%;
     object-fit: cover;
     object-position: top center;
+    filter: saturate(0.85) brightness(0.92);
+    transition:
+      filter 0.3s,
+      transform 0.5s var(--ease-out);
+  }
+
+  .card:hover .shot :global(img) {
+    filter: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .card:hover .shot :global(img) {
+      transform: scale(1.03);
+    }
+  }
+
+  /* No screenshot yet: a quiet plate with the entry's number. */
+  .shot.empty {
+    display: grid;
+    place-items: center;
+    background: repeating-linear-gradient(135deg, transparent 0 9px, rgb(110 240 140 / 0.05) 9px 10px), var(--bg-2);
+  }
+
+  .shot.empty span {
+    color: var(--line-strong);
+    font-family: var(--font-mono);
+    font-size: 2rem;
   }
 
   @media (max-width: 759px) {
-    .shot {
-      order: -1;
+    .shot.empty {
+      display: none;
     }
   }
 </style>

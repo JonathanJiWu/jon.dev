@@ -8,6 +8,9 @@ import { intro, profile } from '../data/profile';
     <h1 id="hero-title">{profile.name}</h1>
     <p class="lead">{intro.lead}</p>
     <p class="sub">{intro.sub}</p>
+    <p class="print-only print-contact">
+      {profile.email} · {profile.links.linkedin.replace(/^https:\/\/(www\.)?/, '')} · {profile.links.github.replace(/^https:\/\//, '')}
+    </p>
     <div class="cta">
       <a class="btn primary" href="#work">Selected work</a>
       <a class="btn" href="#experience">Experience</a>
@@ -29,7 +32,7 @@ import { intro, profile } from '../data/profile';
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    padding: calc(var(--header-h) + 2rem) var(--gutter) clamp(4.5rem, 10vh, 7rem);
+    padding: calc(var(--header-h) + 2rem) var(--page-pad) clamp(4.5rem, 10vh, 7rem);
   }
 
   .hero-inner {
@@ -39,13 +42,14 @@ import { intro, profile } from '../data/profile';
   }
 
   h1 {
+    color: var(--ink);
     text-shadow: 0 2px 30px rgb(5 8 6 / 0.6);
   }
 
   .lead {
     font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem);
     line-height: 1.5;
-    color: var(--ink);
+    color: var(--doc-ink);
     max-width: 34rem;
   }
 
@@ -68,7 +72,7 @@ import { intro, profile } from '../data/profile';
     margin-top: 0.6rem;
     padding-left: 0.9rem;
     border-left: 2px solid var(--line-strong);
-    color: var(--ink-2);
+    color: var(--doc-ink-2);
     font-size: var(--step--1);
     line-height: 1.6;
   }
@@ -86,7 +90,7 @@ import { intro, profile } from '../data/profile';
 
   .scroll-cue {
     position: absolute;
-    left: var(--gutter);
+    left: var(--page-pad);
     bottom: 1.5rem;
     display: inline-flex;
     align-items: center;

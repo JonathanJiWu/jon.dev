@@ -82,6 +82,8 @@ export interface SceneController {
   /** Cut the long flight short: arrive as soon as the destination is ready. */
   skipLongHaul(): void;
   /** Stop rendering and free the GPU context. */
+  /** Read, past the hero: the canvas is a small window beside the page (centred framing, tighter lens). */
+  setDocked(on: boolean): void;
   dispose(): void;
 }
 

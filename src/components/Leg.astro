@@ -2,6 +2,9 @@
 /**
  * A section of the home page, and a leg of the flight plan: scrolling it into view
  * sends the aircraft to its waypoint (see src/scripts/boot.ts).
+ *
+ * Its head reads like a manual's chapter: the number, a rule, and the leg it is (the
+ * fix, and with the scene running, the distance to go).
  */
 import { ROUTE } from '../world/route';
 
@@ -20,10 +23,13 @@ const index = ROUTE.indexOf(stop);
 
 <section id={stop.section} class="leg" data-waypoint={stop.id} aria-labelledby={`${stop.section}-title`}>
   <header class="leg-head">
-    <p class="leg-fix" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><path d="M12 1.5 14.6 9.4 22.5 12 14.6 14.6 12 22.5 9.4 14.6 1.5 12 9.4 9.4Z"></path></svg>
-      <span class="fix">{stop.fix}</span>
-      <span class="seq">WPT {String(index).padStart(2, '0')}</span>
+    <p class="leg-meta" aria-hidden="true">
+      <span class="num">{String(index).padStart(2, '0')}</span>
+      <span class="rule"></span>
+      <span class="fix">
+        <svg viewBox="0 0 24 24"><path d="M12 1.5 14.6 9.4 22.5 12 14.6 14.6 12 22.5 9.4 14.6 1.5 12 9.4 9.4Z"></path></svg>
+        {stop.fix}
+      </span>
       <span class="dtg" data-dtg={stop.id}></span>
     </p>
     <h2 id={`${stop.section}-title`}>{title}</h2>
@@ -37,51 +43,74 @@ const index = ROUTE.indexOf(stop);
 <style>
   .leg {
     position: relative;
-    padding: clamp(5rem, 14vh, 9rem) var(--gutter);
-    max-width: calc(var(--content) + 2 * var(--gutter));
+    padding: clamp(3.75rem, 9vh, 6rem) var(--page-pad);
+  }
+
+  .leg-head,
+  .leg-body {
+    max-width: var(--content);
   }
 
   .leg-head {
     display: grid;
-    gap: 0.75rem;
-    margin-bottom: 2rem;
+    gap: 0.9rem;
+    margin-bottom: 2.25rem;
   }
 
-  .leg-fix {
+  .leg-meta {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.75rem;
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     letter-spacing: 0.14em;
-    color: var(--ink-3);
+    color: var(--doc-ink-3);
   }
 
-  .leg-fix svg {
-    width: 0.9rem;
-    height: 0.9rem;
+  .num {
+    color: var(--accent);
+    font-size: 0.95rem;
+    letter-spacing: 0.06em;
+  }
+
+  .rule {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--line-strong), var(--line) 70%, transparent);
+  }
+
+  .fix {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--ink-2);
+  }
+
+  .fix svg {
+    width: 0.75rem;
+    height: 0.75rem;
     fill: var(--accent);
   }
 
-  .leg-fix .fix {
-    color: var(--accent);
-  }
-
-  .leg-fix .dtg {
+  .dtg {
     color: var(--cyan);
   }
 
-  .leg-fix .dtg:not(:empty)::before {
+  .dtg:not(:empty)::before {
     content: '· ';
-    color: var(--ink-3);
+    color: var(--doc-ink-3);
   }
 
   h2 {
-    text-shadow: 0 2px 24px rgb(5 8 6 / 0.7);
+    color: var(--ink);
+    font-size: clamp(2rem, 1.5rem + 1.8vw, 3rem);
+    line-height: 1.05;
   }
 
   .leg-intro {
-    color: var(--ink-2);
-    max-width: 38rem;
+    max-width: 36rem;
+    color: var(--doc-ink-2);
+    font-size: 1.08rem;
+    line-height: 1.6;
   }
 </style>

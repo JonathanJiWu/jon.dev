@@ -98,6 +98,19 @@ résumé always works no matter what the 3D is doing.
   the fixed nose section makes the fuselage about 0.5 m too tall, and the engines hang a
   little low to keep the props' ground clearance.
 
+### Milestone 9: Read, a document of its own
+- **A document, not a cockpit:** the same palette, but a calmer reading ink, Plex Sans
+  headings, numbered sections with the leg's fix and distance on their rule, and open
+  typography in place of boxed panels: a logbook for experience, a spec table for skills.
+- **The flight docks:** past the hero, the canvas shrinks into a live window above the
+  flight plan, framed for its size (on wide screens; narrow ones put it away while it
+  flies on). Read draws far fewer pixels as a result.
+- **Figures:** the route here (Shanghai, Beijing, Chicago, Boston: a route, not a scaled
+  timeline), and a cabin-pressure loop: the simulation's own controller flown through a
+  39-minute flight, with its gains, rate limit, feedback and a bleed-air drop to play
+  with. Static without JavaScript; the controls load when the figure is near.
+- **Print:** a résumé on paper, with contact details at the top and the links spelled out.
+
 ## Your turn (content only you can write)
 
 1. **Rewrite the bio** in `src/data/profile.ts` (`about`) in your own voice. The current

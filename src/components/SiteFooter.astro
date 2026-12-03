@@ -35,10 +35,12 @@ const musicSite = new URL(MUSIC.source).hostname;
     line-height: 1.55;
   }
 
-  /* Home: line up with the sections' reading column, clear of the flight plan on the right. */
+  /* Home: line up with the sections' reading column, on the page grid. */
   :global(body.home) .site-footer {
-    max-width: calc(40rem + 2 * var(--gutter));
+    max-width: calc(var(--content) + 2 * var(--page-pad));
     margin: 0;
+    padding-left: var(--page-pad);
+    padding-right: var(--page-pad);
   }
 
   .site-footer p {

@@ -67,6 +67,34 @@ export const facts: { label: string; value: string }[] = [
   { label: 'Languages', value: 'Mandarin (native), English (native)' },
 ];
 
+/**
+ * The route here, for the About section's figure: each city, when, and what happened
+ * there. A summary of the entries below (experience, earlierExperience, additional,
+ * education), not new claims; ICAO codes as on the cockpit's About display.
+ */
+export const routeHere: { ident: string; city: string; years: string; items: string[] }[] = [
+  { ident: 'ZSPD', city: 'Shanghai', years: '2008 – 2012', items: ['BA, English Literature · Shanghai Normal University'] },
+  { ident: 'ZBAA', city: 'Beijing', years: '2013 – 2014', items: ['Marketing, then operations management · CapitaLand'] },
+  {
+    ident: 'KORD',
+    city: 'Chicago',
+    years: '2014 – 2016',
+    items: ['Master of Public Administration · Illinois Tech', 'Policy research · Center for Tax and Budget Accountability', 'Community boards and communications'],
+  },
+  {
+    ident: 'KBOS',
+    city: 'Boston',
+    years: '2020 – now',
+    items: [
+      'Hardware technician, then assistant team lead · FY International',
+      'Software engineering certificate · Per Scholas',
+      'Software engineer, flight-simulator add-ons · MilViz',
+      'CS and robotics instructor',
+      'MS Computer Science · Northeastern',
+    ],
+  },
+];
+
 /** How I work. */
 export const strengths: { title: string; body: string }[] = [
   { title: 'Methodical', body: 'Step by step, and checked before it ships.' },

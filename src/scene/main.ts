@@ -228,6 +228,8 @@ export async function startScene(opts: SceneOptions): Promise<SceneController> {
   // --- sizing & composition
   let width = 1;
   let height = 1;
+  /** Read, past the hero: the canvas is a small window beside the page (see boot.ts). */
+  let docked = false;
   function resize(): void {
     width = Math.max(1, opts.canvas.clientWidth);
     height = Math.max(1, opts.canvas.clientHeight);
@@ -235,9 +237,10 @@ export async function startScene(opts: SceneOptions): Promise<SceneController> {
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     rig.fitSeat();
-    // Portrait screens get a wider lens, or the aircraft fills the narrow frame.
-    rig.baseFov = height > width ? 54 : view === 'fly' ? 42 : 38;
-    if (view === 'read') {
+    // Portrait screens get a wider lens, or the aircraft fills the narrow frame; the
+    // docked window a tighter one, so the aircraft reads at its small size.
+    rig.baseFov = docked && view === 'read' ? 28 : height > width ? 54 : view === 'fly' ? 42 : 38;
+    if (view === 'read' && !docked) {
       // Wide layouts read on the left, so frame the aircraft right of centre. Narrow ones
       // stack the text below, so put it in the band near the top.
       const wide = width >= 1080;
@@ -830,6 +833,11 @@ export async function startScene(opts: SceneOptions): Promise<SceneController> {
     setSimRate(rate) {
       simRate = Math.min(Math.max(rate, 0.25), 8);
       if (!paused && !longHaul) sim.timeScale = simRate;
+    },
+    setDocked(on) {
+      if (on === docked) return;
+      docked = on;
+      resize();
     },
     setPaused(p) {
       paused = p;

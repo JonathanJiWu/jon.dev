@@ -101,6 +101,40 @@ const poster = Object.values(posters)[0]?.default;
     background-color: rgb(5 8 6 / 0.25);
   }
 
+  /*
+   * Read, past the hero (html.docked, set by boot.ts): the page is a document, and the
+   * flight docks into a window at the top of the right-hand rail, above the flight plan.
+   * Narrow screens have no rail: the canvas is put away (the flight flies on).
+   */
+  :global(html.docked) .scene :global(picture),
+  :global(html.docked) .scene :global(.poster),
+  :global(html.docked) .scrim,
+  :global(html.docked) .labels {
+    opacity: 0 !important;
+  }
+
+  .scene :global(picture),
+  .scene :global(.poster) {
+    transition: opacity 0.5s ease;
+  }
+
+  :global(html.docked) canvas {
+    inset: auto;
+    top: calc(var(--header-h) + 1.25rem);
+    right: var(--page-pad);
+    width: var(--rail-w);
+    height: calc(var(--rail-w) * 0.625);
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    box-shadow: 0 10px 40px rgb(0 0 0 / 0.45);
+  }
+
+  @media (max-width: 1179px) {
+    :global(html.docked) canvas {
+      display: none;
+    }
+  }
+
   @media (max-width: 1080px) {
     .scrim {
       background: linear-gradient(to top, rgb(5 8 6 / 0.92) 0%, rgb(5 8 6 / 0.5) 45%, rgb(5 8 6 / 0.1) 75%);

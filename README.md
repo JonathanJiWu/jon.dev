@@ -15,10 +15,12 @@ starts parked at a stand at Logan: it taxis out to runway 33L and takes off by i
 Read too). After takeoff, **Destinations** (on the console's CNI) flies on to Seattle,
 Chicago, Portland (Maine), Shanghai, Beijing, Nanjing or Chifeng: a sped-up great-circle
 flight over a night globe, then the arrival and a circuit there. Chase and orbit views
-too, music if you want it, and every instrument reads the same simulation. **Read** is a
-fast, plain-HTML résumé with the flight as its backdrop. Each section is a waypoint;
-scroll to one and the aircraft holds over it. The **engineering view** shows the forces,
-control loops and timing underneath.
+too, music if you want it, and every instrument reads the same simulation. **Read** is a document of its own: a fast, plain-HTML portfolio over the hero's live flight,
+which then docks into a small window beside the page (on wide screens) as you read. Each
+section is a waypoint; scroll to one and the aircraft holds over it. Two figures show
+other kinds of work: the route here, and a cabin-pressure control loop you can tune, flown
+by the same code as the cockpit's cabin gauges. Read prints as a résumé. The
+**engineering view** shows the forces, control loops and timing underneath.
 
 - Live site: <https://jonathanjiwu.github.io/jon.dev/> (once deployed, see below)
 - How the simulation works: [`src/content/projects/flight-portfolio.md`](src/content/projects/flight-portfolio.md)

@@ -26,8 +26,10 @@ over a waypoint for each part of the portfolio, descends, flies an approach and 
 turns around for the next flight. After takeoff you can fly on: to Seattle, Chicago,
 Portland (Maine), Shanghai, Beijing, Nanjing or Chifeng, on a time-compressed great-circle
 flight over a night globe, then the arrival and a circuit over that city. **Read**
-puts the portfolio back in front, with the flight as its backdrop. Scroll to a section and
-the aircraft holds over that section's waypoint until you move on.
+puts the portfolio back in front as a document: the flight fills the hero, then docks into a
+live window beside the page. Scroll to a section and the aircraft holds over that section's
+waypoint until you move on. Read also has a figure the cockpit doesn't: the simulation's
+cabin-pressure controller, flown through a whole flight, with its gains to play with.
 
 ## Architecture
 

@@ -4,6 +4,10 @@
  * amber only for highlights and cautions, red only for warnings, and a muted cyan for
  * the selected item. No white, no purple. Type: B612 (designed for Airbus cockpit
  * displays) for display text, B612 Mono for data, IBM Plex Sans for long reading.
+ *
+ * Read is a document rather than a cockpit: the same palette, but a calmer reading ink
+ * (--doc-ink), Plex Sans headings, open typography instead of boxed panels, and one page
+ * grid (--page-pad) that the hero, the sections and the docked flight window share.
  */
 
 :root {
@@ -19,6 +23,11 @@
   --ink: #b4eebf;
   --ink-2: #86c995;
   --ink-3: #62a072;
+
+  /* The document's reading ink: greener than grey, quieter than the instruments. */
+  --doc-ink: #cfe1d5;
+  --doc-ink-2: #a3bfac;
+  --doc-ink-3: #78957f;
 
   --accent: #5dff8f;
   --accent-dim: rgb(93 255 143 / 0.16);
@@ -42,6 +51,11 @@
   --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
   --content: 44rem;
   --header-h: 3.75rem;
+  /* The page grid: content up to --page-max wide, centred on very wide screens. */
+  --page-max: 84rem;
+  --page-pad: max(var(--gutter), calc((100vw - var(--page-max)) / 2 + var(--gutter)));
+  /* The docked flight window and flight plan beside the document (wide screens). */
+  --rail-w: 21rem;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -142,6 +156,35 @@ a:hover {
   color: #04140a;
 }
 
+/* ---------- the document (Read) ---------- */
+
+main h1,
+main h2,
+main h3,
+main h4 {
+  font-family: var(--font-body);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+main h1 {
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+main {
+  color: var(--doc-ink);
+}
+
+/* A figure's number, as in a manual: "Fig. 3.1". */
+.fig-no {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
 /* ---------- utilities ---------- */
 
 .sr-only {
@@ -184,6 +227,11 @@ a:hover {
 
 .mono {
   font-family: var(--font-mono);
+}
+
+/* Only on paper (see the print styles at the end). */
+.print-only {
+  display: none;
 }
 
 /* Only shown when JavaScript is running (html.js is set inline in <head>). */
@@ -413,4 +461,161 @@ main,
 
 .fix-label.active .fix-sym {
   color: var(--accent);
+}
+
+/* ---------- print ----------
+ * Printing the page (or "Save as PDF") gives a résumé: ink on paper, one column, none
+ * of the flight, the panels or the controls. The night palette is for screens. */
+
+@media print {
+  @page {
+    margin: 14mm 15mm;
+  }
+
+  :root {
+    color-scheme: light;
+    --bg: #fff;
+    --bg-2: #f4f4f4;
+    --ink: #000;
+    --ink-2: #222;
+    --ink-3: #555;
+    --doc-ink: #161616;
+    --doc-ink-2: #2e2e2e;
+    --doc-ink-3: #5c5c5c;
+    --accent: #0b6b35;
+    --green: #0b6b35;
+    --cyan: #0b5f78;
+    --amber: #8a5200;
+    --line: #d9d9d9;
+    --line-strong: #b5b5b5;
+    --page-pad: 0px;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    font-size: 10.5pt;
+  }
+
+  .site-header,
+  .skip-link,
+  .scene,
+  .fly-hud,
+  .fms,
+  .live-window,
+  .eng-panel,
+  .flight-deck,
+  .scroll-cue,
+  .hero .cta,
+  .hero .scene-note,
+  .contact .btn,
+  [data-loop-form],
+  .site-footer a[href*='github.com/JonathanJiWu/jon.dev'] {
+    display: none !important;
+  }
+
+  main,
+  .site-footer {
+    position: static;
+  }
+
+  h1,
+  h2,
+  h3,
+  .hero h1 {
+    text-shadow: none !important;
+  }
+
+  a {
+    color: inherit;
+    text-decoration-color: #999;
+  }
+
+  .hero {
+    min-height: 0 !important;
+    padding: 0 0 6mm !important;
+  }
+
+  .hero h1 {
+    font-size: 26pt;
+  }
+
+  .leg {
+    padding: 7mm 0 0 !important;
+  }
+
+  .leg h2 {
+    font-size: 17pt;
+  }
+
+  /* Keep an entry, a project or a figure on one page. */
+  .entry,
+  .card,
+  .mini,
+  figure,
+  .strengths li,
+  .edu li,
+  .beyond li {
+    break-inside: avoid;
+  }
+
+  .leg-head {
+    break-after: avoid;
+    margin-bottom: 4mm !important;
+  }
+
+  .card {
+    padding: 4mm 0 !important;
+  }
+
+  .card .shot {
+    max-width: 38mm;
+  }
+
+  .card .actions {
+    display: none;
+  }
+
+  /* Where the contact links go, spelled out. */
+  .email {
+    font-size: 14pt !important;
+  }
+
+  .contact .btn[href^='http'] {
+    display: inline !important;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--doc-ink);
+    font-weight: 400;
+  }
+
+  .contact .btn[href^='http']::after {
+    content: ' (' attr(href) ')';
+    color: var(--doc-ink-3);
+  }
+
+  .contact .btn span {
+    display: none;
+  }
+
+  .site-footer {
+    margin-top: 8mm;
+    color: var(--doc-ink-3) !important;
+  }
+
+  .site-footer a {
+    text-decoration-color: #aaa !important;
+  }
+
+  .print-only {
+    display: block;
+  }
+
+  .print-contact {
+    color: var(--doc-ink-2);
+    font-family: var(--font-mono);
+    font-size: 9pt;
+  }
 }

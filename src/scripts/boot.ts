@@ -90,11 +90,31 @@ const sectionObserver = new IntersectionObserver(
 );
 document.querySelectorAll<HTMLElement>('[data-waypoint]').forEach((el) => sectionObserver.observe(el));
 
+// Read, past the hero, is a document: the flight docks into a small window beside it
+// (on wide screens; narrow ones put it away) and comes back full size over the hero.
 const hero = document.getElementById('top');
+let pastHero = false;
+let docked = false;
+function updateDock(): void {
+  const on = view === 'read' && pastHero;
+  if (on === docked) return;
+  docked = on;
+  // The scene reframes first; the canvas's new size reaches it through its resize observer.
+  controller?.setDocked(on);
+  html.classList.toggle('docked', on);
+  if (!reducedMotion && state === 'running') {
+    canvas?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' });
+  }
+}
 if (hero) {
-  new IntersectionObserver(([e]) => html.classList.toggle('past-hero', !e!.isIntersecting), {
-    rootMargin: '-50% 0px 0px 0px',
-  }).observe(hero);
+  new IntersectionObserver(
+    ([e]) => {
+      pastHero = !e!.isIntersecting;
+      html.classList.toggle('past-hero', pastHero);
+      updateDock();
+    },
+    { rootMargin: '-50% 0px 0px 0px' },
+  ).observe(hero);
 }
 
 // ---------------------------------------------------------------------------
@@ -201,6 +221,7 @@ function setView(next: ViewMode, target?: string): void {
   session(VIEW_KEY, view);
   renderView();
   controller?.setView(view);
+  updateDock();
   if (view === 'fly') {
     if (!controller && state !== 'starting') void start();
     else if (controller) setCamera(controller.cameraMode);
@@ -595,6 +616,7 @@ async function start(): Promise<void> {
     });
     if (sound.engines) setEngines(true);
     setPaused(controller.paused);
+    controller.setDocked(docked);
     // Only a start on the runway gets the banner (a start just airborne is still "taking off").
     if (startAt === 0) watchTakeoff();
   } catch (err) {

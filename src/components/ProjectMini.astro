@@ -1,5 +1,5 @@
 ---
-/** A smaller project: one card, linking straight to its code. */
+/** A smaller project: a short entry, linking straight to its code (or the thing itself). */
 import type { CollectionEntry } from 'astro:content';
 
 interface Props {
@@ -10,8 +10,8 @@ const { title, summary, kind, period, stack, status, links } = project.data;
 const primary = links.find((l) => l.kind === 'play') ?? links.find((l) => l.kind === 'source') ?? links[0];
 ---
 
-<article class="mini panel">
-  <p class="kicker">{kind} · {period}</p>
+<article class="mini">
+  <p class="meta">{kind} · {period}</p>
   <h4>
     {
       primary ? (
@@ -25,9 +25,7 @@ const primary = links.find((l) => l.kind === 'play') ?? links.find((l) => l.kind
   </h4>
   {status && <p class="status">{status}</p>}
   <p class="summary">{summary}</p>
-  <ul class="chips" aria-label="Stack">
-    {stack.map((s) => <li>{s}</li>)}
-  </ul>
+  <p class="stack"><span class="sr-only">Stack: </span>{stack.join(' · ')}</p>
 </article>
 
 <style>
@@ -35,19 +33,22 @@ const primary = links.find((l) => l.kind === 'play') ?? links.find((l) => l.kind
     position: relative;
     display: grid;
     align-content: start;
-    gap: 0.6rem;
-    padding: 1.1rem 1.2rem 1.2rem;
-    transition: border-color 0.2s;
+    gap: 0.5rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--line-strong);
   }
 
-  .mini:hover,
-  .mini:focus-within {
-    border-color: var(--accent);
+  .meta {
+    color: var(--doc-ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
   }
 
   h4 {
     margin: 0;
-    font-family: var(--font-display);
+    color: var(--ink);
     font-size: 1.02rem;
     line-height: 1.3;
   }
@@ -56,34 +57,40 @@ const primary = links.find((l) => l.kind === 'play') ?? links.find((l) => l.kind
     text-decoration: none;
   }
 
+  /* The whole entry is the link. */
   h4 a::after {
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: inherit;
   }
 
-  h4 a span {
-    color: var(--ink-3);
-    font-size: 0.85em;
+  .mini:hover h4 a,
+  .mini:focus-within h4 a {
+    color: var(--accent);
   }
 
   .status {
     justify-self: start;
+    padding: 0.05rem 0.5rem;
+    border: 1px solid var(--amber);
+    border-radius: 3px;
     color: var(--amber);
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
   }
 
   .summary {
-    color: var(--ink-2);
-    font-size: 0.95rem;
-    line-height: 1.55;
+    color: var(--doc-ink-2);
+    font-size: 0.92rem;
+    line-height: 1.6;
   }
 
-  .chips :global(li) {
-    font-size: 0.78rem;
+  .stack {
+    color: var(--doc-ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.03em;
   }
 </style>
