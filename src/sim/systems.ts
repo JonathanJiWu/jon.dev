@@ -43,6 +43,20 @@ export interface SystemsInput {
   landingElevation: number;
   /** True once descent toward landing has begun. */
   descending: boolean;
+  /** Bleed air actually delivered, as a fraction of normal (default 1). */
+  bleed?: number;
+}
+
+/** The pressurization controller's settings (the cockpit flies the defaults). */
+export interface CabinTuning {
+  /** Proportional and integral gains on the cabin-pressure error [per kPa, per kPa·s]. */
+  kp: number;
+  ki: number;
+  /** Fastest the cabin may climb and descend [m/s]. */
+  climbLimit: number;
+  descentLimit: number;
+  /** Off: the valve follows the model-based feedforward alone, with no correction. */
+  feedback: boolean;
 }
 
 // Cabin model constants (generic, round numbers).
@@ -56,6 +70,14 @@ const CABIN_DESCENT_LIMIT = 350 * FPM;
 const MAX_CABIN_ALTITUDE = 8000 * FT;
 const CABIN_TEMPERATURE = 293; // K
 
+export const DEFAULT_CABIN_TUNING: Readonly<CabinTuning> = {
+  kp: 1.2,
+  ki: 0.4,
+  climbLimit: CABIN_CLIMB_LIMIT,
+  descentLimit: CABIN_DESCENT_LIMIT,
+  feedback: true,
+};
+
 export class Systems {
   fuel: number;
   readonly initialFuel: number;
@@ -65,12 +87,15 @@ export class Systems {
   flapsCmd = 0;
   readonly cabin: CabinState;
   private valveIntegral = 0;
+  private readonly tuning: CabinTuning;
 
   constructor(
     private readonly p: AircraftParams,
     fuel: number,
     fieldElevation: number,
+    tuning: Partial<CabinTuning> = {},
   ) {
+    this.tuning = { ...DEFAULT_CABIN_TUNING, ...tuning };
     this.fuel = this.initialFuel = fuel;
     const amb = airData(fieldElevation).pressure;
     this.cabin = { pressure: amb, altitude: fieldElevation, rate: 0, valve: 1, differential: 0, reference: fieldElevation };
@@ -125,7 +150,7 @@ export class Systems {
       c.valve = 1;
       this.valveIntegral = 0;
       const toOutside = pressureAltitude(outside.pressure) - c.altitude;
-      c.pressure = airData(c.altitude + clamp(toOutside, -CABIN_DESCENT_LIMIT * dt, CABIN_CLIMB_LIMIT * dt)).pressure;
+      c.pressure = airData(c.altitude + clamp(toOutside, -this.tuning.descentLimit * dt, this.tuning.climbLimit * dt)).pressure;
       c.reference = pressureAltitude(c.pressure);
     } else {
       // Schedule: climb the cabin to a fraction of aircraft altitude; in descent, bring it
@@ -138,7 +163,8 @@ export class Systems {
       // Never let the differential exceed its limit.
       const minByDifferential = pressureAltitude(outside.pressure + MAX_DIFFERENTIAL);
       const target = Math.max(scheduled, minByDifferential);
-      c.reference += clamp(target - c.reference, -CABIN_DESCENT_LIMIT * dt, CABIN_CLIMB_LIMIT * dt);
+      const t = this.tuning;
+      c.reference += clamp(target - c.reference, -t.descentLimit * dt, t.climbLimit * dt);
 
       // Reference cabin pressure and the valve position that would hold it in steady state.
       const pRef = airData(c.reference).pressure;
@@ -147,16 +173,17 @@ export class Systems {
       const feedforward = BLEED_INFLOW / (DISCHARGE * OUTFLOW_AREA * Math.sqrt(2 * rhoRef * dpRef));
       // Too much pressure in the cabin → open the valve.
       const error = (c.pressure - pRef) / 1000;
-      const unclamped = feedforward + 1.2 * error + 0.4 * this.valveIntegral;
+      const unclamped = feedforward + (t.feedback ? t.kp * error + t.ki * this.valveIntegral : 0);
       c.valve = clamp(unclamped, 0, 1);
-      if (c.valve === unclamped) this.valveIntegral += error * dt;
+      // Anti-windup: integrate only while the valve isn't pinned at a stop.
+      if (t.feedback && c.valve === unclamped) this.valveIntegral += error * dt;
 
       // Mass balance: dp/dt = (R·T / V)·(ṁ_in − ṁ_out). Air leaves through the valve at
       // the cabin's density, driven by the differential.
       const rho = c.pressure / (ISA.R * CABIN_TEMPERATURE);
       const dp = Math.max(c.pressure - outside.pressure, 0);
       const outflow = DISCHARGE * OUTFLOW_AREA * c.valve * Math.sqrt(2 * rho * dp);
-      const inflow = input.thrust > -0.05 ? BLEED_INFLOW : 0;
+      const inflow = input.thrust > -0.05 ? BLEED_INFLOW * (input.bleed ?? 1) : 0;
       c.pressure += ((ISA.R * CABIN_TEMPERATURE) / CABIN_VOLUME) * (inflow - outflow) * dt;
     }
 
