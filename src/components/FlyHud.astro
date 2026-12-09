@@ -11,6 +11,7 @@ import { profile } from '../data/profile';
 import { AIRPORT_DATA } from '../world/data/airports';
 import { REGION_ORDER, REGIONS } from '../world/regions';
 import { MUSIC } from '../scripts/audio';
+import { primaryLink } from '../lib/projectLinks';
 
 // Where the visitor can fly after takeoff (the scene fills in distances from wherever it is).
 const destinations = REGION_ORDER.map((id) => {
@@ -19,20 +20,25 @@ const destinations = REGION_ORDER.map((id) => {
   return { id, name: def.name, where: def.where, ident: airport.ident, airport: airport.name };
 });
 
-// What the radar shows: one contact per project, with its summary and where to read more.
+// What the radar shows: one contact per project, with its summary, the project itself
+// (live, or its code) and the case study.
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const radar = (await getCollection('projects'))
   .sort((a, b) => a.data.order - b.data.order)
-  .map((p) => ({
-    slug: p.id,
-    title: p.data.title,
-    kind: p.data.kind,
-    period: p.data.period,
-    stack: p.data.stack,
-    summary: p.data.summary,
-    href: p.data.featured ? `${base}/projects/${p.id}/` : undefined,
-    links: (p.data.links ?? []).map((l) => ({ label: l.label, href: l.href })),
-  }));
+  .map((p) => {
+    const main = primaryLink(p.data.links);
+    return {
+      slug: p.id,
+      title: p.data.title,
+      kind: p.data.kind,
+      period: p.data.period,
+      stack: p.data.stack,
+      summary: p.data.summary,
+      href: p.data.featured ? `${base}/projects/${p.id}/` : undefined,
+      primary: main ? { label: main.label, href: main.href } : undefined,
+      links: (p.data.links ?? []).map((l) => ({ label: l.label, href: l.href })),
+    };
+  });
 // The regions the scene can fly to, so the page can name them (arrivals, a saved region).
 const regions = destinations.map((d) => ({ id: d.id, name: d.name, ident: d.ident }));
 ---

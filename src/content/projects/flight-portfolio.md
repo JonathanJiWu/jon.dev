@@ -4,9 +4,9 @@ summary: A planned instrument flight from Boston Logan, flown live by a flight m
 kind: Personal
 period: '2026'
 stack: [TypeScript, Three.js, WebGL2, GLSL, Canvas 2D, Web Workers, Astro, Vitest]
-order: 4
-image: ../../assets/poster.jpg
-imageAlt: The site's live scene at night, drawn as a green tactical map, with a four-engine transport on short final into Boston Logan over the harbor and the city's lights ahead.
+order: 3
+image: ../../assets/projects/flight-portfolio.webp
+imageAlt: This site in a browser and on a phone. The browser shows the captain's seat at night, with a head-up display over the windshield and a panel of glass displays, each holding part of the portfolio. The phone shows the Read view, with the live 3D flight over a green tactical map of Boston behind the page.
 links:
   - label: Source on GitHub
     href: https://github.com/JonathanJiWu/jon.dev

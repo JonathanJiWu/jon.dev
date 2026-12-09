@@ -1,12 +1,12 @@
 ---
 title: Isles of Resistance
-summary: A turn-based air-defense strategy game in Godot. Defend a procedurally generated archipelago against an AI that adapts to your defenses, on a deterministic simulation core tested by bots that play whole campaigns.
+summary: A turn-based air-defense strategy game in Godot, with a six-mission campaign on a hand-built map of Taiwan and a skirmish sandbox on generated archipelagos, against an AI that adapts to your defenses. Its deterministic simulation core is tested by bots that play whole campaigns, and CI ships Windows installers.
 kind: Personal
 period: 2025 – 2026
 stack: [Godot 4.4, GDScript, Game AI, Procedural generation, GitHub Actions, NSIS]
-order: 2
+order: 5
 image: ../../assets/projects/isles-of-resistance.webp
-imageAlt: The Isles of Resistance battle screen. A hex-map archipelago with flak batteries and a radar station around the capital, the construct panel on the left and an enemy-intel report on the right.
+imageAlt: Isles of Resistance on Windows, in two game windows. Behind, the title screen over a hex map of islands, with the Campaign, Skirmish and Field Training menu. In front, a battle turn under a Ballistic Missiles Inbound warning, with the construct panel, the enemy wave report and the turn log.
 links:
   - label: Download for Windows
     href: https://github.com/JonathanJiWu/Isles-of-Resistance/releases/latest
@@ -18,7 +18,12 @@ links:
 
 ## The game
 
-Isles of Resistance is a single-player, turn-based defense game set in a fictional archipelago, and every campaign generates a new hex map from a seed. On your turn you build air defenses, research weapons, fly squadrons and launch operations. In the enemy phase, waves of drones, fighters, gunships, heavy bombers, cruise missiles and stealth bombers fly at your islands while your defenses fire automatically. You win by surviving every wave or sinking every enemy carrier, and lose if your capital falls.
+Isles of Resistance is a single-player, turn-based air-defense game on a hex map. On your turn you place defenses, research weapons, fly squadrons and launch operations. In the enemy phase, waves of drones, cruise and ballistic missiles, fighters, gunships and bombers fly at your islands while your defenses fire on their own, played out as real-time animations.
+
+It has two modes:
+
+- **Campaign: Defend Taiwan.** Six short missions on a hand-built map of Taiwan and the strait tell the story of the first two weeks of a war, with real places and weapon types and invented characters. Each mission opens with a briefing, adds a few new tools, and ends with a debrief that awards up to three stars.
+- **Skirmish.** The full sandbox on an archipelago generated from a seed, with research, cyber operations, carriers, four difficulty levels and a Hall of Fame.
 
 ## Systems worth a look
 

@@ -1,13 +1,14 @@
 ---
 /** A smaller project: a short entry, linking straight to its code (or the thing itself). */
 import type { CollectionEntry } from 'astro:content';
+import { primaryLink } from '../lib/projectLinks';
 
 interface Props {
   project: CollectionEntry<'projects'>;
 }
 const { project } = Astro.props;
 const { title, summary, kind, period, stack, status, links } = project.data;
-const primary = links.find((l) => l.kind === 'play') ?? links.find((l) => l.kind === 'source') ?? links[0];
+const primary = primaryLink(links) ?? links[0];
 ---
 
 <article class="mini">

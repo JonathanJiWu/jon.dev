@@ -38,6 +38,8 @@ export interface PortfolioProject {
   summary?: string;
   /** Its case study on this site, if it has one. */
   href?: string;
+  /** The project itself: its live site or game, else its code (see src/lib/projectLinks.ts). */
+  primary?: { label: string; href: string };
   links?: { label: string; href: string }[];
 }
 
@@ -47,15 +49,25 @@ const mon = (ym: string) => `${MON[Number(ym.slice(5, 7)) - 1]} ${ym.slice(2, 4)
 const SHORT: Record<string, string> = {
   'c130j-pneumatics': 'MILVIZ',
   'flight-portfolio': 'JONDEV',
+  'reddit-listener': 'LISTEN',
+  'novel-architect': 'NOVEL',
   'isles-of-resistance': 'ISLES',
   'cyberpunk-2d77': 'CYB2D',
   eyelevel: 'EYELVL',
   'star-system': 'STARS',
+  'event-stream-processing': 'EVENTS',
   'motion-simulation': 'MOTION',
-  'pong-cpp-raylib': 'PONG',
-  vector3d: 'VEC3D',
 };
 const callsign = (p: PortfolioProject) => SHORT[p.slug] ?? p.slug.replace(/[^a-z0-9]/gi, '').slice(0, 6).toUpperCase();
+/** A link's short name on a screen: the last part of its path ("reddit-listener"), or its host. */
+export function linkName(href: string): string {
+  try {
+    const u = new URL(href, 'https://example.invalid');
+    return u.pathname.split('/').filter(Boolean).pop() ?? u.hostname;
+  } catch {
+    return href;
+  }
+}
 const ORG: Record<string, string> = {
   'Military Visualizations Inc.': 'MILVIZ',
   'Heath Extended Day Program': 'HEATH',
@@ -585,8 +597,10 @@ export class ProjectsDisplay extends PageDisplay {
     this.glow = projects.map(() => 0);
   }
 
+  // Golden-angle spiral. The 1.98 rad start keeps ten contacts' callsigns clear of each
+  // other's symbols and of own ship; check the radar again when projects are added.
   private position(i: number): { a: number; r: number } {
-    return { a: (i * 137.508 * Math.PI) / 180 + 0.4, r: 0.34 + 0.56 * ((i * 0.618) % 1) };
+    return { a: (i * 137.508 * Math.PI) / 180 + 1.98, r: 0.34 + 0.56 * ((i * 0.618) % 1) };
   }
 
   protected overview(): void {
@@ -666,8 +680,9 @@ export class ProjectsDisplay extends PageDisplay {
     for (const p of this.projects) {
       b.push({ t: 'h', text: p.title, sub: `${p.kind} · ${p.stack.slice(0, 4).join(', ')}`, right: p.period });
       if (p.summary) b.push({ t: 'p', text: p.summary });
+      const main = p.primary ?? (p.href ? undefined : p.links?.[0]);
+      if (main) b.push({ t: 'link', k: main.label, v: linkName(main.href), href: main.href });
       if (p.href) b.push({ t: 'link', k: 'Case study', v: callsign(p), href: p.href });
-      else if (p.links?.[0]) b.push({ t: 'link', k: p.links[0].label, v: callsign(p), href: p.links[0].href });
       b.push({ t: 'gap', h: 12 });
     }
     return b;

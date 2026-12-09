@@ -7,8 +7,9 @@ import { glob } from 'astro/loaders';
  * is validated against this schema at build time, so a typo fails the build instead
  * of shipping.
  *
- * featured: true  → a card with a screenshot under "Selected work", and its own page
- *                   built from the Markdown body.
+ * featured: true  → a card with a product shot under "Selected work", and its own page
+ *                   built from the Markdown body. The card's title goes to the project itself
+ *                   (see src/lib/projectLinks.ts).
  * featured: false → a compact card under "More projects" that links straight to the code.
  */
 const projects = defineCollection({
@@ -29,15 +30,18 @@ const projects = defineCollection({
         featured: z.boolean().default(true),
         /** A short tag such as "In progress". */
         status: z.string().optional(),
-        /** Screenshot, relative to the Markdown file. */
+        /** Product shot, relative to the Markdown file (1600 × 1000, the project's real screens, framed). */
         image: image().optional(),
         imageAlt: z.string().optional(),
+        /** A line under the shot, when it needs one (an illustration, say, rather than a screenshot). */
+        imageNote: z.string().optional(),
         links: z
           .array(
             z.object({
               label: z.string(),
               href: z.url(),
-              kind: z.enum(['play', 'download', 'source', 'other']).default('other'),
+              /** live: the site or app online; play: a game in the browser. The title goes to the first of these, else to source. */
+              kind: z.enum(['live', 'play', 'download', 'source', 'other']).default('other'),
             }),
           )
           .default([]),

@@ -1,12 +1,14 @@
 ---
 /**
- * A featured project, as an entry in the document's numbered list: the whole entry
- * opens the case study; "Play" and "Download" links sit above that and go straight to
- * the thing itself.
+ * A featured project, as an entry in the document's numbered list: its product shot,
+ * then the text. The title (and the shot) go straight to the thing itself: the live
+ * site or game if there is one, else the code on GitHub, else the case study. The
+ * entry's links, and the case study, sit under the summary.
  */
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import { url } from '../lib/url';
+import { primaryLink } from '../lib/projectLinks';
 
 interface Props {
   project: CollectionEntry<'projects'>;
@@ -14,65 +16,90 @@ interface Props {
   index: number;
 }
 const { project, index } = Astro.props;
-const { title, summary, kind, period, stack, org, status, image, imageAlt, links } = project.data;
-const href = url(`/projects/${project.id}/`);
-const actions = links.filter((l) => l.kind === 'play' || l.kind === 'download');
+const { title, summary, kind, period, stack, org, status, image, imageAlt, imageNote, links } = project.data;
+const caseStudy = url(`/projects/${project.id}/`);
+const primary = primaryLink(links) ?? { label: 'Case study', href: caseStudy, kind: 'case' as const };
+const external = primary.kind !== 'case';
+/** Where the title goes, spelled out under it: "jonathanjiwu.github.io/reddit-listener". */
+const dest = external ? primary.href.replace(/^https?:\/\//, '').replace(/\/$/, '') : null;
+const where = { live: 'live site', play: 'play it in the browser', source: 'source on GitHub', download: 'download', other: 'link', case: 'case study' }[
+  primary.kind
+];
+const n = String(index).padStart(2, '0');
+const order = { live: 0, play: 0, download: 1, source: 2, other: 3 } as const;
+const actions = [...links].sort((a, b) => order[a.kind] - order[b.kind]);
 ---
 
-<li class:list={['card', { 'has-image': image }]}>
+<li class="card">
   {
     image ? (
-      <div class="shot">
-        <Image src={image} alt={imageAlt ?? ''} widths={[400, 640, 960]} sizes="(min-width: 760px) 15rem, calc(100vw - 3rem)" />
-      </div>
+      <figure class="shot">
+        <a href={primary.href} tabindex="-1" aria-hidden="true">
+          <Image
+            src={image}
+            alt=""
+            widths={[480, 720, 960, 1280, 1600]}
+            sizes="(min-width: 760px) 44rem, calc(100vw - 2.5rem)"
+          />
+        </a>
+        <span class="sr-only">{imageAlt}</span>
+        {imageNote && <figcaption>{imageNote}</figcaption>}
+      </figure>
     ) : (
       <div class="shot empty" aria-hidden="true">
-        <span>{String(index).padStart(2, '0')}</span>
+        <span>{n}</span>
       </div>
     )
   }
   <div class="text">
     <p class="meta">
-      <span class="n" aria-hidden="true">{String(index).padStart(2, '0')}</span>
+      <span class="n" aria-hidden="true">{n}</span>
       <span>{kind} · {period}{org && ` · ${org}`}</span>
     </p>
-    <h3><a href={href}>{title}</a></h3>
+    <h3>
+      <a href={primary.href}>
+        {title}<span class="sr-only"> ({where})</span>
+        <span class="go" aria-hidden="true">{external ? '↗' : '→'}</span>
+      </a>
+    </h3>
+    {dest && <p class="dest" aria-hidden="true">{dest}</p>}
     {status && <p class="status">{status}</p>}
     <p class="summary">{summary}</p>
     <p class="stack"><span class="sr-only">Stack: </span>{stack.join(' · ')}</p>
-    <p class="actions">
-      <span class="more" aria-hidden="true">Read the case study <span>→</span></span>
+    <ul class="actions" aria-label={`${title}: links`}>
       {
         actions.map((l) => (
-          <a class="ext" href={l.href}>
-            {l.label} <span aria-hidden="true">↗</span>
-          </a>
+          <li>
+            <a class:list={['ext', { primary: l.href === primary.href }]} href={l.href}>
+              {l.label} <span aria-hidden="true">{l.kind === 'download' ? '↓' : '↗'}</span>
+            </a>
+          </li>
         ))
       }
-    </p>
+      <li>
+        <a class="case" href={caseStudy}>
+          Case study <span aria-hidden="true">→</span>
+        </a>
+      </li>
+    </ul>
   </div>
 </li>
 
 <style>
   .card {
-    position: relative;
     display: grid;
-    gap: 1.1rem;
-    padding: 1.9rem 0;
+    gap: 1.35rem;
+    padding: 2.4rem 0 2.6rem;
     border-bottom: 1px solid var(--line);
   }
 
-  @media (min-width: 760px) {
-    .card {
-      grid-template-columns: 13.5rem 1fr;
-      gap: 1.75rem;
-      align-items: start;
-    }
+  .card:first-child {
+    padding-top: 2rem;
   }
 
   .text {
     display: grid;
-    gap: 0.7rem;
+    gap: 0.65rem;
     min-width: 0;
   }
 
@@ -92,8 +119,8 @@ const actions = links.filter((l) => l.kind === 'play' || l.kind === 'download');
 
   h3 {
     color: var(--ink);
-    font-size: 1.35rem;
-    line-height: 1.2;
+    font-size: clamp(1.4rem, 1.2rem + 0.7vw, 1.7rem);
+    line-height: 1.18;
   }
 
   h3 a {
@@ -107,17 +134,31 @@ const actions = links.filter((l) => l.kind === 'play' || l.kind === 'download');
       color 0.2s;
   }
 
-  .card:hover h3 a,
-  .card:focus-within h3 a {
+  h3 a:hover,
+  h3 a:focus-visible {
     background-size: 100% 1.5px;
     color: var(--accent);
   }
 
-  /* The whole entry is the case-study link; the heading carries the accessible name. */
-  h3 a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
+  .go {
+    display: inline-block;
+    margin-left: 0.35em;
+    color: var(--accent);
+    font-size: 0.8em;
+    transition: transform 0.2s var(--ease-out);
+  }
+
+  h3 a:hover .go {
+    transform: translate(2px, -2px);
+  }
+
+  .dest {
+    margin-top: -0.3rem;
+    color: var(--cyan);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    overflow-wrap: anywhere;
   }
 
   .status {
@@ -149,36 +190,33 @@ const actions = links.filter((l) => l.kind === 'play' || l.kind === 'download');
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem 1.25rem;
-    margin-top: 0.2rem;
+    gap: 0.6rem 0.7rem;
+    margin: 0.35rem 0 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .more {
-    color: var(--accent);
-    font-size: var(--step--1);
-    font-weight: 600;
-  }
-
-  .more span {
-    display: inline-block;
-    transition: transform 0.2s var(--ease-out);
-  }
-
-  .card:hover .more span {
-    transform: translateX(3px);
-  }
-
-  /* Direct links sit above the entry-wide link. */
   .ext {
-    position: relative;
-    z-index: 1;
-    padding: 0.3rem 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.25rem;
+    padding: 0.3rem 0.8rem;
     border: 1px solid var(--line-strong);
     border-radius: 3px;
     color: var(--doc-ink);
     font-size: var(--step--1);
     font-weight: 600;
     text-decoration: none;
+    transition:
+      border-color 0.2s,
+      color 0.2s,
+      background-color 0.2s;
+  }
+
+  .ext.primary {
+    border-color: var(--accent);
+    color: var(--accent);
   }
 
   .ext:hover {
@@ -186,39 +224,88 @@ const actions = links.filter((l) => l.kind === 'play' || l.kind === 'download');
     color: var(--cyan);
   }
 
+  .ext.primary:hover {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .case {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.25rem;
+    padding: 0.3rem 0.2rem;
+    color: var(--accent);
+    font-size: var(--step--1);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .case span {
+    display: inline-block;
+    transition: transform 0.2s var(--ease-out);
+  }
+
+  .case:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .case:hover span {
+    transform: translateX(3px);
+  }
+
+  /* The product shot: the project's real screens, framed, at the width of the column. */
   .shot {
+    margin: 0;
+  }
+
+  .shot a {
+    display: block;
     overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: 4px;
     aspect-ratio: 16 / 10;
+    border: 1px solid var(--line);
+    border-radius: 6px;
     background: var(--bg-2);
+    transition:
+      border-color 0.3s,
+      box-shadow 0.3s;
   }
 
   .shot :global(img) {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: top center;
-    filter: saturate(0.85) brightness(0.92);
-    transition:
-      filter 0.3s,
-      transform 0.5s var(--ease-out);
+    transition: transform 0.6s var(--ease-out);
   }
 
-  .card:hover .shot :global(img) {
-    filter: none;
+  .shot a:hover {
+    border-color: var(--line-strong);
+    box-shadow: 0 18px 50px rgb(0 0 0 / 0.45);
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .card:hover .shot :global(img) {
-      transform: scale(1.03);
+    .shot a:hover :global(img) {
+      transform: scale(1.015);
     }
   }
 
-  /* No screenshot yet: a quiet plate with the entry's number. */
+  figcaption {
+    margin-top: 0.55rem;
+    color: var(--doc-ink-3);
+    font-size: 0.8rem;
+    font-style: italic;
+  }
+
+  /* No shot yet: a quiet plate with the entry's number. */
   .shot.empty {
     display: grid;
     place-items: center;
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--line);
+    border-radius: 6px;
     background: repeating-linear-gradient(135deg, transparent 0 9px, rgb(110 240 140 / 0.05) 9px 10px), var(--bg-2);
   }
 
@@ -228,9 +315,25 @@ const actions = links.filter((l) => l.kind === 'play' || l.kind === 'download');
     font-size: 2rem;
   }
 
-  @media (max-width: 759px) {
-    .shot.empty {
+  @media print {
+    .card {
+      grid-template-columns: 38mm 1fr;
+      gap: 5mm;
+      align-items: start;
+    }
+
+    .shot a {
+      border-radius: 2px;
+    }
+
+    .shot.empty,
+    figcaption,
+    .go {
       display: none;
+    }
+
+    .dest {
+      color: var(--doc-ink-3);
     }
   }
 </style>

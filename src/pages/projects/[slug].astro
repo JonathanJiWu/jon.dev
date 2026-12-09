@@ -11,7 +11,10 @@ export async function getStaticPaths() {
 }
 
 const { project } = Astro.props;
-const { title, summary, kind, org, role, period, stack, links, status, image, imageAlt } = project.data;
+const { title, summary, kind, org, role, period, stack, links, status, image, imageAlt, imageNote } = project.data;
+// The thing itself first (the live site or game), then downloads, then the code.
+const order = { live: 0, play: 0, download: 1, source: 2, other: 3 } as const;
+const sorted = [...links].sort((a, b) => order[a.kind] - order[b.kind]);
 const { Content } = await render(project);
 ---
 
@@ -52,9 +55,9 @@ const { Content } = await render(project);
       {
         links.length > 0 && (
           <p class="links">
-            {links.map((l) => (
-              <a class:list={['btn', { primary: l.kind === 'play' || l.kind === 'download' }]} href={l.href}>
-                {l.label} <span aria-hidden="true">↗</span>
+            {sorted.map((l) => (
+              <a class:list={['btn', { primary: l.kind === 'live' || l.kind === 'play' }]} href={l.href}>
+                {l.label} <span aria-hidden="true">{l.kind === 'download' ? '↓' : '↗'}</span>
               </a>
             ))}
           </p>
@@ -64,7 +67,8 @@ const { Content } = await render(project);
     {
       image && (
         <figure class="shot">
-          <Image src={image} alt={imageAlt ?? ''} widths={[640, 960, 1440]} sizes="(min-width: 800px) 46rem, 100vw" loading="eager" />
+          <Image src={image} alt={imageAlt ?? ''} widths={[640, 960, 1280, 1600]} sizes="(min-width: 800px) 46rem, 100vw" loading="eager" />
+          {imageNote && <figcaption>{imageNote}</figcaption>}
         </figure>
       )
     }
@@ -153,14 +157,21 @@ const { Content } = await render(project);
 
   .shot {
     margin: 0 0 2.5rem;
-    overflow: hidden;
+  }
+
+  .shot :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
     border: 1px solid var(--line);
     border-radius: 12px;
   }
 
-  .shot :global(img) {
-    width: 100%;
-    height: auto;
+  .shot figcaption {
+    margin-top: 0.6rem;
+    color: var(--ink-3);
+    font-size: 0.85rem;
+    font-style: italic;
   }
 
   .links {
@@ -209,6 +220,38 @@ const { Content } = await render(project);
 
   .prose :global(code) {
     font-family: var(--font-mono);
+  }
+
+  .prose :global(table) {
+    width: 100%;
+    margin: 0 0 1.4rem;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+
+  .prose :global(th),
+  .prose :global(td) {
+    padding: 0.55rem 0.7rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-2);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .prose :global(th) {
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 520px) {
+    .prose :global(table) {
+      display: block;
+      overflow-x: auto;
+    }
   }
 
   @media (max-width: 520px) {

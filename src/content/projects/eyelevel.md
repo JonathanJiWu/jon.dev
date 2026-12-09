@@ -1,13 +1,13 @@
 ---
 title: EyeLevel
-summary: A movie app in React Native. Browse and search films from TMDB, open full credits, and keep a personal watchlist and friends list synced through Firebase.
+summary: A movie app for web, iOS and Android from one React Native codebase. It has typo-tolerant search, filters for cinephiles and watchlists shared with friends on Firebase, and serves movie data through its own server, so the TMDB key never reaches a browser.
 kind: Personal
-status: In progress
-period: Since 2025
-stack: [React Native, Expo, TypeScript, Firebase, TMDB API, NativeWind]
-order: 5
+period: 2025 – 2026
+stack: [React Native, Expo Router, TypeScript, Firebase, Node.js, Playwright, Jest]
+order: 7
 image: ../../assets/projects/eyelevel.webp
-imageAlt: EyeLevel in dark mode. A search bar above a grid of movie posters, each with an add-to-watchlist button.
+imageAlt: EyeLevel on a laptop and a phone. The laptop shows Discover in the dark projection-booth theme, with lens cards such as Hidden gems, Neo-noir and French New Wave above a Now showing grid of posters. The phone shows the Interstellar page in the light matinee-paper theme, with its score, genres and Add to watchlist button.
+imageNote: Captured from a local build against the app's mock movie API, so the posters are generated stand-ins.
 links:
   - label: Source on GitHub
     href: https://github.com/JonathanJiWu/eyelevel
@@ -16,16 +16,25 @@ links:
 
 ## What it does
 
-- Browse popular movies and search TMDB's catalogue.
-- Open a movie to see its director, cast, genres, spoken languages and release date.
-- Sign in with Firebase Authentication. Your watchlist and friends list live in your own Firestore user document.
-- Switch between light and dark themes, in portrait or landscape.
+- **Discover.** Popular movies, fast search that matches partial titles and tolerates typos, and infinite scroll. Filters work together with a search and live in the URL, so results survive a reload and can be shared.
+- **Filters for cinephiles.** Browse a filmography by who made it (director, cinematographer, composer, writer, editor or cast), combine up to three people to find the films they made together, include or exclude genres, and pick themes and movements. One-tap lenses such as *Hidden gems*, *Neo-noir* or *Under 90 minutes*.
+- **Movie pages** with full credits, where every name is a link: tap a cinematographer to see everything they shot.
+- **Watchlists and friends.** Several lists per person, watched marks and ratings, friend requests with live updates, and a comparison with one friend or several (what everyone wants to watch), with a match score.
+- **Privacy.** Each list is private or shared with friends, and you choose what friends can see. Your email is never shown to anyone.
 
 ## How it's built
 
-- **Expo (SDK 52) with Expo Router.** Routing is file-based: tab screens, a search screen, and a dynamic `movie/[id]` route for each film.
-- **TypeScript throughout.** Styling uses NativeWind (Tailwind for React Native) and the tabs use React Navigation.
-- **A small TMDB layer.** An axios API module and a `useMovies` hook keep the network calls in one place.
+- **One codebase, three platforms.** Expo SDK 58 with Expo Router, React 19 and React Native 0.88. The same code runs as a website (pre-rendered pages and API routes) and as iOS and Android apps built with EAS.
+- **Movie data through the app's own server.** The app calls its own `/api` routes, which call TMDB with caching, retries and per-visitor rate limiting, so the TMDB key never reaches a browser.
+- **Firebase for accounts and data.** Firebase Authentication for sign-in, and Cloud Firestore for profiles, lists and friendships, checked by security rules. Friends never read each other's private data: each user keeps one friends-readable shared index document, holding only what they chose to share, and the rules let friends read that and nothing else.
+- **A strict Content-Security-Policy.** Scripts only from the site itself, images only from TMDB's image CDN, and network access only to the API and Firebase.
+
+## Tested
+
+- Unit and API tests cover filters, search ranking, validation, rate limiting and the real API routes against a mock TMDB server.
+- Security-rules tests check every Firestore rule, and the app's data layer, against the Firestore emulator.
+- Playwright tests run a production build against the emulators and the mock API: sign-up and sign-in, password reset, search and filters, watchlists, friends and privacy boundaries, and layouts at phone, tablet and desktop sizes.
+- GitHub Actions runs all of them on every push, and builds a release APK when the native configuration changes.
 
 ## History
 

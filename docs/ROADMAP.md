@@ -119,25 +119,33 @@ résumé always works no matter what the 3D is doing.
 2. **Deepen the C-130J case study** (`src/content/projects/c130j-pneumatics.md`). Cover
    how the pressurization loop was structured, how you validated it, the hardest bug,
    and what you'd do differently. Recruiters remember specifics.
-3. ~~Pick GitHub projects to feature.~~ Done:
-   - **Case studies:** Isles of Resistance, Cyberpunk 2D77 and EyeLevel.
-   - **Compact cards:** Star System, Pong, motionSimulation and vector3d.
+3. ~~Pick GitHub projects to feature.~~ Done, and refreshed in December 2026:
+   - **Case studies, in order:** the MilViz flight-simulator work, Reddit Listener, this
+     site, Novel Architect, Isles of Resistance, Cyberpunk 2D77 and EyeLevel.
+   - **Compact cards:** Star System, Event Stream Processing and motionSimulation. Pong
+     and vector3d came off the site: both were early and are overshadowed by the rest.
+   - **Card titles link to the product:** the live site or playable build if there is
+     one, otherwise the GitHub repository (`primaryLink` in `src/lib/projectLinks.ts`).
+     The MilViz card has neither, so its title opens the case study.
+   - **Product shots** are 1600×1000 WebP compositions: real screenshots in browser,
+     phone and desktop frames on one shared backdrop. The MilViz one is an illustration,
+     because the add-ons' own screens are proprietary; the caption says so (`imageNote`).
 4. **EyeLevel update notes** (`src/content/projects/eyelevel.md` is the page to refresh as it changes):
-   - Move the TMDB key out of `app/config/tmdbConfig.ts`. Rotate it in your TMDB account
-     settings, then read it from an `EXPO_PUBLIC_TMDB_API_KEY` entry in a git-ignored `.env`.
-   - Upgrading from Expo SDK 52: step one SDK at a time with `npx expo install expo@^NN --fix`
-     and Expo's per-version changelogs.
-   - A live demo would lift the card. The app already builds for the web (`expo start --web`,
-     react-native-web), so a hosted web build plus an Android preview build would let
-     recruiters try it.
+   - ~~Move the TMDB key out of the client.~~ Done: the app's own `/api` routes call TMDB.
+     The old key is still in the repository's history, so rotate it in your TMDB account
+     settings if you haven't.
+   - ~~Upgrade from Expo SDK 52.~~ Done: SDK 58.
+   - **A live demo would lift the card.** The repository is ready for Vercel
+     (`vercel.json`, then `npm run verify:deploy -- <url>`). Once it's deployed, add a
+     `kind: live` link to `eyelevel.md`; the card title switches to it on its own, and the
+     screenshot can be retaken with real posters (the current one uses the mock API).
    - Consider archiving the older watchlist repos (`eye-level`, `eyelevel-v3-frontend`,
      `movie-watchlist*`) so visitors land on the current one. Keep
      `movie-watchlist-react-springboot-mysql` public: the EyeLevel page links to it as the 2021 version.
-5. **Small fixes on GitHub:**
+5. **Small fixes on GitHub** (optional now that neither repo is on the site):
    - `vector3d/README.md` lists subtract, dot product and normalize as done, but they're
      commented out in `vector3d.py`.
    - `PongCppRaylib` has a known velocity bug noted in `Ball.cpp`.
-   - Reviewers do click through, so these are worth tidying.
 6. **Own the flight model.** Read `src/sim/`. It's your domain. Re-tune the parameters in
    `aircraft.ts` and the gains in `autopilot.ts`, and keep `npm test` green. That makes it
    genuinely yours to discuss in interviews.

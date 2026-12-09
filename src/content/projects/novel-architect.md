@@ -1,0 +1,59 @@
+---
+title: Novel Architect
+summary: A guided workspace that takes a novel from its first spark to a plan that's ready for chapter one, in ten stages. It runs as a website, an offline Android app and an account-based server, saves every keystroke, and is tested end to end with Playwright on desktop and phones.
+kind: Personal
+period: '2026'
+stack: [JavaScript, Python, FastAPI, SQLite, Supabase, Capacitor, Playwright]
+order: 4
+image: ../../assets/projects/novel-architect.webp
+imageAlt: Novel Architect on a laptop and a phone. The laptop shows the project overview in dark mode, "Your project, together.", with a Ready to write Chapter One? assessment listing the decisions still open. The phone shows the Characters stage in the warm Parchment theme, with a protagonist answer marked Essential and Settled for now.
+links:
+  - label: Live site
+    href: https://jonathanjiwu.github.io/novel_planner/
+    kind: live
+  - label: Android app
+    href: https://github.com/JonathanJiWu/novel_planner/tree/main/releases
+    kind: download
+  - label: Source on GitHub
+    href: https://github.com/JonathanJiWu/novel_planner
+    kind: source
+---
+
+## What it does
+
+Novel Architect replaces a blank outline with ten connected stages: story identity, reader promise, tone and voice, theme, characters, world and internal logic, conflict and plot, subplots, scenes and chapters, and continuity. Every stage has a purpose, an exercise, a completion standard and common pitfalls. Every question explains what it asks and why, what a strong answer looks like, and a weak one and how to improve it.
+
+Planning stays flexible. Each decision is marked essential, important, optional, deferred or intentionally unknown, and as needing development, provisional or settled. Ideas go into an inbox to be filed later, and imported notes stay source material until the writer decides otherwise. The overview and every export end with a **Ready to Write Chapter One?** assessment, built only from the writer's own decisions.
+
+## Four ways to run it, one codebase
+
+| Run it as | Where projects live | Accounts |
+|---|---|---|
+| [Live site](https://jonathanjiwu.github.io/novel_planner/) on GitHub Pages | This browser (IndexedDB) | Optional local profiles |
+| Android app | This phone, offline | Optional local profiles |
+| Single-user local server | A JSON file on your computer | None |
+| Account-based server | SQLite or Supabase | Real accounts |
+
+The Android app is a Capacitor wrapper around the same web code, with a small native plugin to save exports, print and color the system bars. It follows Android's Back button through the editor, menu and pages.
+
+## Never losing work
+
+Every keystroke is kept as a draft right away, and the project saves moments later, at once when the writer changes pages or leaves. Saves retry, there's a warning before closing with unsaved changes, and text typed just before a crash is recovered on the next start. Every save carries the revision it was based on, so a save from an outdated tab is rejected and the writer chooses which version to keep. An older draft never overwrites newer work: it is kept as material to review.
+
+## The server
+
+- Passwords are hashed with scrypt, and sessions are signed tokens that can be revoked.
+- Failed logins and registrations are rate-limited.
+- Schema changes are applied by numbered migrations at startup, after the server writes a backup of the database.
+- With Supabase, Row Level Security limits each user to their own project, tokens are verified with the project's JWKS, and the browser loads the Supabase client only in that mode, pinned with a Subresource Integrity hash.
+- Signing in is optional. When a visitor signs in, their work moves into the account: blank answers are filled, nothing is overwritten, and any answer that differs is kept as tentative material.
+
+Exports come as Markdown or PDF, and PDF exports keep Chinese, Japanese, Korean, Cyrillic and Greek text.
+
+## Tested end to end
+
+- **Python tests** cover the planning model, the API, the database, exports and the servers. In CI, the Supabase schema is applied to a real PostgreSQL database.
+- **The Playwright suite** starts real servers (local, account-based and the static Pages build) and drives Chromium through the main journeys: autosave and reload, imports, conflicts between tabs, sign-in and sign-out, expired sessions, administration, exports, themes and the phone layout.
+- **The mobile suite** runs the static build the Android app packages on emulated phones. It checks text sizes and touch targets on every page, the menu drawer and the full-screen editor, saving when the app is hidden, recovery after the renderer is killed mid-save, and a full close and reopen.
+
+Pushes to `main` run the full suite, build the static site, deploy it to GitHub Pages and smoke-test the live URL.

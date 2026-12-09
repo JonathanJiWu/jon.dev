@@ -7,6 +7,9 @@ role: Software Engineer
 period: 2021 – 2025
 stack: [C++, Object-oriented design, Direct2D, JavaScript, Prepar3D, Microsoft Flight Simulator]
 order: 1
+image: ../../assets/projects/c130j-pneumatics.webp
+imageAlt: An illustration of two cockpit display units side by side. One shows a bleed-air synoptic, with four engines feeding a manifold through their bleed valves, two air-conditioning packs and the cabin zones with their temperatures. The other shows cabin pressure, with dials for cabin altitude, rate and differential pressure, and the cabin following its schedule as the aircraft climbs.
+imageNote: An illustration of the kind of systems and displays I built. The add-ons' own screens are proprietary.
 ---
 
 ## The job

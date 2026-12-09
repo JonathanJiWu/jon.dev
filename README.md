@@ -76,14 +76,17 @@ All the text comes from two places. You shouldn't need to touch any markup.
   status: In progress       # optional tag
   image: ../../assets/projects/eyelevel.webp   # optional; needs imageAlt
   imageAlt: What the screenshot shows, for screen readers.
+  imageNote: Optional caption under the screenshot.
   links:
-    - { label: Play it, href: https://example.com, kind: play }   # play | download | source | other
+    - { label: Live site, href: https://example.com, kind: live }   # live | play | download | source | other
   ---
   The case study, in Markdown (featured projects only).
   ```
 
-  "Play" and "Download" links appear as buttons on the card. Put screenshots in
-  `src/assets/projects/`; Astro resizes and converts them at build time.
+  The card's title links to the first `live` or `play` link, otherwise to the `source`
+  link, otherwise to the case study. Every link also appears as a button. Put screenshots
+  in `src/assets/projects/` (the current ones are 1600×1000, 16:10); Astro resizes and
+  converts them at build time.
 
 After changing how the scene *looks*, regenerate the still image and the social card:
 
