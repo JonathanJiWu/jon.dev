@@ -9,6 +9,9 @@ image: ../../assets/projects/eyelevel.webp
 imageAlt: EyeLevel on a laptop and a phone. The laptop shows Discover in the dark projection-booth theme, with lens cards such as Hidden gems, Neo-noir and French New Wave above a Now showing grid of posters. The phone shows the Interstellar page in the light matinee-paper theme, with its score, genres and Add to watchlist button.
 imageNote: Captured from a local build against the app's mock movie API, so the posters are generated stand-ins.
 links:
+  - label: Live site
+    href: https://eyelevel-pi.vercel.app
+    kind: live
   - label: Source on GitHub
     href: https://github.com/JonathanJiWu/eyelevel
     kind: source
