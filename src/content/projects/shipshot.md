@@ -31,8 +31,8 @@ made with it.
 - **What changed.** `shipshot check` asks GitHub what changed in each project's repository
   since its write-up was last checked: new commits, a new release, a new live site.
   `shipshot mark` records each check in a JSON file that's committed with the site, so every
-  refresh is in its history. `shipshot new` lists public repositories that aren't on the
-  site yet.
+  refresh is in its history. `shipshot new` lists the public repositories pushed since the
+  last check that aren't on the site yet.
 - **The refresh.** A Claude Code skill, `/refresh-projects`, runs the whole thing. It checks
   what changed and reads each changed repository. Then it updates the write-up, retakes the
   shots and looks at every image, runs the site's checks, and opens a pull request. It
@@ -50,13 +50,17 @@ made with it.
 - The address bar comes from the page's URL, with the product's name in bold. Local and
   private addresses never appear in a shot.
 - Change tracking counts the commits since the recorded one with GitHub's compare API. If
-  the history was rewritten, it falls back to the commits since the check's date.
+  the history was rewritten, it falls back to the commits since the check's date. When
+  GitHub's API refuses a repository, as it does past its rate limit or in a cloud session
+  that can't reach it, shipshot reads it with git instead: the head commit from
+  `git ls-remote`, and the new commits from a clone of the commits alone.
 
 ## Tested
 
-65 tests run on Node's built-in test runner. They cover config validation, layouts and
+79 tests run on Node's built-in test runner. They cover config validation, layouts and
 frames, and the CLI end to end. They also run the GitHub client against a fake GitHub with
-rewritten histories, rate limits and a token GitHub refuses. One test runs the whole
+rewritten histories, rate limits, a token GitHub refuses and repositories it won't answer
+for, which shipshot then reads with git. One test runs the whole
 pipeline in a real browser: it captures a local page with seeded storage and a hidden
 element, frames it, and checks the pixels. Type tests check the published types against
 Playwright's own. GitHub Actions runs all of it on Node 20, 22 and 24.

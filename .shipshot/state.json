@@ -36,7 +36,9 @@
     },
     "shipshot": {
       "checked": "2026-12-11",
-      "commit": "18c9f7ba840ab5774d7af8901ed4c369d3282691"
+      "commit": "1b903a468a7f8bb47d4a7fd606fe448030b28112",
+      "release": null,
+      "homepage": null
     },
     "star-system": {
       "checked": "2026-12-09",
