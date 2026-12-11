@@ -12,6 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "poster": "node scripts/poster.mjs",
+    "shots": "shipshot shots",
+    "shots:check": "shipshot check",
     "ci": "vitest run && astro check && astro build"
   },
   "dependencies": {

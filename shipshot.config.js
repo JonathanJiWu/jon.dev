@@ -1,0 +1,249 @@
+// The product shots on the Selected work cards, made with shipshot
+// (https://github.com/JonathanJiWu/shipshot):
+//
+//   npm run shots -- <project>     retake and re-frame one project's shot
+//   npm run shots:check            what changed in each project's repo since it was last checked
+//
+// In Claude Code, /refresh-projects brings the write-ups and shots up to date as a pull request.
+import { milvizDisplays } from './shots/milviz-mfd.js';
+
+const GH = 'https://jonathanjiwu.github.io';
+const hideDemoNote = '.demo-note { display: none !important; }';
+
+// Novel Architect's own sample novel (novel_architect.py, _demo_answers), so its screens show a
+// plan in progress rather than empty forms.
+const novel = {
+  story_identity: 'A grieving archivist uncovers a hidden history that could either save her city or destroy it.',
+  reading_experience: 'A tense, immersive mystery with intimate emotional stakes and a growing sense of dread.',
+  genre: 'Literary fantasy thriller',
+  target_audience: 'Adult readers who enjoy character-driven mysteries and morally complicated worlds.',
+  tone_atmosphere: 'Gritty, atmospheric, intimate, and quietly ominous.',
+  core_theme: 'Memory shapes identity; the past cannot be erased without cost.',
+  protagonist: 'Mara, a disgraced archivist whose family was destroyed by a government cover-up and who wants to restore the truth at any cost.',
+  antagonist: 'The Ministry of Memory, which believes public forgetting is the only true stability.',
+  world_system: 'A city built atop memory archives where public records are weaponized to control social order.',
+  central_conflict: "Mara must expose the city's hidden history before the ministry burns the archives and remakes reality.",
+  plot_architecture: "A mystery-driven rising-stakes plot with a mid-point revelation that turns the protagonist's goal into a larger moral crisis.",
+  subplots: "A sibling relationship, a political romance, and a secret apprenticeship all deepen the story's moral complexity.",
+  scene_architecture: 'Opening revelation, false hope, collapse, crisis, and final act of truth.',
+  narrative_voice: "Third-person limited from Mara's perspective with occasional brief flashes of institutional perspective.",
+  style_charter: 'Lean prose, concrete detail, emotional restraint, and sharp insight rather than melodrama.',
+  opening_chapter: 'Mara discovers a sealed chamber that contains proof that an official tragedy was staged.',
+  consistency_rules: 'Magic, if present, is always tied to memory and cannot rewrite events; all secrets must have emotional consequences.',
+  deferred_decisions: 'The exact chapter structure and final epilogue wording will be designed during drafting.',
+};
+const settled = ['story_identity', 'genre', 'target_audience', 'core_theme', 'protagonist', 'antagonist', 'world_system', 'central_conflict', 'reading_experience', 'tone_atmosphere'];
+const novelProject = (theme, states) => ({
+  'novel-architect-project': { title: 'The Memory Archive', answers: novel, question_states: states, ideas: [], materials: [], theme },
+  'novel-architect-signin-prompt-dismissed': String(Date.now()),
+});
+
+/** @type {import('shipshot').Config} */
+export default {
+  out: 'src/assets/projects',
+  sources: 'shots/sources',
+  content: 'src/content/projects/{id}.md',
+  owner: 'JonathanJiWu',
+  // Repos `shipshot new` shouldn't suggest: not projects, taken off the site on purpose, or
+  // EyeLevel's earlier versions (its page links the 2021 one).
+  ignore: [
+    'JonathanJiWu/JonathanJiWu',
+    'JonathanJiWu/neetcode-submissions',
+    'JonathanJiWu/PongCppRaylib',
+    'JonathanJiWu/vector3d',
+    'JonathanJiWu/eye-level',
+    'JonathanJiWu/eyelevel-v3-frontend',
+    'JonathanJiWu/movie-watchlist*',
+  ],
+  theme: 'night',
+  font: 'node_modules/@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2',
+
+  projects: {
+    'c130j-pneumatics': {
+      title: 'Aircraft systems for flight-simulator add-ons',
+      layout: milvizDisplays,
+      glow: ['rgb(90 230 150 / 0.20)', 'rgb(116 201 193 / 0.14)'],
+      glowAt: ['50% 8%', '86% 92%'],
+      notes:
+        'Professional work at Military Visualizations, with no public repository. The add-ons’ own screens are proprietary, so the shot is an illustration of the kind of displays built (shots/milviz-mfd.js) and the card’s caption says so. Never replace it with a real product screenshot.',
+    },
+
+    'reddit-listener': {
+      title: 'Reddit Listener',
+      repo: 'JonathanJiWu/reddit-listener',
+      url: `${GH}/reddit-listener/`,
+      layout: 'overlap',
+      glow: ['rgb(40 150 130 / 0.30)', 'rgb(40 150 130 / 0.14)'],
+      glowAt: ['18% 12%', '86% 92%'],
+      shots: {
+        home: { path: '/', viewport: [1200, 900], css: hideDemoNote },
+        listen: {
+          path: 'digests/dg_5dir67kbii/listen/index.html',
+          viewport: [1200, 900],
+          css: hideDemoNote,
+          // A few seconds into the episode, with "Follow along" off so the page stays at the top.
+          prepare: async (page) => {
+            await page.evaluate(async () => {
+              const follow = [...document.querySelectorAll('input[type=checkbox]')].find((i) => /follow/i.test(i.closest('label')?.textContent ?? ''));
+              if (follow?.checked) follow.click();
+              const audio = document.querySelector('audio');
+              audio.muted = true;
+              audio.currentTime = 31;
+              await audio.play();
+            });
+            await page.waitForTimeout(1800);
+            await page.evaluate(() => window.scrollTo(0, 0));
+            await page.waitForTimeout(300);
+          },
+        },
+      },
+    },
+
+    'flight-portfolio': {
+      title: 'This site',
+      repo: 'JonathanJiWu/jon.dev',
+      url: `${GH}/jon.dev/`,
+      layout: 'browser-phone',
+      glow: ['rgb(70 230 130 / 0.22)', 'rgb(70 230 130 / 0.14)'],
+      glowAt: ['30% 12%', '86% 92%'],
+      shots: {
+        // Four minutes into the flight, from the cockpit.
+        cockpit: {
+          path: '?scene=on&at=240',
+          viewport: [1280, 800],
+          webgl: true,
+          waitUntil: 'load',
+          storage: { session: { 'jw:welcome': 'closed' } },
+          prepare: async (page) => {
+            await page.waitForTimeout(16000);
+            await page.mouse.move(640, 400);
+            await page.waitForTimeout(1500);
+          },
+          filter: 'brightness(1.14) contrast(1.04)',
+        },
+        // The Read view on a phone, with the flight docked above it.
+        phone: {
+          path: '?scene=on&at=200',
+          viewport: [390, 844],
+          mobile: true,
+          webgl: true,
+          waitUntil: 'load',
+          storage: { session: { 'jw:view': 'read', 'jw:welcome': 'closed' } },
+          wait: 14000,
+        },
+      },
+      notes: 'The site itself; the visitor is already on it, so the card title links to GitHub.',
+    },
+
+    'novel-architect': {
+      title: 'Novel Architect',
+      repo: 'JonathanJiWu/novel_planner',
+      url: `${GH}/novel_planner/`,
+      layout: 'browser-phone',
+      glow: ['rgb(120 160 120 / 0.20)', 'rgb(210 150 80 / 0.26)'],
+      glowAt: ['24% 14%', '84% 70%'],
+      shots: {
+        // The project overview, in the dark theme, for the sample novel.
+        overview: {
+          path: '/',
+          viewport: [1280, 800],
+          storage: { local: novelProject('dark', Object.fromEntries(Object.keys(novel).map((id) => [id, { certainty: settled.includes(id) ? 'settled' : 'provisional' }]))) },
+          prepare: async (page) => {
+            await page.waitForTimeout(1200);
+            await page.getByText('Project overview', { exact: true }).first().click();
+            await page.waitForTimeout(900);
+            await page.evaluate(() => window.scrollTo(0, 0));
+          },
+        },
+        // The Characters stage on a phone, in the paper theme, at the protagonist's answer.
+        phone: {
+          path: '/',
+          viewport: [390, 844],
+          mobile: true,
+          storage: { local: novelProject('paper', { protagonist: { certainty: 'settled' }, antagonist: { certainty: 'settled' } }) },
+          prepare: async (page) => {
+            await page.waitForTimeout(1200);
+            await page.locator('button[aria-label="Open menu"]').first().click();
+            await page.waitForTimeout(500);
+            await page.getByText('Characters', { exact: true }).first().click();
+            await page.waitForTimeout(900);
+            await page.evaluate(() => {
+              const answer = [...document.querySelectorAll('textarea')].find((t) => t.offsetParent && /Mara/.test(t.value));
+              const card = answer?.closest('article, section, .question-card, .question') ?? answer;
+              if (card) window.scrollTo(0, card.getBoundingClientRect().top + window.scrollY - 64);
+            });
+            await page.waitForTimeout(400);
+          },
+        },
+      },
+    },
+
+    'isles-of-resistance': {
+      title: 'Isles of Resistance',
+      repo: 'JonathanJiWu/Isles-of-Resistance',
+      layout: 'windows',
+      glow: ['rgb(40 150 190 / 0.26)', 'rgb(220 70 60 / 0.14)'],
+      glowAt: ['22% 14%', '82% 86%'],
+      shots: {
+        menu: { download: 'https://raw.githubusercontent.com/JonathanJiWu/Isles-of-Resistance/main/docs/screenshots/menu.png', title: 'Isles of Resistance' },
+        assault: { download: 'https://raw.githubusercontent.com/JonathanJiWu/Isles-of-Resistance/main/docs/screenshots/assault.png', title: 'Isles of Resistance' },
+      },
+      notes: 'A Windows game: the sources are the screenshots in the repo’s docs/screenshots, so a release with new screenshots there refreshes this shot.',
+    },
+
+    'cyberpunk-2d77': {
+      title: 'Cyberpunk 2D77',
+      repo: 'JonathanJiWu/Cyberpunk-2D77',
+      url: `${GH}/Cyberpunk-2D77/`,
+      layout: 'browser',
+      glow: ['rgb(0 200 255 / 0.22)', 'rgb(255 140 60 / 0.16)'],
+      glowAt: ['24% 12%', '84% 88%'],
+      shots: {
+        action: { file: 'shots/sources/cyberpunk-2d77/action.webp' },
+      },
+      notes:
+        'The action frame is staged in the real game: a bot played a seeded run to level 7, then a script gathered a crowd and fired the special. shipshot can’t retake it; take a new frame by hand (or with a staging script in the game’s repo) when the game’s look changes.',
+    },
+
+    shipshot: {
+      title: 'shipshot',
+      repo: 'JonathanJiWu/shipshot',
+      layout: 'overlap',
+      glow: ['rgb(70 230 130 / 0.20)', 'rgb(70 230 130 / 0.12)'],
+      glowAt: ['20% 10%', '88% 92%'],
+      shots: {
+        // A real run of `npm run shots` on this site (shots/terminal.html), in an app window.
+        terminal: { url: new URL('./shots/terminal.html', import.meta.url).href, viewport: [960, 690], frame: 'window', style: 'mac', title: 'Terminal' },
+        // What it made: the Selected work cards, in Read view, with the flight docked beside them.
+        work: {
+          url: `${GH}/jon.dev/?scene=on&at=240#work`,
+          viewport: [1280, 800],
+          webgl: true,
+          waitUntil: 'load',
+          storage: { session: { 'jw:welcome': 'closed' } },
+          wait: 14000,
+        },
+      },
+      notes: 'Its own shot: the terminal is a real run of shipshot on this site, rendered by shots/terminal.html. Re-run `npm run shots` and paste its output there when the output format changes.',
+    },
+
+    eyelevel: {
+      title: 'EyeLevel',
+      repo: 'JonathanJiWu/eyelevel',
+      layout: 'browser-phone',
+      glow: ['rgb(230 160 60 / 0.20)', 'rgb(200 90 50 / 0.16)'],
+      glowAt: ['26% 14%', '84% 72%'],
+      shots: {
+        discover: { file: 'shots/sources/eyelevel/discover.webp', address: false },
+        phone: { file: 'shots/sources/eyelevel/phone.webp', crop: 676 },
+      },
+      notes:
+        'Not deployed yet, so the sources come from a local build against the app’s mock movie API (generated posters); the card’s caption says so. Once it has a live site, capture it from there with real posters and drop the caption.',
+    },
+
+    // The compact cards under More projects: no shot, but their repositories are checked too.
+    'star-system': { title: 'Star System', repo: 'JonathanJiWu/star-system' },
+    'event-stream-processing': { title: 'Event stream processing', repo: 'JonathanJiWu/Event-Stream-Processing' },
+    'motion-simulation': { title: '1D motion as discrete events', repo: 'JonathanJiWu/motionSimulation' },
+  },
+};

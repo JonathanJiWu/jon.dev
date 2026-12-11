@@ -84,9 +84,21 @@ All the text comes from two places. You shouldn't need to touch any markup.
   ```
 
   The card's title links to the first `live` or `play` link, otherwise to the `source`
-  link, otherwise to the case study. Every link also appears as a button. Put screenshots
-  in `src/assets/projects/` (the current ones are 1600×1000, 16:10); Astro resizes and
-  converts them at build time.
+  link, otherwise to the case study. Every link also appears as a button.
+- **The product shots** in `src/assets/projects/` (1600×1000) are made with
+  [shipshot](https://github.com/JonathanJiWu/shipshot) from `shipshot.config.js`: which
+  pages each shot shows, at what size and in what state. Astro resizes and converts them at
+  build time. Like the poster below, shipshot needs Playwright.
+
+  ```sh
+  npm run shots                      # retake and frame every shot
+  npm run shots -- reddit-listener   # just one project
+  npm run shots:check                # which projects' repositories changed since their write-ups were checked
+  ```
+
+  In Claude Code, `/refresh-projects` (in `.claude/skills/`) brings the write-ups and shots
+  up to date and opens a pull request for you to review. Checks are recorded in
+  `.shipshot/state.json`.
 
 After changing how the scene *looks*, regenerate the still image and the social card:
 

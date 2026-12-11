@@ -1,0 +1,46 @@
+{
+  "projects": {
+    "c130j-pneumatics": {
+      "checked": "2026-12-09"
+    },
+    "cyberpunk-2d77": {
+      "checked": "2026-12-09",
+      "commit": "cf57b5bfbdebfddf6f9a407904f66d94c669a52b"
+    },
+    "event-stream-processing": {
+      "checked": "2026-12-09",
+      "commit": "632cb19e04dfbcd50c419c252a8c80f4a3c769fb"
+    },
+    "eyelevel": {
+      "checked": "2026-12-09",
+      "commit": "f530e40aef3c7e75303f2821b1fd1f0cc80426d0"
+    },
+    "flight-portfolio": {
+      "checked": "2026-12-09",
+      "commit": "3589c1d521b2b3d9223a4aec3e5e3fa1fbc60674"
+    },
+    "isles-of-resistance": {
+      "checked": "2026-12-09",
+      "commit": "cf6cb068f5b0d7e927f3ebe27110b21a02f5f58c"
+    },
+    "motion-simulation": {
+      "checked": "2026-12-09"
+    },
+    "novel-architect": {
+      "checked": "2026-12-09",
+      "commit": "4c976419c79cda4377f117a77a95ace8ba36ce2c"
+    },
+    "reddit-listener": {
+      "checked": "2026-12-09",
+      "commit": "13d1d3f37ba5d01996e6e551c002f6aee1c2eec2"
+    },
+    "shipshot": {
+      "checked": "2026-12-11",
+      "commit": "18c9f7ba840ab5774d7af8901ed4c369d3282691"
+    },
+    "star-system": {
+      "checked": "2026-12-09",
+      "commit": "907736ee527363516fbd8d76da3d7d1052673725"
+    }
+  }
+}

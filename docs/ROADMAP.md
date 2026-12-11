@@ -111,6 +111,16 @@ résumé always works no matter what the 3D is doing.
   with. Static without JavaScript; the controls load when the figure is near.
 - **Print:** a résumé on paper, with contact details at the top and the links spelled out.
 
+### Projects that stay current
+- **shipshot**, a tool of its own ([JonathanJiWu/shipshot](https://github.com/JonathanJiWu/shipshot)),
+  makes every product shot from `shipshot.config.js`: `npm run shots` retakes them all from
+  the live sites in about a minute.
+- `npm run shots:check` lists the projects whose repositories changed since their write-ups
+  were last checked; the checks are recorded in `.shipshot/state.json`.
+- In Claude Code, `/refresh-projects` does the whole refresh and opens a pull request. Run
+  it when you ship something, or on a monthly schedule.
+- shipshot is a case study too, with a shot of itself at work on this site.
+
 ## Your turn (content only you can write)
 
 1. **Rewrite the bio** in `src/data/profile.ts` (`about`) in your own voice. The current
@@ -121,15 +131,16 @@ résumé always works no matter what the 3D is doing.
    and what you'd do differently. Recruiters remember specifics.
 3. ~~Pick GitHub projects to feature.~~ Done, and refreshed in December 2026:
    - **Case studies, in order:** the MilViz flight-simulator work, Reddit Listener, this
-     site, Novel Architect, Isles of Resistance, Cyberpunk 2D77 and EyeLevel.
+     site, Novel Architect, Isles of Resistance, Cyberpunk 2D77, EyeLevel and shipshot.
    - **Compact cards:** Star System, Event Stream Processing and motionSimulation. Pong
      and vector3d came off the site: both were early and are overshadowed by the rest.
    - **Card titles link to the product:** the live site or playable build if there is
      one, otherwise the GitHub repository (`primaryLink` in `src/lib/projectLinks.ts`).
      The MilViz card has neither, so its title opens the case study.
    - **Product shots** are 1600×1000 WebP compositions: real screenshots in browser,
-     phone and desktop frames on one shared backdrop. The MilViz one is an illustration,
-     because the add-ons' own screens are proprietary; the caption says so (`imageNote`).
+     phone and desktop frames on one shared backdrop, made with shipshot (see above). The
+     MilViz one is an illustration, because the add-ons' own screens are proprietary; the
+     caption says so (`imageNote`).
 4. **EyeLevel update notes** (`src/content/projects/eyelevel.md` is the page to refresh as it changes):
    - ~~Move the TMDB key out of the client.~~ Done: the app's own `/api` routes call TMDB.
      The old key is still in the repository's history, so rotate it in your TMDB account
