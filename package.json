@@ -27,6 +27,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@types/three": "^0.187.0",
+    "shipshot": "github:JonathanJiWu/shipshot",
     "typescript": "^6.0.3",
     "vitest": "^5.1.1"
   }
