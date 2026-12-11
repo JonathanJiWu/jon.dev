@@ -69,7 +69,7 @@ export default {
     },
 
     'reddit-listener': {
-      title: 'Reddit Listener',
+      title: 'Forum Listener',
       repo: 'JonathanJiWu/reddit-listener',
       url: `${GH}/reddit-listener/`,
       layout: 'overlap',
@@ -78,7 +78,7 @@ export default {
       shots: {
         home: { path: '/', viewport: [1200, 900], css: hideDemoNote },
         listen: {
-          path: 'digests/dg_5dir67kbii/listen/index.html',
+          path: 'digests/dg_yf5s4hmdou/listen/index.html',
           viewport: [1200, 900],
           css: hideDemoNote,
           // A few seconds into the episode, with "Follow along" off so the page stays at the top.
@@ -230,15 +230,17 @@ export default {
     eyelevel: {
       title: 'EyeLevel',
       repo: 'JonathanJiWu/eyelevel',
+      url: 'https://eyelevel-pi.vercel.app',
       layout: 'browser-phone',
       glow: ['rgb(230 160 60 / 0.20)', 'rgb(200 90 50 / 0.16)'],
       glowAt: ['26% 14%', '84% 72%'],
       shots: {
-        discover: { file: 'shots/sources/eyelevel/discover.webp', address: false },
-        phone: { file: 'shots/sources/eyelevel/phone.webp', crop: 676 },
+        // Discover in the dark theme, from the live site.
+        discover: { path: '/', viewport: [1280, 800], colorScheme: 'dark', waitUntil: 'load', wait: 6000 },
+        // Interstellar's page on a phone, in the light theme.
+        phone: { path: '/movie/157336', mobile: true, colorScheme: 'light', waitUntil: 'load', wait: 6000, crop: 676 },
       },
-      notes:
-        'Not deployed yet, so the sources come from a local build against the app’s mock movie API (generated posters); the card’s caption says so. Once it has a live site, capture it from there with real posters and drop the caption.',
+      notes: 'Captured from the live site, with real posters. The theme follows the browser, so each shot sets colorScheme.',
     },
 
     // The compact cards under More projects: no shot, but their repositories are checked too.

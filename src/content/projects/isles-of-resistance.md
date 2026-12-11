@@ -22,7 +22,7 @@ Isles of Resistance is a single-player, turn-based air-defense game on a hex map
 
 It has two modes:
 
-- **Campaign: Defend Taiwan.** Six short missions on a hand-built map of Taiwan and the strait tell the story of the first two weeks of a war, with real places and weapon types and invented characters. Each mission opens with a briefing, adds a few new tools, and ends with a debrief that awards up to three stars.
+- **Campaign: Defend Taiwan.** Six short missions on a hand-built map of Taiwan and the strait tell the story of the first two weeks of a war, with real places and weapon types and invented characters. Each mission opens with a briefing, adds a few new tools, and ends with a debrief that awards up to three stars. A prologue, calls from cities as they are hit, a note from home in each debrief and an epilogue forty days on follow six invented civilians living through the war.
 - **Skirmish.** The full sandbox on an archipelago generated from a seed, with research, cyber operations, carriers, four difficulty levels and a Hall of Fame.
 
 ## Systems worth a look
@@ -37,5 +37,5 @@ It has two modes:
 
 - A headless GDScript test suite plays simulated full campaigns, and a rendered mouse-and-keyboard playtest drives the real interface.
 - The four difficulty levels were tuned with simulated campaigns, so each one ramps evenly.
-- GitHub Actions runs the suite on every push. Pushing a version tag builds Windows x64 and ARM64 installers, plays the exported game, and publishes a GitHub release with SHA-256 checksums.
+- GitHub Actions runs the suite on every push. A new version on `main` is tagged and released on its own: the release job runs the tests again, builds Windows x64 and ARM64 installers, plays the exported game, and publishes a GitHub release with SHA-256 checksums.
 - The game runs on Godot's GL Compatibility renderer for modest GPUs, and falls back to Direct3D 11 where OpenGL isn't available, as on many ARM laptops.
