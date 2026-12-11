@@ -30,7 +30,7 @@ links:
 
 - **One codebase, three platforms.** Expo SDK 58 with Expo Router, React 19 and React Native 0.88. The same code runs as a website (pre-rendered pages and API routes) and as iOS and Android apps built with EAS. The website is live on Vercel.
 - **Movie data through the app's own server.** The app calls its own `/api` routes, which call TMDB with caching, retries and per-visitor rate limiting, so the TMDB key never reaches a browser.
-- **Firebase for accounts and data.** Firebase Authentication for email, Google, GitHub and Facebook sign-in, connecting a new provider to an existing account, and Cloud Firestore for profiles, lists and friendships, checked by security rules. Friends never read each other's private data: each user keeps one friends-readable shared index document, holding only what they chose to share, and the rules let friends read that and nothing else.
+- **Firebase for accounts and data.** Firebase Authentication for email and Google sign-in, with GitHub and Facebook built in for when they're turned on, and connecting a new provider to an existing account. Cloud Firestore holds profiles, lists and friendships, checked by security rules. Friends never read each other's private data: each user keeps one friends-readable shared index document, holding only what they chose to share, and the rules let friends read that and nothing else.
 - **A strict Content-Security-Policy.** Scripts only from the site itself, images only from TMDB's image CDN, and network access only to the API and Firebase.
 
 ## Tested
