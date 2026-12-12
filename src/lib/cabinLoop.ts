@@ -16,7 +16,7 @@ export interface LoopSettings {
   /** Proportional and integral gains. */
   kp: number;
   ki: number;
-  /** Cabin rate limit, both ways [ft/min]. */
+  /** The schedule's rate limit, both ways [ft/min]: the cabin follows the schedule, so it can run a little past it. */
   rateFpm: number;
   /** Feedback on (PI + feedforward) or off (feedforward alone). */
   feedback: boolean;

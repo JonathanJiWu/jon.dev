@@ -6,7 +6,7 @@ period: 2021 – 2026
 stack: [JavaScript, HTML5 Canvas, Web Audio, Gamepad API, Electron, Playwright, GitHub Actions]
 order: 6
 image: ../../assets/projects/cyberpunk-2d77.webp
-imageAlt: Cyberpunk 2D77 running in a browser. Paine, at level 7, burns inside a ring of fire on a neon street at night, surrounded by drones, robot dogs and a riot-shield trooper, beneath a giant hologram advertising Verity Companion, "everything you want to hear". The HUD shows health, heat, the run timer, a boss arriving in 21 seconds and 251 kills.
+imageAlt: Cyberpunk 2D77 running in a browser. Paine, at level 7, burns inside a ring of fire on a neon street at night, surrounded by drones, robot dogs and a riot-shield trooper, beneath a giant hologram advertising Verity Companion, “everything you want to hear”. The HUD shows health, heat, the run timer, a boss arriving in 21 seconds and 251 kills.
 links:
   - label: Play it
     href: https://jonathanjiwu.github.io/Cyberpunk-2D77/
@@ -41,4 +41,4 @@ It plays with keyboard and mouse, a game controller or touch, and a second playe
 
 ## Since 2021
 
-The first commit landed in August 2021, and the game has grown through more than 300 commits since. Version 3.0, *The Individual Contributor Update*, shipped in November 2026; version 3.4, *The Arsenal Update*, turned each character's primary and special into weapons that level up after boss fights and from rare weapon crates, and added CHROME and FLYER. Version 3.6, *Perks*, in December 2026, turned the level-up upgrades into perks that climb half as fast, made every character turn to the aim, gave every enemy a sound of its own and FLYER's drones a fight of their own. The full history is in the repository's `PATCH_NOTES.md`.
+The first commit landed in August 2021, and the game has grown through more than 300 commits since. Version 3.0, *The Individual Contributor Update*, shipped in November 2026; version 3.4, *The Arsenal Update*, turned each character's primary and special into weapons that level up after boss fights and from rare weapon crates, and added CHROME and FLYER. Version 3.6, *Perks*, in December 2026, turned the level-up upgrades into perks that climb half as fast. Every character now turns to the aim, every enemy sounds like what it's made of, and FLYER's drones fight on their own. The full history is in the repository's `PATCH_NOTES.md`.

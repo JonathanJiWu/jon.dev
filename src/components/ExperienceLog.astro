@@ -1,39 +1,53 @@
 ---
 /**
  * The roles, as a logbook: when and where in the left column, what in the right, on a
- * timeline rule. The first role can carry a figure (the "first-role" slot).
+ * timeline rule, under a label for each group (software engineering, teaching, other
+ * roles). The first role can carry a figure (the "first-role" slot).
  */
-import { additional, earlierExperience, education, experience, formatRange } from '../data/profile';
+import { additional, earlierExperience, education, experience, formatRange, type Role } from '../data/profile';
+
+// Consecutive roles with the same group share a list, in the order the data gives them.
+const groups: { label?: string; roles: Role[] }[] = [];
+for (const r of experience) {
+  const last = groups[groups.length - 1];
+  if (last && last.label === r.group) last.roles.push(r);
+  else groups.push({ label: r.group, roles: [r] });
+}
 ---
 
-<ol class="log" aria-label="Roles">
-  {
-    experience.map((r, i) => (
-      <li class="entry">
-        <div class="when">
-          <span class="dates">{formatRange(r)}</span>
-          <span class="where">{r.location}</span>
-          {r.partTime && <span class="tag">Part-time</span>}
-        </div>
-        <div class="what">
-          <h3>
-            {r.title} <span class="org">· {r.org}</span>
-          </h3>
-          <ul class="highlights">
-            {r.highlights.map((h) => (
-              <li>{h}</li>
-            ))}
-          </ul>
-        </div>
-        {i === 0 && Astro.slots.has('first-role') && (
-          <div class="aside">
-            <slot name="first-role" />
-          </div>
-        )}
-      </li>
-    ))
-  }
-</ol>
+{
+  groups.map((g, gi) => (
+    <>
+      {g.label && <p class:list={['group-label', { first: gi === 0 }]}>{g.label}</p>}
+      <ol class="log" aria-label={g.label ?? 'Roles'}>
+        {g.roles.map((r, i) => (
+          <li class="entry">
+            <div class="when">
+              <span class="dates">{formatRange(r)}</span>
+              <span class="where">{r.location}</span>
+              {r.tag && <span class="tag">{r.tag}</span>}
+            </div>
+            <div class="what">
+              <h3>
+                {r.title} <span class="org">· {r.org}</span>
+              </h3>
+              <ul class="highlights">
+                {r.highlights.map((h) => (
+                  <li>{h}</li>
+                ))}
+              </ul>
+            </div>
+            {gi === 0 && i === 0 && Astro.slots.has('first-role') && (
+              <div class="aside">
+                <slot name="first-role" />
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+    </>
+  ))
+}
 
 <details class="earlier">
   <summary>
@@ -96,6 +110,20 @@ import { additional, earlierExperience, education, experience, formatRange } fro
 </ul>
 
 <style>
+  /* A group's label, over its roles: software engineering, teaching, other roles. */
+  .group-label {
+    margin: 2.5rem 0 0.6rem;
+    color: var(--doc-ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .group-label.first {
+    margin-top: 0;
+  }
+
   .log {
     position: relative;
     display: grid;

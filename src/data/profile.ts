@@ -14,7 +14,10 @@ export interface Role {
   /** 'YYYY-MM', or null while current */
   end: string | null;
   location: string;
-  partTime?: boolean;
+  /** A short tag beside the dates, such as 'Part-time' or 'Freelance'. */
+  tag?: string;
+  /** Which group of the Experience section it sits in; the groups show in the order of their first role. */
+  group?: string;
   highlights: string[];
 }
 
@@ -44,7 +47,7 @@ export const profile = {
   source: 'https://github.com/JonathanJiWu/jon.dev',
   /** Used for <meta name="description"> and social cards. */
   description:
-    'Jonathan Wu is a software engineer focused on simulation software: aircraft systems and cockpit displays in C++ for flight simulators. MS Computer Science student at Northeastern.',
+    'Jonathan Wu is a software engineer focused on simulation software: aircraft systems and cockpit displays in C++ for flight simulators. Now studying for an MS in Computer Science at Northeastern.',
 };
 
 export const intro = {
@@ -54,15 +57,16 @@ export const intro = {
 
 /** Draft bio, written from the résumé. Rewrite it in your own voice. */
 export const about: string[] = [
-  "I'm a software engineer focused on simulation software. For more than three years at Military Visualizations (MilViz) I built aircraft systems for flight-simulator add-ons in C++: bleed-air and environmental-control logic, cruise-control algorithms, flight-computer calculations, GPS integration, and cockpit instruments and radar displays drawn with Direct2D, for Lockheed Martin's Prepar3D and Microsoft Flight Simulator. Projects included the C-130J and military aircraft such as the AC-130J, T-6A and TH-1H, and several add-ons became best sellers.",
-  "Today I'm working toward an MS in Computer Science at Northeastern University and teaching programming and robotics to K–12 students around Boston.",
+  'I’m a software engineer focused on simulation software. For more than three years at Military Visualizations (MilViz), I built aircraft systems in C++ for flight-simulator add-ons on Lockheed Martin’s Prepar3D and Microsoft Flight Simulator.',
+  'That meant bleed-air and environmental-control logic, cruise-control algorithms, flight-computer calculations, GPS integration, and cockpit instruments and radar displays drawn with Direct2D. Projects included the C-130J and other military aircraft such as the AC-130J, T-6A and TH-1H, and several add-ons became best sellers.',
+  'Today I’m working toward an MS in Computer Science at Northeastern University and teaching programming and robotics to K–12 students around Boston. I also build my own projects: an AI pipeline that turns Reddit threads into cited digests and podcast-style episodes, a novel-planning app, two games and the flight simulation this site runs on.',
   'The route here wasn’t a straight line: English literature in Shanghai, operations in Beijing, public administration and policy research in Chicago, then repairing and upgrading computers in Boston before a software engineering program at Per Scholas.',
 ];
 
 export const facts: { label: string; value: string }[] = [
   { label: 'Based in', value: 'Greater Boston' },
   { label: 'Focus', value: 'Simulation software, C++, cockpit displays' },
-  { label: 'Studying', value: 'MS Computer Science, Northeastern (2026–2028)' },
+  { label: 'Studying', value: 'MS in Computer Science, Northeastern (2026 – 2028)' },
   { label: 'Shipped', value: 'Add-ons for Microsoft Flight Simulator and Prepar3D' },
   { label: 'Languages', value: 'Mandarin (native), English (native)' },
 ];
@@ -90,51 +94,44 @@ export const routeHere: { ident: string; city: string; years: string; items: str
       'Software engineering certificate · Per Scholas',
       'Software engineer, flight-simulator add-ons · MilViz',
       'CS and robotics instructor',
-      'MS Computer Science · Northeastern',
+      'MS in Computer Science · Northeastern',
     ],
   },
 ];
 
 /** How I work. */
 export const strengths: { title: string; body: string }[] = [
-  { title: 'Methodical', body: 'Step by step, and checked before it ships.' },
-  { title: 'A careful operator', body: 'In three years at my last job, I never once broke the codebase.' },
-  { title: 'Documentation and research', body: 'I read the source, and I write down what I find.' },
-  { title: 'A thorough learner', body: 'I learn a system end to end before I change it.' },
-  { title: 'Scientific-minded', body: 'A hypothesis, a test, a measurement.' },
-  { title: 'A communicator and teacher', body: 'I explain complex systems simply; I teach code and robotics to K–12 students.' },
-  { title: 'Proactive', body: 'I raise problems early and see them through.' },
-  { title: 'Asks the obvious questions', body: 'Early, before they get expensive.' },
-  { title: 'Organized', body: 'Notes, tickets and files where the next person can find them.' },
+  { title: 'Methodical', body: 'I work step by step: a hypothesis, a test, a measurement, and a check before anything ships.' },
+  { title: 'Careful', body: 'In more than three years at MilViz, I never once broke the codebase.' },
+  { title: 'Thorough', body: 'I learn a system end to end, from its source, before I change it, and I write down what I find.' },
+  { title: 'Proactive', body: 'I ask the obvious questions and raise problems early, before they get expensive, then see them through.' },
+  { title: 'Articulate', body: 'I explain complex systems simply, and I teach code and robotics to K–12 students.' },
+  { title: 'Organized', body: 'I keep notes, tickets and files where the next person can find them.' },
 ];
 
-export const interests: string[] = ['Space', 'Science fiction', 'Movies', 'Games', 'Hardware', 'Rock music', 'History', 'Narrative and culture'];
+export const interests: string[] = ['Space', 'Science fiction', 'Movies', 'Games', 'Hardware', 'Rock music', 'History', 'The stories cultures tell'];
 
-/** The roles I'm looking for. */
+/** The roles I’m looking for: the fields I’d most like to work in first, then the others. */
 export const lookingFor = {
   role: 'Software engineering',
-  domains: [
-    'Simulation, modeling and CAD',
-    'Aerospace and defense',
+  domains: ['Simulation, modeling and CAD', 'Aerospace and defense', 'Robotics', 'Games', 'Scientific computing'],
+  more: [
     'Hardware and consumer electronics',
     'VR and AR',
-    'Robotics',
-    'Scientific computing',
     'Chip design',
     'Medical devices',
-    'Games',
     'Quality assurance and test',
     'Digital education',
     'Finance',
     'SaaS and commercial applications',
   ],
-  also: 'Also open to hands-on technician roles: avionics, computer hardware, VR, data centers, IT and networks, semiconductors, manufacturing, and research labs.',
+  also: 'Open to hands-on technician roles too: avionics, computer hardware, VR, data centers, IT and networks, semiconductors, manufacturing and research labs.',
 };
 
 export const skills: SkillGroup[] = [
   {
     group: 'Programming',
-    items: ['C++ (object-oriented)', 'Python', 'JavaScript', 'Java', 'Visual Studio', 'VS Code'],
+    items: ['C++', 'Python', 'JavaScript', 'TypeScript (personal)', 'Java', 'Kotlin (personal)'],
   },
   {
     group: 'Engineering',
@@ -145,8 +142,16 @@ export const skills: SkillGroup[] = [
     items: ['Prepar3D', 'Microsoft Flight Simulator', 'Direct2D', 'Godot (personal)', 'Unreal Engine (personal)', 'Three.js (personal)', 'Raylib (personal)'],
   },
   {
+    group: 'Web & apps (personal)',
+    items: ['React and React Native', 'Node.js', 'FastAPI'],
+  },
+  {
+    group: 'Testing & CI (personal)',
+    items: ['Playwright', 'pytest', 'Vitest', 'GitHub Actions'],
+  },
+  {
     group: 'Workflow',
-    items: ['Git', 'Jira', 'Agile/Scrum', 'Code review', 'Technical documentation', 'AI-assisted development'],
+    items: ['Git', 'Jira', 'Agile/Scrum', 'Code review', 'Technical documentation', 'AI-assisted development', 'Visual Studio', 'VS Code'],
   },
   {
     group: 'Also',
@@ -154,20 +159,24 @@ export const skills: SkillGroup[] = [
   },
 ];
 
-/** In the résumé's order. */
+/**
+ * In the résumé’s order: software engineering first, then teaching, then other roles, each
+ * group newest first. The Experience section labels the groups.
+ */
 export const experience: Role[] = [
   {
     title: 'Software Engineer',
     org: 'Military Visualizations Inc.',
     start: '2021-11',
     end: '2025-02',
-    location: 'Greater Boston / CA',
+    location: 'Remote (company in California)',
+    group: 'Software engineering',
     highlights: [
-      "Developed aircraft systems and avionics for flight-simulator add-ons on Lockheed Martin's Prepar3D and Microsoft Flight Simulator in object-oriented C++, reproducing how real aircraft systems behave inside an existing simulator.",
+      'Developed aircraft systems and avionics for flight-simulator add-ons on Lockheed Martin’s Prepar3D and Microsoft Flight Simulator in object-oriented C++, reproducing how real aircraft systems behave inside an existing simulator.',
       'Implemented logic and numerical calculations for bleed-air and environmental-control systems (cabin pressure and temperature), plus cruise-control algorithms.',
-      "Built cockpit instruments and displays with Direct2D sprites, including radar display behavior, driven by the simulated aircraft's systems.",
-      "Simulated onboard flight-computer functions that compute airspeed and approach information, connected GPS data to the aircraft's displays, 3D behavior and flight model, and built user-adjustable flight-tablet interfaces with JavaScript-based frameworks.",
-      'Projects included the C-130J and military aircraft (AC-130J, T-6A, TH-1H), the military work under need-to-know restrictions. Shipped best-selling add-ons with zero codebase-breaking incidents across 3+ years and hundreds of builds.',
+      'Built cockpit instruments and displays with Direct2D sprites, including radar display behavior, driven by the simulated aircraft’s systems.',
+      'Simulated onboard flight-computer functions that compute airspeed and approach information, connected GPS data to the aircraft’s displays, 3D behavior and flight model, and built user-adjustable flight-tablet interfaces with JavaScript-based frameworks.',
+      'Projects included the C-130J and other military aircraft (AC-130J, T-6A, TH-1H), the latter under need-to-know restrictions. Shipped best-selling add-ons with zero codebase-breaking incidents across more than three years and hundreds of builds.',
     ],
   },
   {
@@ -176,9 +185,10 @@ export const experience: Role[] = [
     start: '2026-02',
     end: null,
     location: 'Greater Boston',
-    partTime: true,
+    tag: 'Part-time',
+    group: 'Teaching',
     highlights: [
-      'Design and lead an after-school STEM and coding club for high school students, introducing programming and robotics through hands-on activities with LEGO and K’Nex, and guiding students through coding concepts, game creation and small programming assignments in Scratch, EduBlocks, Python and C++.',
+      'Design and lead an after-school STEM and coding club for K–8 students, introducing programming and robotics through hands-on activities with LEGO and K’Nex, and guiding students through coding concepts, game creation and small programming assignments in Scratch, EduBlocks, Python and C++.',
       'Facilitate robotics projects that introduce sensor integration, motor control and basic path-planning using Makeblock robotics kits, while maintaining a hands-on robotics lab.',
     ],
   },
@@ -188,19 +198,21 @@ export const experience: Role[] = [
     start: '2025-09',
     end: null,
     location: 'Greater Boston',
-    partTime: true,
+    tag: 'Part-time',
+    group: 'Teaching',
     highlights: [
       'Design and deliver project-based CS and robotics curriculum for K–12 students across skill levels, covering Scratch, EduBlocks, Python and C++.',
       'Coach student robotics teams through rapid prototyping, design documentation and time-constrained builds aligned with agile principles.',
     ],
   },
   {
-    title: 'AI Training Contributor (freelance, intermittent)',
+    title: 'AI Training Contributor',
     org: 'DataAnnotation',
     start: '2025-07',
     end: '2025-10',
-    location: 'Greater Boston / CA',
-    partTime: true,
+    location: 'Remote',
+    tag: 'Freelance',
+    group: 'Other roles',
     highlights: [
       'Evaluated AI model outputs for accuracy and quality, including occasional code-related tasks.',
     ],
@@ -211,9 +223,10 @@ export const experience: Role[] = [
     start: '2021-04',
     end: '2021-11',
     location: 'Greater Boston',
+    group: 'Other roles',
     highlights: [
-      "Restructured the PC upgrade team's workflow, redistributing tasks by skill level across technicians, warehouse and repackaging staff, driving a 40% increase in team productivity.",
-      "Integrated the department's order management system with the sales platform and digitized the analog tracking system, reducing faulty returns by 20%.",
+      'Restructured the PC upgrade team’s workflow, redistributing tasks by skill level across technicians, warehouse and repackaging staff, driving a 40% increase in team productivity.',
+      'Integrated the department’s order management system with the sales platform and digitized the analog tracking system, reducing faulty returns by 20%.',
       'Mentored 5 new team members and led cross-departmental communication to sustain operational continuity during the transition.',
     ],
   },
@@ -223,6 +236,7 @@ export const experience: Role[] = [
     start: '2020-07',
     end: '2021-04',
     location: 'Greater Boston',
+    group: 'Other roles',
     highlights: [
       'Performed hardware examinations, repairs and upgrades on laptops, desktops and gaming consoles to customer specifications; installed and optimized operating systems on reconfigured systems.',
     ],
@@ -264,7 +278,7 @@ export const additional: { title: string; org: string; location: string; year: s
 export const education: Credential[] = [
   { credential: 'MS, Computer Science', school: 'Northeastern University', years: '2026 – 2028', note: 'In progress' },
   { credential: 'Certificate, Software Engineering', school: 'Per Scholas', years: '2021 – 2022', note: 'GPA 4.0 / 4.0' },
-  { credential: 'Master of Public Administration', school: 'Illinois Institute of Technology', years: '2014 – 2015', note: 'GPA 3.81 / 4.0' },
+  { credential: 'Master of Public Administration', school: 'Illinois Institute of Technology', years: 'Nov 2014 – 2015', note: 'GPA 3.81 / 4.0' },
   { credential: 'BA, English Literature', school: 'Shanghai Normal University', years: '2008 – 2012' },
 ];
 
@@ -272,17 +286,17 @@ export const education: Credential[] = [
 export const beyond: { title: string; body: string; source: string }[] = [
   {
     title: 'Robotics lab',
-    body: 'Makeblock projects that introduce sensor integration, motor control and basic path-planning; hands-on builds with LEGO and K’Nex; coaching student teams through rapid prototyping, design documentation and time-constrained builds.',
+    body: 'Makeblock robots with sensors, motors and basic path-planning; LEGO and K’Nex builds; student teams coached through time-boxed builds and their design documents.',
     source: 'Heath Extended Day Program · Vinci STEAM Education',
   },
   {
     title: 'Teaching code',
-    body: 'Project-based CS curriculum for K–12 students across skill levels in Scratch, EduBlocks, Python and C++, and an after-school coding club for high schoolers that includes game creation.',
-    source: 'Since 2025 · volunteer tech instructor with Tech Goes Home, 2021',
+    body: 'Scratch, EduBlocks, Python and C++, taught project by project to K–12 students at every level, with game-making in an after-school club.',
+    source: 'Vinci STEAM Education and Heath Extended Day Program, since 2025 · Tech Goes Home (volunteer), 2021',
   },
   {
     title: 'Hardware',
-    body: 'Examined, repaired and upgraded laptops, desktops and game consoles and tuned their operating systems, then restructured the PC upgrade team’s workflow (+40% productivity) and cut faulty returns by 20%.',
+    body: 'Examined, repaired and upgraded laptops, desktops and game consoles, then helped lead the PC upgrade team.',
     source: 'FY International · 2020 – 2021',
   },
 ];

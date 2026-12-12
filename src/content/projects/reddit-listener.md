@@ -1,12 +1,12 @@
 ---
 title: Forum Listener
-summary: Turns a Reddit thread into a cited digest of who argued what, then into a podcast-style episode. Claude extracts each commenter's points, a verifier checks every sentence against the comments it cites, and a local neural voice reads it, in a web app or an Android app.
+summary: Turns a Reddit thread into a cited digest of who argued what, then into a podcast-style episode. Claude extracts each commenter’s points, a verifier checks every sentence against the comments it cites, and a local neural voice reads it, in a web app or an Android app.
 kind: Personal
 period: '2026'
 stack: [Python, FastAPI, Claude API, Kotlin, Jetpack Compose, Kokoro TTS, ffmpeg, pytest]
 order: 2
 image: ../../assets/projects/reddit-listener.webp
-imageAlt: Forum Listener in a browser. Behind, the home page, "Turn a Reddit thread into a digest you can listen to", with a box for a thread link. In front, an episode playing for an AITA thread, with the current lines of a two-host transcript highlighted and a chapter list beside the player.
+imageAlt: Forum Listener in a browser. Behind, the home page, “Turn a Reddit thread into a digest you can listen to”, with a box for a thread link. In front, an episode playing for an AITA thread, with the current lines of a two-host transcript highlighted and a chapter list beside the player.
 imageNote: From the read-only demo, whose threads are made up.
 links:
   - label: Live demo
@@ -24,7 +24,9 @@ links:
 
 You find a Reddit thread in the app's built-in browser, or paste or share a link. Forum Listener captures the post and its comments in your own browser and extracts each participant's arguments, evidence and experiences. It groups similar points but keeps disagreements and minority views. The result is a digest that separates facts from opinions, where every sentence links back to the comments behind it, and an episode you can listen to with a narrator or two hosts.
 
-It supports Reddit for now; until its first release, 0.1.0, it was called Reddit Listener. It's a personal tool: it runs on your own machine, keeps everything in a local folder, and never contacts Reddit itself. [The demo](https://jonathanjiwu.github.io/reddit-listener/) is a read-only copy of the web app with four made-up threads, so you can read the digests and play the episodes without installing anything.
+It's a personal tool: it runs on your own machine, keeps everything in a local folder, and never contacts Reddit itself. [The demo](https://jonathanjiwu.github.io/reddit-listener/) is a read-only copy of the web app with four made-up threads, so you can read the digests and play the episodes without installing anything.
+
+It supports Reddit for now. Until its first release, 0.1.0, it was called Reddit Listener, and its repository and the demo's address keep that name.
 
 ## A pipeline that can't make things up
 

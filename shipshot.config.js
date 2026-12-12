@@ -45,7 +45,7 @@ export default {
   content: 'src/content/projects/{id}.md',
   owner: 'JonathanJiWu',
   // Repos `shipshot new` shouldn't suggest: not projects, taken off the site on purpose, or
-  // EyeLevel's earlier versions (its page links the 2021 one).
+  // eyelevel's earlier versions (its page links the 2021 one).
   ignore: [
     'JonathanJiWu/JonathanJiWu',
     'JonathanJiWu/neetcode-submissions',
@@ -228,7 +228,7 @@ export default {
     },
 
     eyelevel: {
-      title: 'EyeLevel',
+      title: 'eyelevel',
       repo: 'JonathanJiWu/eyelevel',
       url: 'https://eyelevel-pi.vercel.app',
       layout: 'browser-phone',

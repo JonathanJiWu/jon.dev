@@ -1,12 +1,12 @@
 ---
-title: EyeLevel
-summary: A movie app for web, iOS and Android from one React Native codebase, live on the web. It has typo-tolerant search, filters for cinephiles, where each film is streaming, curated Editor's Choice lists and watchlists shared with friends on Firebase, and serves movie data through its own server, so the TMDB key never reaches a browser.
+title: eyelevel
+summary: A movie app for web, iOS and Android from one React Native codebase, live on the web, with typo-tolerant search, filters for cinephiles, streaming availability for every film, curated Editor’s Choice lists and watchlists shared with friends. Its own server fetches the movie data, so the TMDB key never reaches a browser.
 kind: Personal
 period: 2025 – 2026
 stack: [React Native, Expo Router, TypeScript, Firebase, Node.js, Playwright, Jest]
 order: 7
 image: ../../assets/projects/eyelevel.webp
-imageAlt: EyeLevel's live site on a laptop and a phone. The laptop shows Discover in the dark theme, with lens cards such as Hidden gems, The canon, Neo-noir and French New Wave above a Now showing grid of posters, and tabs for Discover, Editor's Choice, My lists, Friends and Profile. The phone shows the Interstellar page in the light theme, with its tagline, score, genres and Add to watchlist button.
+imageAlt: eyelevel’s live site on a laptop and a phone. The laptop shows Discover in the dark theme, with lens cards such as Hidden gems, The canon, Neo-noir and French New Wave above a Now showing grid of posters, and tabs for Discover, Editor’s Choice, My lists, Friends and Profile. The phone shows the Interstellar page in the light theme, with its tagline, score, genres and Add to watchlist button.
 links:
   - label: Live site
     href: https://eyelevel-pi.vercel.app
@@ -42,4 +42,4 @@ links:
 
 ## History
 
-EyeLevel is the latest version of a movie watchlist I first built in 2021. That version was my first full-stack app: a React and Material UI frontend over a [Spring Boot, Hibernate and MySQL backend](https://github.com/JonathanJiWu/movie-watchlist-react-springboot-mysql). The 2025 rebuild moved it to mobile, with Firebase for accounts and sync.
+eyelevel is the latest version of a movie watchlist I first built in 2021. That version was my first full-stack app: a React and Material UI frontend over a [Spring Boot, Hibernate and MySQL backend](https://github.com/JonathanJiWu/movie-watchlist-react-springboot-mysql). The 2025 rebuild moved it to mobile, with Firebase for accounts and sync.

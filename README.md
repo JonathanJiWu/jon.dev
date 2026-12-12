@@ -59,14 +59,15 @@ All the text comes from two places. You shouldn't need to touch any markup.
 
 - **`src/data/profile.ts`** holds the intro, bio, facts, what you're looking for, skills,
   strengths, interests, experience (teaching and robotics included) and education. To add
-  a role, append to `experience`. The cockpit displays read the same data.
+  a role, append to `experience`; its `group` puts it under Software engineering, Teaching
+  or Other roles, and `tag` adds a note such as Part-time. The cockpit displays read the same data.
 - **`src/content/projects/*.md`** holds the projects, one Markdown file each. The
   frontmatter is validated at build time against the schema in
   `src/content.config.ts`, so a typo fails the build instead of shipping:
 
   ```yaml
   ---
-  title: EyeLevel
+  title: eyelevel
   summary: One or two sentences for the card.
   kind: Personal            # Professional | Personal | Study | Teaching
   period: Since 2025

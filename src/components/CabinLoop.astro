@@ -21,7 +21,7 @@ const band = { x: xAt(BLEED_DROP.from), w: xAt(BLEED_DROP.to) - xAt(BLEED_DROP.f
 const s = DEFAULT_SETTINGS;
 ---
 
-<figure class="loop" data-cabin-loop aria-labelledby="loop-caption">
+<figure class="loop no-print" id="cabin-loop" data-cabin-loop aria-labelledby="loop-caption">
   <figcaption id="loop-caption">
     <span class="fig-no">Fig. {number}</span>
     <span>Try it: a cabin-pressure loop. Bleed air flows in, a PI controller opens and closes the outflow valve, and the
@@ -37,7 +37,7 @@ const s = DEFAULT_SETTINGS;
 
   <svg class="chart" viewBox={`0 0 ${CHART.width} ${CHART.height}`} role="img" aria-labelledby="loop-title loop-summary">
     <title id="loop-title">
-      Altitude over a 39-minute flight: the aircraft, the cabin and its schedule, with the outflow valve's opening below.
+      Altitude over a 39-minute flight: the aircraft, the cabin and its schedule, with the outflow valve’s opening below.
     </title>
     <g class="grid">
       {
@@ -88,7 +88,7 @@ const s = DEFAULT_SETTINGS;
       <input type="range" name="ki" min={RANGES.ki.min} max={RANGES.ki.max} step={RANGES.ki.step} value={s.ki} />
     </label>
     <label>
-      <span>Cabin rate limit <output data-for="rateFpm">{s.rateFpm} ft/min</output></span>
+      <span>Schedule rate limit <output data-for="rateFpm">{s.rateFpm} ft/min</output></span>
       <input type="range" name="rateFpm" min={RANGES.rateFpm.min} max={RANGES.rateFpm.max} step={RANGES.rateFpm.step} value={s.rateFpm} />
     </label>
     <div class="toggles">
@@ -99,7 +99,7 @@ const s = DEFAULT_SETTINGS;
   </form>
 
   <p class="note">
-    An illustration, not MilViz code: it is this site's own simplified controller, the one the cockpit's cabin gauges read,
+    An illustration, not MilViz code: it is this site’s own simplified controller, the one the cockpit’s cabin gauges read,
     flown here at 30 steps a second. Turn the feedback off and see why the loop needs it.
   </p>
 </figure>

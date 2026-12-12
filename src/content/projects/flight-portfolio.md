@@ -6,7 +6,7 @@ period: '2026'
 stack: [TypeScript, Three.js, WebGL2, GLSL, Canvas 2D, Web Workers, Astro, Vitest]
 order: 3
 image: ../../assets/projects/flight-portfolio.webp
-imageAlt: This site in a browser and on a phone. The browser shows the captain's seat at night, with a head-up display over the windshield and a panel of glass displays, each holding part of the portfolio. The phone shows the Read view, with the live 3D flight over a green tactical map of Boston behind the page.
+imageAlt: This site in a browser and on a phone. The browser shows the captain’s seat at night, with a head-up display over the windshield and a panel of glass displays, each holding part of the portfolio. The phone shows the Read view, with the live 3D flight over a green tactical map of Boston behind the page.
 links:
   - label: Source on GitHub
     href: https://github.com/JonathanJiWu/jon.dev
@@ -45,7 +45,7 @@ The simulation is tested in Node. The terrain function that builds the mesh also
 planner's minimum altitudes and the flight's terrain checks, so graphics and physics can't
 disagree. Each frame, one `FlightData` snapshot is built in cockpit units (knots, feet,
 magnetic headings), and every display reads it: the page's readouts, the heads-up panels,
-the engineering view, and all six cockpit displays.
+the engineering view, and every display in the cockpit.
 
 ## Planning a flight
 
@@ -73,7 +73,7 @@ Each flight is planned like an instrument flight, using real rules of thumb on r
 - **Weather** comes as simulated METARs. The briefing in the flight-plan panel shows the
   runways, V-speeds, fuel and any warnings.
 
-Everything is labelled as simulated: the runways are real, but the weather, procedures and
+Everything is labeled as simulated: the runways are real, but the weather, procedures and
 waypoints are made up, and none of it may be used for navigation.
 
 ## The flight model
@@ -124,11 +124,11 @@ labels it as a simplified, simulated controller.
 ## The cockpit
 
 The flight deck is a second render pass in the aircraft's own frame, so the
-millimetre-scale interior and the 100 km world each get the depth precision they need.
+millimeter-scale interior and the 100 km world each get the depth precision they need.
 Its layout is taken from the C-130J main instrument panel drawing: the panel outline,
 the four head-down displays, the four avionics management units (AMUs) above them, the
 Ref Set and mode annunciator panels, the standby instruments, gear, flap and trim, all
-placed and sized from the drawing (1.786 mm per pixel), then the overhead, the centre
+placed and sized from the drawing (1.786 mm per pixel), then the overhead, the center
 console and the yokes around them. It is matte black under no flood light at all: what you
 see is lit by the displays, the legends and the switches. Each display is part of the
 portfolio:
@@ -141,10 +141,10 @@ portfolio:
 - **CNI-MUs** on the console: destinations, and education.
 - **Head-up display**: who this is, over live flight symbols.
 - **Ref Set panels** on the glareshield: the site's own settings (clicks, engine sound,
-  music, view, pause, engineering view, text version, help), with the mode annunciators
+  music, view, pause, engineering view, destinations, text version, help), with the mode annunciators
   showing their state.
 
-The view follows the mouse: still near the centre of the screen, turning further toward
+The view follows the mouse: still near the center of the screen, turning further toward
 the edges. Hovering a display brightens it a quarter; clicking leans the camera in until
 the display fills the view, and the display itself turns to its detail pages, with soft
 keys to page, follow links and back out (the wheel pages too). Touch screens drag to look.
@@ -167,7 +167,7 @@ spirit:
 - edge, threshold and runway-end lights;
 - a simplified approach lighting system with sequenced flashers;
 - PAPI units that turn red or white with your angle to the glide path;
-- taxiway lights, beacons, and the lights of Boston's neighbourhoods, towns and highways.
+- taxiway lights, beacons, and the lights of Boston's neighborhoods, towns and highways.
 
 ## Destinations
 
@@ -201,7 +201,7 @@ can't trigger a spiral of catch-up steps, and the integrator allocates nothing p
 
 ## Tested like a simulation
 
-There are 254 tests. They check the properties that matter, not just that code runs:
+There are 274 tests. They check the properties that matter, not just that code runs:
 
 - **Physics:**
   - a trimmed aircraft stays trimmed;
@@ -235,4 +235,4 @@ enhancement and loads only on devices with real WebGL2 hardware:
 
 New sessions open in Fly. The choice is kept for the session, and a link to a section
 opens Read at that section. Rendering pauses in background tabs, resolution adapts when
-frames run long, and every Fly control is a labelled button that works from the keyboard.
+frames run long, and every Fly control is a labeled button that works from the keyboard.
