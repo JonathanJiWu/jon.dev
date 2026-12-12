@@ -1,6 +1,6 @@
 ---
 title: Novel Architect
-summary: A guided workspace that takes a novel from its first spark to a plan that's ready for chapter one, in ten stages. It runs as a website, an offline Android app and an account-based server, saves every keystroke, and is tested end to end with Playwright on desktop and phones.
+summary: A guided workspace that takes a novel from its first spark to a plan that's ready for chapter one, in ten stages. It runs as a website, an offline Android app and an account-based server, syncs across devices with a free account, saves every keystroke, and is tested end to end with Playwright on desktop and phones.
 kind: Personal
 period: '2026'
 stack: [JavaScript, Python, FastAPI, SQLite, Supabase, Capacitor, Playwright]
@@ -29,10 +29,12 @@ Planning stays flexible. Each decision is marked essential, important, optional,
 
 | Run it as | Where projects live | Accounts |
 |---|---|---|
-| [Live site](https://jonathanjiwu.github.io/novel_planner/) on GitHub Pages | This browser (IndexedDB) | Optional local profiles |
-| Android app | This phone, offline | Optional local profiles |
+| [Live site](https://jonathanjiwu.github.io/novel_planner/) on GitHub Pages | This browser (IndexedDB), or the writer's account | Optional accounts through Supabase |
+| Android app | This phone, offline, or the writer's account | Optional accounts through Supabase |
 | Single-user local server | A JSON file on your computer | None |
 | Account-based server | SQLite or Supabase | Real accounts |
+
+Planning starts without an account. On the live site and in the Android app, signing in with Google or GitHub moves the work done so far into an account, kept in a free Supabase project that the site and app talk to directly, with no server of the project's own. A copy stays on the device, so the project opens and saves offline and syncs when the connection returns. On Android, sign-in opens in the phone's browser and returns to the app through a deep link.
 
 The Android app is a Capacitor wrapper around the same web code, with a small native plugin to save exports, print and color the system bars. It follows Android's Back button through the editor, menu and pages.
 
@@ -46,6 +48,7 @@ Every keystroke is kept as a draft right away, and the project saves moments lat
 - Failed logins and registrations are rate-limited.
 - Schema changes are applied by numbered migrations at startup, after the server writes a backup of the database.
 - With Supabase, Row Level Security limits each user to their own project, tokens are verified with the project's JWKS, and the browser loads the Supabase client only in that mode, pinned with a Subresource Integrity hash.
+- Without a server, the website and the app save through two database functions that are atomic, revision-checked, size-limited and open only to signed-in users, and are tested on PostgreSQL.
 - Signing in is optional. When a visitor signs in, their work moves into the account: blank answers are filled, nothing is overwritten, and any answer that differs is kept as tentative material.
 
 Exports come as Markdown or PDF, and PDF exports keep Chinese, Japanese, Korean, Cyrillic and Greek text.
@@ -54,6 +57,7 @@ Exports come as Markdown or PDF, and PDF exports keep Chinese, Japanese, Korean,
 
 - **Python tests** cover the planning model, the API, the database, exports and the servers. In CI, the Supabase schema is applied to a real PostgreSQL database.
 - **The Playwright suite** starts real servers (local, account-based and the static Pages build) and drives Chromium through the main journeys: autosave and reload, imports, conflicts between tabs, sign-in and sign-out, expired sessions, administration, exports, themes and the phone layout.
+- **The account suite** runs the website and the Android app with accounts on against a stand-in for Supabase: sign-up and sign-in, Google and GitHub sign-in completed and cancelled, sync and conflicts between two devices, privacy between accounts, expired sessions, offline use and the Android app's browser sign-in.
 - **The mobile suite** runs the static build the Android app packages on emulated phones. It checks text sizes and touch targets on every page, the menu drawer and the full-screen editor, saving when the app is hidden, recovery after the renderer is killed mid-save, and a full close and reopen.
 
 Pushes to `main` run the full suite, build the static site, deploy it to GitHub Pages and smoke-test the live URL.
