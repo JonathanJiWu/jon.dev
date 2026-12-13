@@ -106,7 +106,9 @@ function updateDock(): void {
     canvas?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' });
   }
 }
-if (hero) {
+// The poster capture hides the page, hero and all, so the hero never shows: it must not
+// count as scrolled past, or the flight would dock into the small window for the still.
+if (hero && !posterMode) {
   new IntersectionObserver(
     ([e]) => {
       pastHero = !e!.isIntersecting;
