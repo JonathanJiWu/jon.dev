@@ -13,7 +13,7 @@ const musicSite = new URL(MUSIC.source).hostname;
   <p>
     Map data: runways from <a href="https://ourairports.com/data/">OurAirports</a>; elevation from <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> (Mapzen, SRTM, USGS NED); coastlines from <a href="https://www.naturalearthdata.com/">Natural Earth</a>. Simulated, not for navigation.
   </p>
-  <p>Music: <span>“{MUSIC.title}” by {MUSIC.artist}</span> <span>(<a href={MUSIC.source}>{musicSite}</a>), <a href={MUSIC.licenseUrl}>{MUSIC.license}</a></span></p>
+  <p>Music: <span>“{MUSIC.title}” by {MUSIC.artist}</span> <span>(<a href={MUSIC.source}>{musicSite}</a>), <a class="nowrap" href={MUSIC.licenseUrl}>{MUSIC.license}</a></span></p>
 </footer>
 
 <style>

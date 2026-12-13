@@ -187,6 +187,11 @@ main {
 
 /* ---------- utilities ---------- */
 
+/* Words that read as one name, such as a license, kept on one line. */
+.nowrap {
+  white-space: nowrap;
+}
+
 .sr-only {
   position: absolute !important;
   width: 1px;

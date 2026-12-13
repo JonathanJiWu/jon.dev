@@ -81,8 +81,26 @@ export function fuselageGeometry(z0 = Z0, z1 = Z1, rings = 72, around = 40, inse
   g.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2));
   g.setIndex(index);
   g.computeVertexNormals();
+  // The ring's first and last points are the same place on the belly: give them one normal,
+  // so no seam shows along it. The rings at the very tips point straight ahead and astern.
+  const normals = g.getAttribute('normal') as BufferAttribute;
+  const n = new Vector3();
+  const m = new Vector3();
+  for (let i = 0; i <= rings; i++) {
+    const a = i * (around + 1);
+    const b = a + around;
+    n.fromBufferAttribute(normals, a).add(m.fromBufferAttribute(normals, b)).normalize();
+    if (full && i === 0) n.set(0, 0, -1);
+    if (full && i === rings) n.set(0, 0, 1);
+    for (let j = 0; j <= around; j++) {
+      if (j === 0 || j === around || (full && (i === 0 || i === rings))) normals.setXYZ(a + j, n.x, n.y, n.z);
+    }
+  }
   return g;
 }
+
+/** The airframe's paint: one grey for the fuselage, wings, tail and nacelles. */
+const PAINT = '#86908b';
 
 /** The livery, painted on a canvas: u runs nose → tail, v around from the belly. */
 function liveryTextures(): { map: Texture; rough: Texture } {
@@ -101,29 +119,24 @@ function liveryTextures(): { map: Texture; rough: Texture } {
   const Y = (t: number) => (1 - t / (Math.PI * 2)) * H;
   const T = Math.PI;
 
-  // Base: grey-green, a darker belly, a dark cheatline and a thin green pinstripe.
-  g.fillStyle = '#5c6661';
+  // Base: the airframe's grey all over, as on a C-130J.
+  g.fillStyle = PAINT;
   g.fillRect(0, 0, W, H);
-  g.fillStyle = '#48514d';
-  g.fillRect(0, Y(0.26 * T), W, Y(-0.26 * T) - Y(0.26 * T));
-  g.fillRect(0, Y(2 * T), W, Y(1.74 * T) - Y(2 * T));
-  for (const [t0, t1, color] of [
-    [0.36, 0.42, '#26302b'],
-    [0.43, 0.445, '#3dff73'],
-    [1.555, 1.57, '#3dff73'],
-    [1.58, 1.64, '#26302b'],
-  ] as const) {
-    g.fillStyle = color;
-    g.fillRect(X(-13.2), Y(t1 * T), X(13.4) - X(-13.2), Y(t0 * T) - Y(t1 * T));
-  }
   rg.fillStyle = '#7f7f7f';
   rg.fillRect(0, 0, W, H);
 
-  // Anti-glare panel ahead of the windshield.
-  g.fillStyle = '#20252d';
-  g.beginPath();
-  g.ellipse(X(-14.55), Y(T), X(-14.08) - X(-14.55), Y(0.7 * T) - Y(T), 0, 0, Math.PI * 2);
-  g.fill();
+  // Anti-glare panel: a matte dark band across the nose just under the windshield, its
+  // forward edge curving in toward the centreline.
+  for (const [ctx, color] of [[g, '#3a413e'], [rg, '#d8d8d8']] as const) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(X(-14.06), Y(0.63 * T));
+    ctx.lineTo(X(-14.06), Y(1.37 * T));
+    ctx.quadraticCurveTo(X(-14.3), Y(1.34 * T), X(-14.4), Y(1.18 * T));
+    ctx.quadraticCurveTo(X(-14.46), Y(T), X(-14.4), Y(0.82 * T));
+    ctx.quadraticCurveTo(X(-14.3), Y(0.66 * T), X(-14.06), Y(0.63 * T));
+    ctx.fill();
+  }
 
   // Windows: dark, glossy glass (low roughness), from the shared layout.
   for (const w of [...WINDOWS, ...CABIN_WINDOWS]) {
@@ -155,9 +168,8 @@ function liveryTextures(): { map: Texture; rough: Texture } {
     g.stroke();
   }
 
-  // Titles along the upper fuselage: the site's concept, and a fictional registration.
-  g.fillStyle = '#26302b';
-  g.font = '700 30px "B612", system-ui, sans-serif';
+  // A fictional registration on the tail cone, in a darker grey.
+  g.fillStyle = '#4a524e';
   g.textBaseline = 'middle';
   g.textAlign = 'center';
   // Seen from outside, the right side runs tail → nose left to right (mirror the text),
@@ -170,8 +182,6 @@ function liveryTextures(): { map: Texture; rough: Texture } {
     g.fillText(text, 0, 0);
     g.restore();
   };
-  title('FLIGHT TEST', -6.9, 0.68, 'right');
-  title('FLIGHT TEST', -6.9, 1.32, 'left');
   g.font = '700 22px "B612 Mono", monospace';
   title('JW-001', 6.4, 0.6, 'right');
   title('JW-001', 6.4, 1.4, 'left');
@@ -508,9 +518,9 @@ function propTexture(): Texture {
   const ctx = c.getContext('2d')!;
   const halo = ctx.createRadialGradient(s / 2, s / 2, s * 0.1, s / 2, s / 2, s / 2);
   halo.addColorStop(0, 'rgba(210,220,235,0)');
-  halo.addColorStop(0.35, 'rgba(210,220,235,0.05)');
-  halo.addColorStop(0.85, 'rgba(210,220,235,0.07)');
-  halo.addColorStop(0.96, 'rgba(255,240,210,0.11)');
+  halo.addColorStop(0.35, 'rgba(210,220,235,0.02)');
+  halo.addColorStop(0.85, 'rgba(210,220,235,0.03)');
+  halo.addColorStop(0.96, 'rgba(255,240,210,0.05)');
   halo.addColorStop(1, 'rgba(210,220,235,0)');
   ctx.fillStyle = halo;
   ctx.fillRect(0, 0, s, s);
@@ -583,9 +593,6 @@ function wingSurfaceY(x: number, f: number, upper = false): number {
 /** The tailplane's chord plane: at the base of the fin, just above the tail cone. */
 const TAILPLANE_Y = 2.2;
 
-/** Vertex shade that matches the painted airframe to the fuselage's livery base colour. */
-const FUSELAGE_SHADE = 0.24;
-
 /** Engines: inboard and outboard, each side [m from the centreline]. */
 const ENGINE_X = [-9.6, -4.7, 4.7, 9.6];
 /**
@@ -653,13 +660,13 @@ export function createAircraft() {
   // Double-sided: the procedural panels don't all wind the same way, and three.js flips
   // the normal for back faces, so the lighting is right either way.
   const paint = track(
-    new MeshStandardMaterial({ color: new Color('#c3ccc7'), roughness: 0.62, metalness: 0.18, vertexColors: true, envMapIntensity: 0.9, side: DoubleSide }),
+    new MeshStandardMaterial({ color: new Color(PAINT), roughness: 0.62, metalness: 0.18, vertexColors: true, envMapIntensity: 0.9, side: DoubleSide }),
   );
   const dark = track(new MeshStandardMaterial({ color: new Color('#262c36'), roughness: 0.55, metalness: 0.35 }));
   const rubber = track(new MeshStandardMaterial({ color: new Color('#15171b'), roughness: 0.85, metalness: 0 }));
   const metal = track(new MeshStandardMaterial({ color: new Color('#6b737c'), roughness: 0.4, metalness: 0.7 }));
 
-  group.add(new Mesh(track(fuselageGeometry(Z0, Z1, 84, 40)), skin));
+  group.add(new Mesh(track(fuselageGeometry(Z0, Z1, 128, 64)), skin));
 
   // Everything painted and fixed is merged into one draw call (vertex colours shade the
   // parts); the dark details (intakes, exhausts, the pods' turbines) into another.
@@ -742,7 +749,7 @@ export function createAircraft() {
     ),
     18,
   );
-  for (const side of [-1, 1]) addPaint(sponson.clone().translate(side * 2.05, 0, 0), FUSELAGE_SHADE);
+  for (const side of [-1, 1]) addPaint(sponson.clone().translate(side * 2.05, 0, 0));
   sponson.dispose();
 
   // ---- Nacelles, spinners, intakes and exhausts; the propellers themselves turn (below).
@@ -964,8 +971,8 @@ export function createAircraft() {
   light(new Vector3(0, -2.42, -2.6), '#ff2a1a', 2.6, 'beacon');
   light(new Vector3(-tipX, tipY, -2.6), '#f4f7ff', 3.2, 'strobe');
   light(new Vector3(tipX, tipY, -2.6), '#f4f7ff', 3.2, 'strobe');
-  light(new Vector3(-3.4, wingY(3.4) - 0.06, W_ROOT.le.z - 0.08), '#fff4dc', 4.5, 'landing');
-  light(new Vector3(3.4, wingY(3.4) - 0.06, W_ROOT.le.z - 0.08), '#fff4dc', 4.5, 'landing');
+  light(new Vector3(-3.4, wingY(3.4) - 0.06, W_ROOT.le.z - 0.08), '#fff4dc', 2.2, 'landing');
+  light(new Vector3(3.4, wingY(3.4) - 0.06, W_ROOT.le.z - 0.08), '#fff4dc', 2.2, 'landing');
 
   let propAngle = 0;
 

@@ -18,9 +18,9 @@ export interface Station {
 }
 
 export const STATIONS: readonly Station[] = [
-  // The nose drops away ahead of the windshield, for a view of the ground over it.
-  { z: -15.3, w: 0.02, h: 0.02, cy: -0.86, n: 2 },
-  { z: -15.12, w: 0.95, h: 0.86, cy: -0.86, n: 2 },
+  // The radome: a blunt dome, low on the nose (stationAt rounds off its first 0.75 m). The
+  // nose drops away to it ahead of the windshield, for a view of the ground over it.
+  { z: -15.3, w: 1.15, h: 1.05, cy: -0.9, n: 2 },
   { z: -14.6, w: 2.05, h: 1.8, cy: -0.84, n: 2.1 },
   { z: -13.7, w: 3.05, h: 2.55, cy: -0.74, n: 2.2 },
   { z: -12.8, w: 3.7, h: 3.42, cy: -0.42, n: 2.3 },
@@ -52,20 +52,18 @@ export const STATIONS: readonly Station[] = [
 export const Z0 = STATIONS[0]!.z;
 export const Z1 = STATIONS[STATIONS.length - 1]!.z;
 
-/** Stations up to this one are the nose, which the cockpit's shell is built from. */
-const NOSE = 7;
 /** What's blended between stations: width, the top and bottom lines, and the exponent. */
 const CHANNELS: ((s: Station) => number)[] = [(s) => s.w, (s) => s.cy + s.h / 2, (s) => s.cy - s.h / 2, (s) => s.n];
 /**
- * Slopes for a cubic blend between stations. The nose keeps zero slopes (a smoothstep
- * blend, the shape the cockpit was built from); aft of it they're monotone (Fritsch–Butland),
- * so the cabin's straight runs and the ramp's steady sweep stay straight and smooth.
+ * Slopes for a cubic blend between stations, monotone (Fritsch–Butland): every line runs
+ * smoothly through its stations without overshooting them, so the nose curves evenly into
+ * the windshield and the cabin's straight runs and the ramp's steady sweep stay straight.
  */
 const SLOPES = CHANNELS.map((f) =>
   STATIONS.map((s, i) => {
-    if (i <= NOSE) return 0;
-    const a = STATIONS[i - 1]!;
+    const a = STATIONS[i - 1];
     const b = STATIONS[i + 1];
+    if (!a) return b ? (f(b) - f(s)) / (b.z - s.z) : 0;
     const d0 = (f(s) - f(a)) / (s.z - a.z);
     if (!b) return d0;
     const d1 = (f(b) - f(s)) / (b.z - s.z);
@@ -93,14 +91,14 @@ export function stationAt(z: number): Station {
   const dz = b.z - a.z;
   const t = Math.min(Math.max((z - a.z) / dz, 0), 1);
   const u = t * t * (3 - 2 * t);
-  // Cubic Hermite: the smoothstep blend, plus the slope terms (zero in the nose).
+  // Cubic Hermite: the smoothstep blend, plus the slope terms.
   const h10 = t * (1 - t) * (1 - t);
   const h11 = t * t * (t - 1);
   const [w, top, bottom, n] = CHANNELS.map((f, c) => f(a) + (f(b) - f(a)) * u + dz * (h10 * SLOPES[c]![i]! + h11 * SLOPES[c]![i + 1]!));
   const s = { z, w: w!, h: top! - bottom!, cy: (top! + bottom!) / 2, n: n! };
-  // Round off the very tips of the nose and tail cone.
-  const cap = (d: number) => (d < 0.6 ? Math.sqrt(Math.max(0, 1 - Math.pow(1 - d / 0.6, 2))) : 1);
-  const k = Math.min(cap(z - Z0), cap(Z1 - z));
+  // Round off the radome into a dome, and the tip of the tail cone.
+  const cap = (d: number, length: number) => (d < length ? Math.sqrt(Math.max(0, 1 - Math.pow(1 - d / length, 2))) : 1);
+  const k = Math.min(cap(z - Z0, 0.75), cap(Z1 - z, 0.6));
   s.w *= k;
   s.h *= k;
   return s;
