@@ -124,7 +124,7 @@ const regions = destinations.map((d) => ({ id: d.id, name: d.name, ident: d.iden
   </div>
 
   <p class="music-credit" id="music-credit" data-music-credit hidden>
-    Music: “{MUSIC.title}” by {MUSIC.artist} (<a href={MUSIC.source}>incompetech.com</a>), <a href={MUSIC.licenseUrl}>{MUSIC.license}</a>
+    Music: “{MUSIC.title}” by {MUSIC.artist} (<a href={MUSIC.source}>incompetech.com</a>), <a class="nowrap" href={MUSIC.licenseUrl}>{MUSIC.license}</a>
   </p>
 
   <div class="takeoff panel mono" data-takeoff hidden>
