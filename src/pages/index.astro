@@ -44,9 +44,13 @@ const more = projects.filter((p) => !p.data.featured);
     </dl>
     <h3 class="block-title">What I’m looking for</h3>
     <div class="looking">
-      <p class="role">{lookingFor.role}, in:</p>
+      <p class="role">{lookingFor.role}, especially in:</p>
       <ul class="domains">
         {lookingFor.domains.map((d) => <li>{d}</li>)}
+      </ul>
+      <p class="more-label">Also interested in:</p>
+      <ul class="domains minor">
+        {lookingFor.more.map((d) => <li>{d}</li>)}
       </ul>
       <p class="also">{lookingFor.also}</p>
     </div>
@@ -81,8 +85,8 @@ const more = projects.filter((p) => !p.data.featured);
     <ExperienceLog>
       <CabinLoop slot="first-role" number="3.1" />
     </ExperienceLog>
-    <h3 class="block-title">Teaching, robotics and hardware</h3>
-    <ul class="beyond">
+    <h3 class="block-title no-print">Teaching, robotics and hardware</h3>
+    <ul class="beyond no-print">
       {
         beyond.map((b) => (
           <li>
@@ -141,6 +145,10 @@ const more = projects.filter((p) => !p.data.featured);
       </li>
       <li data-js-only><button type="button" class="btn" data-print>Print or save as PDF</button></li>
     </ul>
+    <p class="writing">
+      <a href={profile.links.writing}>Critical Bits</a> is my Substack: essays on simulation engineering and computing, and short
+      fiction.
+    </p>
   </Leg>
 
   <LiveWindow />
@@ -249,6 +257,16 @@ const more = projects.filter((p) => !p.data.featured);
     content: '·';
     margin: 0 0.6rem;
     color: var(--doc-ink-3);
+  }
+
+  .more-label {
+    margin-top: 0.35rem;
+    color: var(--doc-ink-2);
+    font-size: var(--step--1);
+  }
+
+  .domains.minor li {
+    font-size: var(--step--1);
   }
 
   .also {
@@ -417,6 +435,18 @@ const more = projects.filter((p) => !p.data.featured);
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  .writing {
+    max-width: 38rem;
+    margin-top: 1.5rem;
+    color: var(--doc-ink-2);
+    font-size: var(--step--1);
+    line-height: 1.6;
+  }
+
+  .writing a {
+    color: var(--ink);
   }
 
   @media (max-width: 560px) {

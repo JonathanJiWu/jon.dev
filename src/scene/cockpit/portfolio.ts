@@ -54,6 +54,7 @@ const SHORT: Record<string, string> = {
   'isles-of-resistance': 'ISLES',
   'cyberpunk-2d77': 'CYB2D',
   eyelevel: 'EYELVL',
+  shipshot: 'SHOTS',
   'star-system': 'STARS',
   'event-stream-processing': 'EVENTS',
   'motion-simulation': 'MOTION',
@@ -510,9 +511,10 @@ export class AboutDisplay extends PageDisplay {
     b.push({ t: 'gap' }, { t: 'section', text: 'At a glance' });
     for (const f of facts) b.push({ t: 'kv', k: f.label, v: f.value });
     b.push({ t: 'gap' }, { t: 'section', text: 'What I’m looking for' }, { t: 'h', text: lookingFor.role });
-    b.push({ t: 'chips', items: lookingFor.domains }, { t: 'p', text: lookingFor.also, dim: true });
+    b.push({ t: 'chips', items: lookingFor.domains }, { t: 'p', text: 'Also interested in:', dim: true }, { t: 'chips', items: lookingFor.more });
+    b.push({ t: 'p', text: lookingFor.also, dim: true });
     b.push({ t: 'gap' }, { t: 'section', text: 'Education' });
-    for (const e of education) b.push({ t: 'h', text: e.credential, sub: `${e.school}${e.note ? ` · ${e.note}` : ''}`, right: e.years.replace(/ /g, '') });
+    for (const e of education) b.push({ t: 'h', text: e.credential, sub: `${e.school}${e.note ? ` · ${e.note}` : ''}`, right: e.years.replace(/ – /g, '–') });
     return b;
   }
 }
@@ -793,7 +795,12 @@ export class InterestsDisplay extends AmuDisplay {
     interests.forEach((s, i) => {
       const col = i % 2;
       const row = Math.floor(i / 2);
-      this.text(`◆ ${s.toUpperCase()}`, 16 + col * 190, 56 + row * 38, i % 3 === 0 ? C.green : C.white, 13);
+      const label = `◆ ${s.toUpperCase()}`;
+      // A long interest steps down in size so it stays inside its column (186 units wide).
+      this.g.font = `400 13px ${FONT}`;
+      const w = this.g.measureText(label).width;
+      const size = w > 186 ? Math.max(10, Math.floor((13 * 186) / w)) : 13;
+      this.text(label, 16 + col * 190, 56 + row * 38, i % 3 === 0 ? C.green : C.white, size);
     });
   }
   protected blocks(): Block[] {
@@ -827,12 +834,12 @@ export class EducationDisplay extends PageDisplay {
       const y = 50 + i * 42;
       this.text(e.credential.toUpperCase().replace('MASTER OF PUBLIC ADMINISTRATION', 'MPA').replace('CERTIFICATE, ', 'CERT ').slice(0, 26), 14, y, C.white, 13);
       this.text(short[e.school] ?? e.school.toUpperCase(), 14, y + 17, C.green, 11, 'left', 700);
-      this.text(e.years.replace(/ /g, ''), 386, y, C.amber, 11, 'right');
+      this.text(e.years.replace(/ – /g, '–'), 386, y, C.amber, 11, 'right');
     });
   }
   protected blocks(): Block[] {
     const b: Block[] = [{ t: 'section', text: 'Education' }];
-    for (const e of education) b.push({ t: 'h', text: e.credential, sub: `${e.school}${e.note ? ` · ${e.note}` : ''}`, right: e.years.replace(/ /g, '') });
+    for (const e of education) b.push({ t: 'h', text: e.credential, sub: `${e.school}${e.note ? ` · ${e.note}` : ''}`, right: e.years.replace(/ – /g, '–') });
     return b;
   }
 }

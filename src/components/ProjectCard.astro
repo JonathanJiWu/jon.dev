@@ -315,19 +315,15 @@ const actions = [...links].sort((a, b) => order[a.kind] - order[b.kind]);
     font-size: 2rem;
   }
 
+  /* On paper a project is its text: no shot, no buttons (the address under the title stays). */
   @media print {
     .card {
-      grid-template-columns: 38mm 1fr;
-      gap: 5mm;
-      align-items: start;
+      grid-template-columns: 1fr;
+      gap: 0;
     }
 
-    .shot a {
-      border-radius: 2px;
-    }
-
-    .shot.empty,
-    figcaption,
+    .shot,
+    .actions,
     .go {
       display: none;
     }

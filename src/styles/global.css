@@ -494,7 +494,7 @@ main,
   html,
   body {
     background: #fff !important;
-    font-size: 10.5pt;
+    font-size: 9.5pt;
   }
 
   .site-header,
@@ -568,13 +568,6 @@ main,
     padding: 4mm 0 !important;
   }
 
-  .card .shot {
-    max-width: 38mm;
-  }
-
-  .card .actions {
-    display: none;
-  }
 
   /* Where the contact links go, spelled out. */
   .email {
@@ -611,6 +604,168 @@ main,
 
   .print-only {
     display: block;
+  }
+
+  /* Screen-only extras: the figures, and the themes the roles above already cover. */
+  .no-print {
+    display: none !important;
+  }
+
+  /* A résumé's density: the full width of the page, tight spacing, no chapter lines, and
+   * nothing that only works on a screen (the facts the rest repeats, the case-study note,
+   * the credits). The !important beats the components' own scoped rules. */
+  .leg-head,
+  .leg-body,
+  .prose,
+  .leg-intro {
+    max-width: none !important;
+  }
+
+  .leg {
+    padding: 5mm 0 0 !important;
+  }
+
+  .leg-head {
+    gap: 1mm !important;
+    margin-bottom: 2.5mm !important;
+  }
+
+  .leg-meta,
+  .facts,
+  #work .leg-intro,
+  .aside-link,
+  .site-footer {
+    display: none !important;
+  }
+
+  .leg h2 {
+    font-size: 14pt !important;
+  }
+
+  .block-title,
+  .edu-title,
+  .sub-h {
+    margin: 4mm 0 1.5mm !important;
+    font-size: 11pt !important;
+  }
+
+  .prose {
+    gap: 1.5mm !important;
+    margin-bottom: 2mm !important;
+  }
+
+  .prose p,
+  .prose .lede {
+    font-size: 1rem !important;
+    line-height: 1.45 !important;
+  }
+
+  .looking {
+    gap: 1mm !important;
+  }
+
+  .card {
+    padding: 2mm 0 !important;
+  }
+
+  .card .text {
+    gap: 0.8mm !important;
+  }
+
+  .card .summary,
+  .mini p {
+    line-height: 1.4 !important;
+  }
+
+  .minis {
+    gap: 2mm 6mm !important;
+    margin-top: 1mm;
+  }
+
+  .group-label {
+    margin: 3.5mm 0 0.5mm !important;
+  }
+
+  .entry {
+    gap: 4mm !important;
+    padding: 2mm 0 !important;
+  }
+
+  /* On paper the dates take a narrower column, and the timeline rule and its marks go. */
+  .log .entry {
+    grid-template-columns: 30mm 1fr !important;
+  }
+
+  .log::before,
+  .log .what::before {
+    display: none !important;
+  }
+
+  .edu {
+    break-inside: avoid;
+  }
+
+  /* A heading stays with what it introduces. */
+  .block-title,
+  .edu-title,
+  .sub-h,
+  .group-label,
+  .earlier summary {
+    break-after: avoid;
+  }
+
+  .highlights {
+    gap: 0.6mm !important;
+    margin-top: 1mm !important;
+    line-height: 1.4 !important;
+  }
+
+  .earlier {
+    margin-top: 2mm !important;
+  }
+
+  .earlier summary {
+    padding: 1.5mm 0 !important;
+  }
+
+  .log.compact .entry {
+    padding: 1.5mm 0 0 !important;
+  }
+
+  .additional {
+    gap: 0.5mm !important;
+    margin-bottom: 1mm !important;
+  }
+
+  .edu {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 1.5mm 6mm !important;
+  }
+
+  .edu li {
+    padding-top: 1mm !important;
+  }
+
+  .skills div {
+    grid-template-columns: 40mm 1fr !important;
+    padding: 1mm 0 !important;
+  }
+
+  .strengths {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 2mm 5mm !important;
+  }
+
+  .strengths .b {
+    line-height: 1.4 !important;
+  }
+
+  .email {
+    margin-bottom: 1.5mm !important;
+  }
+
+  .writing {
+    margin-top: 2mm !important;
   }
 
   .print-contact {

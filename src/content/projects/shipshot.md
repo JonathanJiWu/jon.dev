@@ -1,12 +1,12 @@
 ---
 title: shipshot
-summary: A command-line tool that keeps a portfolio's projects current. It retakes every product shot from the live sites with Playwright and frames them on one backdrop, reports which projects' repositories changed since their write-ups were checked, and comes with a Claude Code skill that does the whole refresh as a pull request.
+summary: A command-line tool that keeps a portfolio’s projects current. It retakes every product shot from the live sites with Playwright and frames them on one backdrop, reports which projects’ repositories changed since their write-ups were checked, and comes with a Claude Code skill that does the whole refresh as a pull request.
 kind: Personal
 period: '2026'
 stack: [JavaScript, Node.js, Playwright, GitHub REST API, Claude Code, GitHub Actions]
 order: 8
 image: ../../assets/projects/shipshot.webp
-imageAlt: shipshot at work on this site. Behind, a terminal shows a run of npm run shots, with each project's screenshots captured from its live site, downloaded from its repository or provided, and each shot written. In front, a browser shows this site's Selected work section, with the first card's shot and the live flight docked beside it.
+imageAlt: shipshot at work on this site. Behind, a terminal shows a run of npm run shots, with each project’s screenshots captured from its live site, downloaded from its repository or provided, and each shot written. In front, a browser shows this site’s Selected work section, with the first card’s shot and the live flight docked beside it.
 links:
   - label: Source on GitHub
     href: https://github.com/JonathanJiWu/shipshot
@@ -17,8 +17,8 @@ links:
 
 Every case study on this site has a product shot and a write-up, and both go stale. A
 screenshot is taken once, by hand, at whatever size the window was, and a write-up describes
-the project as it was that week. shipshot keeps both current. Every card on this site is
-made with it.
+the project as it was that week. shipshot keeps both current. Every product shot on this
+site is made with it.
 
 ## What it does
 
@@ -45,8 +45,8 @@ made with it.
   screenshots inlined as data URLs. Chromium renders it and its own encoders write the WebP,
   so there's no image library and nothing native. The only dependency is a font.
 - The layouts are drawn on a fixed 1600 × 1000 stage and scaled to any size. A phone's
-  status bar takes the colour of the top of its screenshot, so it reads as part of the app.
-  The colour is the median of the top rows, so a logo doesn't skew it.
+  status bar takes the color of the top of its screenshot, so it reads as part of the app.
+  The color is the median of the top rows, so a logo doesn't skew it.
 - The address bar comes from the page's URL, with the product's name in bold. Local and
   private addresses never appear in a shot.
 - Change tracking counts the commits since the recorded one with GitHub's compare API. If
