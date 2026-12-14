@@ -44,8 +44,8 @@ export default {
   sources: 'shots/sources',
   content: 'src/content/projects/{id}.md',
   owner: 'JonathanJiWu',
-  // Repos `shipshot new` shouldn't suggest: not projects, taken off the site on purpose, or
-  // eyelevel's earlier versions (its page links the 2021 one).
+  // Repos `shipshot new` shouldn't suggest: not projects, turned down or taken off the site on
+  // purpose, or eyelevel's earlier versions (its page links the 2021 one).
   ignore: [
     'JonathanJiWu/JonathanJiWu',
     'JonathanJiWu/neetcode-submissions',
@@ -54,6 +54,7 @@ export default {
     'JonathanJiWu/eye-level',
     'JonathanJiWu/eyelevel-v3-frontend',
     'JonathanJiWu/movie-watchlist*',
+    'JonathanJiWu/5001_final_project',
   ],
   theme: 'night',
   font: 'node_modules/@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2',
@@ -241,6 +242,22 @@ export default {
         phone: { path: '/movie/157336', mobile: true, colorScheme: 'light', waitUntil: 'load', wait: 6000, crop: 676 },
       },
       notes: 'Captured from the live site, with real posters. The theme follows the browser, so each shot sets colorScheme.',
+    },
+
+    'ebook-sync': {
+      title: 'ebook_sync',
+      repo: 'JonathanJiWu/ebook_sync',
+      layout: 'overlap',
+      glow: ['rgb(70 140 210 / 0.24)', 'rgb(80 190 130 / 0.14)'],
+      glowAt: ['20% 12%', '86% 90%'],
+      shots: {
+        // The library after a few Syncs: a new edition of the book being read is held back.
+        library: { file: 'shots/sources/ebook-sync/library.webp', address: '127.0.0.1:28766' },
+        // Just paired over USB: the one line it changed in the Kobo’s settings file.
+        paired: { file: 'shots/sources/ebook-sync/paired.webp', address: '127.0.0.1:28766' },
+      },
+      notes:
+        'No live site: the app runs locally, at 127.0.0.1:28766. The frames are staged with the real app, built from the repository and run the way its browser tests run it (e2e/ui.test.js): kobosim plays a Kobo Libra 2, a stand-in plays the Kobo store, and the books are mkfixtures’ sample books. The card’s caption says so. shipshot can’t retake them; stage new ones when the app’s look changes.',
     },
 
     // The compact cards under More projects: no shot, but their repositories are checked too.
