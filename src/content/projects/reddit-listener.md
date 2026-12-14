@@ -10,13 +10,13 @@ imageAlt: Forum Listener in a browser. Behind, the home page, “Turn a Reddit t
 imageNote: From the read-only demo, whose threads are made up.
 links:
   - label: Live demo
-    href: https://jonathanjiwu.github.io/reddit-listener/
+    href: https://jonathanjiwu.github.io/forum-listener/
     kind: live
   - label: Android app
-    href: https://github.com/JonathanJiWu/reddit-listener/releases/latest
+    href: https://github.com/JonathanJiWu/forum-listener/releases/latest
     kind: download
   - label: Source on GitHub
-    href: https://github.com/JonathanJiWu/reddit-listener
+    href: https://github.com/JonathanJiWu/forum-listener
     kind: source
 ---
 
@@ -24,9 +24,9 @@ links:
 
 You find a Reddit thread in the app's built-in browser, or paste or share a link. Forum Listener captures the post and its comments in your own browser and extracts each participant's arguments, evidence and experiences. It groups similar points but keeps disagreements and minority views. The result is a digest that separates facts from opinions, where every sentence links back to the comments behind it, and an episode you can listen to with a narrator or two hosts.
 
-It's a personal tool: it runs on your own machine, keeps everything in a local folder, and never contacts Reddit itself. [The demo](https://jonathanjiwu.github.io/reddit-listener/) is a read-only copy of the web app with four made-up threads, so you can read the digests and play the episodes without installing anything.
+It's a personal tool: it runs on your own machine, keeps everything in a local folder, and never contacts Reddit itself. [The demo](https://jonathanjiwu.github.io/forum-listener/) is a read-only copy of the web app with four made-up threads, so you can read the digests and play the episodes without installing anything.
 
-It supports Reddit for now. Until its first release, 0.1.0, it was called Reddit Listener, and its repository and the demo's address keep that name.
+It supports Reddit for now. Until its first release, 0.1.0, it was called Reddit Listener.
 
 ## A pipeline that can't make things up
 

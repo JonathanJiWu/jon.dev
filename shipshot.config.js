@@ -71,15 +71,15 @@ export default {
 
     'reddit-listener': {
       title: 'Forum Listener',
-      repo: 'JonathanJiWu/reddit-listener',
-      url: `${GH}/reddit-listener/`,
+      repo: 'JonathanJiWu/forum-listener',
+      url: `${GH}/forum-listener/`,
       layout: 'overlap',
       glow: ['rgb(40 150 130 / 0.30)', 'rgb(40 150 130 / 0.14)'],
       glowAt: ['18% 12%', '86% 92%'],
       shots: {
         home: { path: '/', viewport: [1200, 900], css: hideDemoNote },
         listen: {
-          path: 'digests/dg_yf5s4hmdou/listen/index.html',
+          path: 'digests/dg_wqnfggnypy/listen/index.html',
           viewport: [1200, 900],
           css: hideDemoNote,
           // A few seconds into the episode, with "Follow along" off so the page stays at the top.
@@ -98,6 +98,7 @@ export default {
           },
         },
       },
+      notes: 'The listen shot is the AITA thread’s episode in the demo. The demo’s digest IDs change when it’s rebuilt: if the page is gone, take the thread’s new ID from the demo’s home page.',
     },
 
     'flight-portfolio': {
