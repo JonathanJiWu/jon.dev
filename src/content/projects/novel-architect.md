@@ -1,12 +1,13 @@
 ---
 title: Novel Architect
-summary: A guided workspace that takes a novel from its first spark to a plan that’s ready for chapter one, in ten stages. It runs as a website, an offline Android app and an account-based server, syncs across devices with a free account, and saves every keystroke. Playwright tests it end to end on desktop and phones.
+summary: A guided workspace that takes a novel from its first spark to a plan that’s ready for chapter one. Ten stages of questions, answered one at a time, are checked against each other and gathered into a fourteen-part Master Blueprint. It runs as a website, an offline Android app and a server, saves every keystroke, and Playwright tests it end to end.
 kind: Personal
 period: '2026'
 stack: [JavaScript, Python, FastAPI, SQLite, Supabase, Capacitor, Playwright]
 order: 4
 image: ../../assets/projects/novel-architect.webp
-imageAlt: Novel Architect on a laptop and a phone. The laptop shows the project overview in dark mode, “Your project, together.”, with a Ready to write Chapter One? assessment listing the decisions still open. The phone shows the Characters stage in the warm Parchment theme, with a protagonist answer marked Essential and Settled for now.
+imageAlt: Novel Architect on a laptop and a phone. The laptop shows the Master Blueprint of a sample novel, The Memory Archive, in dark mode, with a Ready to write Chapter One? summary above the project snapshot. The phone shows the Characters question in the warm Parchment theme, with the earlier answers it builds on and a protagonist answer marked Essential and Settled for now.
+imageNote: With a sample novel built from the app’s own demo answers.
 links:
   - label: Live site
     href: https://jonathanjiwu.github.io/novel_planner/
@@ -21,9 +22,13 @@ links:
 
 ## What it does
 
-Novel Architect replaces a blank outline with ten connected stages: story identity, reader promise, tone and voice, theme, characters, world and internal logic, conflict and plot, subplots, scenes and chapters, and continuity. Every stage has a purpose, an exercise, a completion standard and common pitfalls. Every question explains what it asks and why, what a strong answer looks like, and a weak one and how to improve it.
+Novel Architect replaces a blank outline with ten connected stages: story identity, reader promise, tone and voice, theme, characters, world and internal logic, conflict and plot, subplots, scenes and chapters, and continuity. Every stage has a purpose, an exercise, a completion standard and common pitfalls. Every question explains what it asks and why, what a strong answer looks like, and a weak one and how to improve it, and shows the earlier answers it builds on.
 
-Planning stays flexible. Each decision is marked essential, important, optional, deferred or intentionally unknown, and as needing development, provisional or settled. Ideas go into an inbox to be filed later, and imported notes stay source material until the writer decides otherwise. The overview and every export end with a **Ready to Write Chapter One?** assessment, built only from the writer's own decisions.
+**One question at a time** walks through the open decisions, essential ones and prerequisites first. On phones and tablets, **Speak or type your answer** opens a full-screen writing space with the keyboard up, ready for the keyboard's voice typing, and the screen stays on while the writer thinks.
+
+Planning stays flexible. Each decision is marked essential, important, optional, deferred or intentionally unknown, and as needing development, provisional or settled. Ideas go into an inbox, and each one records where it went: used, adapted, repositioned, made a subplot, saved for another work or removed. Instead of overwriting an answer, the writer can keep up to six alternatives, each with what it gives the story and what it costs, and swap one in without losing the other. Ten consistency checks put linked decisions side by side, such as the ending and the promise made to readers, for the writer to judge, and a tension holds up readiness until it is resolved or marked deliberate. Imported notes stay source material until the writer decides otherwise.
+
+Everything comes together in the **Master Blueprint**, a fourteen-part plan on screen and in every export, with each decision's status, trade-offs and alternatives. The blueprint, the overview and every export include a **Ready to Write Chapter One?** assessment, built only from the writer's own decisions. There are three looks, Dark, Bright and Parchment, and three text sizes.
 
 ## Four ways to run it, one codebase
 
@@ -51,13 +56,13 @@ Every keystroke is kept as a draft right away, and the project saves moments lat
 - Without a server, the website and the app save through two database functions that are atomic, revision-checked, size-limited and open only to signed-in users, and are tested on PostgreSQL.
 - On the account-based server, signing in works the same way: a visitor's work moves into the account without overwriting anything.
 
-Exports come as Markdown or PDF, and PDF exports keep Chinese, Japanese, Korean, Cyrillic and Greek text.
+Exports come as Markdown or PDF in the Master Blueprint's structure, built from one shared document in Python and in the browser, and PDF exports keep Chinese, Japanese, Korean, Cyrillic and Greek text.
 
 ## Tested end to end
 
-- **Python tests** cover the planning model, the API, the database, exports and the servers. In CI, the Supabase schema is applied to a real PostgreSQL database.
+- **Python tests** cover the planning model, the API, the database, exports and the servers. A randomized test checks that Python's exports and the browser's agree on tricky text. In CI, the Supabase schema is applied to a real PostgreSQL database.
 - **The Playwright suite** starts real servers (local, account-based and the static Pages build) and drives Chromium through the main journeys: autosave and reload, imports, conflicts between tabs, sign-in and sign-out, expired sessions, administration, exports, themes and the phone layout.
 - **The account suite** runs the website and the Android app with accounts on against a stand-in for Supabase: sign-up and sign-in, Google and GitHub sign-in completed and canceled, sync and conflicts between two devices, privacy between accounts, expired sessions, offline use and the Android app's browser sign-in.
-- **The mobile suite** runs the static build the Android app packages on emulated phones. It checks text sizes and touch targets on every page, the menu drawer and the full-screen editor, saving when the app is hidden, recovery after the renderer is killed mid-save, and a full close and reopen.
+- **The mobile suite** runs the static build the Android app packages on emulated phones. It checks text sizes and touch targets on every page, the menu drawer and the full-screen editor, voice typing (input-method compositions driven through Chromium, which nothing may interrupt), saving when the app is hidden, recovery after the renderer is killed mid-save, and a full close and reopen.
 
 Pushes to `main` run the full suite, build the static site, deploy it to GitHub Pages and smoke-test the live URL.

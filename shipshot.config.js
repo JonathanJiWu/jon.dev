@@ -145,14 +145,14 @@ export default {
       glow: ['rgb(120 160 120 / 0.20)', 'rgb(210 150 80 / 0.26)'],
       glowAt: ['24% 14%', '84% 70%'],
       shots: {
-        // The project overview, in the dark theme, for the sample novel.
-        overview: {
+        // The Master blueprint, in the dark theme, for the sample novel.
+        blueprint: {
           path: '/',
           viewport: [1280, 800],
           storage: { local: novelProject('dark', Object.fromEntries(Object.keys(novel).map((id) => [id, { certainty: settled.includes(id) ? 'settled' : 'provisional' }]))) },
           prepare: async (page) => {
             await page.waitForTimeout(1200);
-            await page.getByText('Project overview', { exact: true }).first().click();
+            await page.getByText('Master blueprint', { exact: true }).first().click();
             await page.waitForTimeout(900);
             await page.evaluate(() => window.scrollTo(0, 0));
           },
