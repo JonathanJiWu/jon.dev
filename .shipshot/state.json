@@ -7,6 +7,10 @@
       "checked": "2026-12-11",
       "commit": "f48bbd76c8d6e21631ba8ea4f8589d4fad231245"
     },
+    "ebook-sync": {
+      "checked": "2026-12-14",
+      "commit": "acfec8a3cb5e74a023e3750fa01f1bcca77ffd73"
+    },
     "event-stream-processing": {
       "checked": "2026-12-09",
       "commit": "632cb19e04dfbcd50c419c252a8c80f4a3c769fb"

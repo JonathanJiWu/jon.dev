@@ -44,8 +44,8 @@ export default {
   sources: 'shots/sources',
   content: 'src/content/projects/{id}.md',
   owner: 'JonathanJiWu',
-  // Repos `shipshot new` shouldn't suggest: not projects, taken off the site on purpose, or
-  // eyelevel's earlier versions (its page links the 2021 one).
+  // Repos `shipshot new` shouldn't suggest: not projects, turned down or taken off the site on
+  // purpose, or eyelevel's earlier versions (its page links the 2021 one).
   ignore: [
     'JonathanJiWu/JonathanJiWu',
     'JonathanJiWu/neetcode-submissions',
@@ -54,6 +54,7 @@ export default {
     'JonathanJiWu/eye-level',
     'JonathanJiWu/eyelevel-v3-frontend',
     'JonathanJiWu/movie-watchlist*',
+    'JonathanJiWu/5001_final_project',
   ],
   theme: 'night',
   font: 'node_modules/@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2',
@@ -70,15 +71,15 @@ export default {
 
     'reddit-listener': {
       title: 'Forum Listener',
-      repo: 'JonathanJiWu/reddit-listener',
-      url: `${GH}/reddit-listener/`,
+      repo: 'JonathanJiWu/forum-listener',
+      url: `${GH}/forum-listener/`,
       layout: 'overlap',
       glow: ['rgb(40 150 130 / 0.30)', 'rgb(40 150 130 / 0.14)'],
       glowAt: ['18% 12%', '86% 92%'],
       shots: {
         home: { path: '/', viewport: [1200, 900], css: hideDemoNote },
         listen: {
-          path: 'digests/dg_yf5s4hmdou/listen/index.html',
+          path: 'digests/dg_wqnfggnypy/listen/index.html',
           viewport: [1200, 900],
           css: hideDemoNote,
           // A few seconds into the episode, with "Follow along" off so the page stays at the top.
@@ -97,6 +98,7 @@ export default {
           },
         },
       },
+      notes: 'The listen shot is the AITA thread’s episode in the demo. The demo’s digest IDs change when it’s rebuilt: if the page is gone, take the thread’s new ID from the demo’s home page.',
     },
 
     'flight-portfolio': {
@@ -241,6 +243,22 @@ export default {
         phone: { path: '/movie/157336', mobile: true, colorScheme: 'light', waitUntil: 'load', wait: 6000, crop: 676 },
       },
       notes: 'Captured from the live site, with real posters. The theme follows the browser, so each shot sets colorScheme.',
+    },
+
+    'ebook-sync': {
+      title: 'ebook_sync',
+      repo: 'JonathanJiWu/ebook_sync',
+      layout: 'overlap',
+      glow: ['rgb(70 140 210 / 0.24)', 'rgb(80 190 130 / 0.14)'],
+      glowAt: ['20% 12%', '86% 90%'],
+      shots: {
+        // The library after a few Syncs: a new edition of the book being read is held back.
+        library: { file: 'shots/sources/ebook-sync/library.webp', address: '127.0.0.1:28766' },
+        // Just paired over USB: the one line it changed in the Kobo’s settings file.
+        paired: { file: 'shots/sources/ebook-sync/paired.webp', address: '127.0.0.1:28766' },
+      },
+      notes:
+        'No live site: the app runs locally, at 127.0.0.1:28766. The frames are staged with the real app, built from the repository and run the way its browser tests run it (e2e/ui.test.js): kobosim plays a Kobo Libra 2, a stand-in plays the Kobo store, and the books are mkfixtures’ sample books. The card’s caption says so. shipshot can’t retake them; stage new ones when the app’s look changes.',
     },
 
     // The compact cards under More projects: no shot, but their repositories are checked too.
