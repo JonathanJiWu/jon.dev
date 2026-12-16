@@ -54,7 +54,7 @@ const actions = [...links].sort((a, b) => order[a.kind] - order[b.kind]);
   <div class="text">
     <p class="meta">
       <span class="n" aria-hidden="true">{n}</span>
-      <span>{kind} · {period}{org && ` · ${org}`}</span>
+      <span>{kind} · <span class="nowrap">{period}</span>{org && ` · ${org}`}</span>
     </p>
     <h3>
       <a href={primary.href}>
@@ -324,12 +324,69 @@ const actions = [...links].sort((a, b) => order[a.kind] - order[b.kind]);
 
     .shot,
     .actions,
-    .go {
+    .go,
+    .meta .n {
       display: none;
     }
 
+    /* A résumé entry, half the page wide (the list sets two columns): its kind and dates
+     * with the project's address beside them, the title, any status, the summary, the stack. */
+    .text {
+      grid-template-columns: auto 1fr;
+      grid-template-areas:
+        'meta dest'
+        'title title'
+        'status status'
+        'summary summary'
+        'stack stack';
+      gap: 0.4mm 3mm;
+      align-items: baseline;
+    }
+
+    .meta {
+      grid-area: meta;
+    }
+
+    h3 {
+      grid-area: title;
+    }
+
+    .status {
+      grid-area: status;
+    }
+
+    .summary {
+      grid-area: summary;
+    }
+
+    .stack {
+      grid-area: stack;
+    }
+
+    h3 {
+      font-size: 10.5pt;
+      line-height: 1.25;
+    }
+
+    .status {
+      justify-self: start;
+    }
+
+    .summary {
+      line-height: 1.32;
+    }
+
+    .meta {
+      letter-spacing: 0.05em;
+    }
+
     .dest {
+      grid-area: dest;
+      justify-self: end;
+      margin-top: 0;
       color: var(--doc-ink-3);
+      font-size: 6.6pt;
+      white-space: nowrap;
     }
   }
 </style>

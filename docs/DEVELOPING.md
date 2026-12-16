@@ -28,8 +28,11 @@ too, music if you want it, and every instrument reads the same simulation.
 which then docks into a small window beside the page (on wide screens) as you read. Each
 section is a waypoint; scroll to one and the aircraft holds over it. Two figures show
 other kinds of work: the route here, and a cabin-pressure control loop you can tune, flown
-by the same code as the cockpit's cabin gauges. Read prints as a résumé. The
-**engineering view** shows the forces, control loops and timing underneath.
+by the same code as the cockpit's cabin gauges. Read prints as a three-page résumé, on Letter
+or A4: the print rules are under `@media print` in `src/styles/global.css` and in the
+components, and anything marked `no-print` stays on screen only. Print to PDF after adding
+content to check it still fits. The **engineering view** shows the forces, control loops and
+timing underneath.
 
 ## Run and check
 
