@@ -83,6 +83,7 @@ All the text comes from two places. You shouldn't need to touch any markup.
   image: ../../assets/projects/eyelevel.webp   # optional; needs imageAlt
   imageAlt: What the screenshot shows, for screen readers.
   imageNote: Optional caption under the screenshot.
+  figure: cabin-loop        # optional: an interactive figure after the case study
   links:
     - { label: Live site, href: https://example.com, kind: live }   # live | play | download | source | other
   ---

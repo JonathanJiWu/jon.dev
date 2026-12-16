@@ -10,6 +10,7 @@ order: 1
 image: ../../assets/projects/c130j-pneumatics.webp
 imageAlt: An illustration of two cockpit display units side by side. One shows a bleed-air synoptic, with four engines feeding a manifold through their bleed valves, two air-conditioning packs and the cabin zones with their temperatures. The other shows cabin pressure, with dials for cabin altitude, rate and differential pressure, and the cabin following its schedule as the aircraft climbs.
 imageNote: An illustration of the kind of systems and displays I built. The add-ons’ own screens are proprietary.
+figure: cabin-loop
 ---
 
 ## The job
@@ -32,4 +33,4 @@ Several of the add-ons became best sellers, and I kept a record of zero codebase
 
 ## See the idea at work
 
-The add-ons' code and screens stay private, but the [cabin-pressure loop](../../#cabin-loop) in the Experience section shows the kind of system I worked on, in this site's own simplified version: bleed air flows in, a PI controller opens and closes the outflow valve, and the cabin follows its schedule through a climb, a cruise and a descent. Change the gains, or turn the feedback off, and watch what the cabin does. It's an illustration, not MilViz code.
+The add-ons' code and screens stay private, but the cabin-pressure loop below, also in the [Experience section](../../#cabin-loop), shows the kind of system I worked on, in this site's own simplified version: bleed air flows in, a PI controller opens and closes the outflow valve, and the cabin follows its schedule through a climb, a cruise and a descent. Change the gains, or turn the feedback off, and watch what the cabin does. It's an illustration, not MilViz code.
