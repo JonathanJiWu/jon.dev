@@ -57,7 +57,7 @@ site is made with it.
 
 ## Tested
 
-79 tests run on Node's built-in test runner. They cover config validation, layouts and
+82 tests run on Node's built-in test runner. They cover config validation, layouts and
 frames, and the CLI end to end. They also run the GitHub client against a fake GitHub with
 rewritten histories, rate limits, a token GitHub refuses and repositories it won't answer
 for, which shipshot then reads with git. One test runs the whole
