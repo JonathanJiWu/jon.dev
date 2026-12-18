@@ -29,7 +29,10 @@ const more = projects.filter((p) => !p.data.featured);
 
   <Leg waypoint="about" title="About">
     <div class="prose">
-      {about.map((p, i) => <p class:list={{ lede: i === 0 }}>{p}</p>)}
+      {
+        // On paper the last paragraph, the route here, is left to Experience's earlier roles.
+        about.map((p, i) => <p class:list={{ lede: i === 0, 'no-print': i === about.length - 1 }}>{p}</p>)
+      }
     </div>
     <RouteFigure number="1.1" />
     <dl class="facts">
@@ -67,8 +70,8 @@ const more = projects.filter((p) => !p.data.featured);
     {
       more.length > 0 && (
         <>
-          <h3 class="block-title">More projects</h3>
-          <div class="minis">
+          <h3 class="block-title no-print">More projects</h3>
+          <div class="minis no-print">
             {more.map((p) => (
               <ProjectMini project={p} />
             ))}
@@ -116,8 +119,8 @@ const more = projects.filter((p) => !p.data.featured);
         ))
       }
     </dl>
-    <h3 class="block-title">What I’m good at</h3>
-    <ol class="strengths">
+    <h3 class="block-title no-print">What I’m good at</h3>
+    <ol class="strengths no-print">
       {
         strengths.map((st, i) => (
           <li>
@@ -128,8 +131,8 @@ const more = projects.filter((p) => !p.data.featured);
         ))
       }
     </ol>
-    <h3 class="block-title">Interests</h3>
-    <ul class="inline interests">
+    <h3 class="block-title no-print">Interests</h3>
+    <ul class="inline interests no-print">
       {interests.map((i) => <li>{i}</li>)}
     </ul>
   </Leg>
