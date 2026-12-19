@@ -60,7 +60,7 @@ résumé always works no matter what the 3D is doing.
   datalink contact, keypad education), and clicking one leans in and opens an accessible
   panel.
 - **Boston:** real elevation (Terrain Tiles) and real runways (OurAirports) for Logan and
-  Hanscom; the city's neighbourhoods, towns and highways in lights; the route a U up the
+  Hanscom; the city's neighborhoods, towns and highways in lights; the route a U up the
   North Shore and the Merrimack Valley.
 - **Takeoff:** a session's first visit starts on Logan's runway 33L, with a skip button;
   later visits, Read and reduced motion start airborne. (Milestone 8: from a stand, taxiing
@@ -80,7 +80,7 @@ résumé always works no matter what the 3D is doing.
 - **The panel** laid out after the C-130J main instrument panel drawing (positions and
   proportions at 1.786 mm per drawing pixel): four HDDs, four AMUs, the Ref Set and mode
   annunciator panels, standby instruments, gear, flap and trim, hydraulics, the overhead,
-  the centre console with CNI-MUs and throttles, ram's-horn yokes. Matte black; no flood
+  the center console with CNI-MUs and throttles, ram's-horn yokes. Matte black; no flood
   lights, only the displays, legends and lit switches.
 - **Displays are the content:** HDD 1 About, HDD 2 Experience, HDD 3 Projects, HDD 4 a
   C-130J-style PFD; AMUs Contact, Skills, Strengths, Interests; CNIs Destinations and
@@ -94,7 +94,7 @@ résumé always works no matter what the 3D is doing.
 - **World:** town and house lights in greens, more stars and a faint Milky Way.
 - **Exterior:** the KC-130J to the flight manual's three-view at full scale (29.79 m long,
   40.41 m span, 11.94 m tall): C-130 wing planform, AE2100 nacelles with six-blade
-  props, external tanks and refuelling pods, the upswept tail and swept fin. Known gaps:
+  props, external tanks and refueling pods, the upswept tail and swept fin. Known gaps:
   the fixed nose section makes the fuselage about 0.5 m too tall, and the engines hang a
   little low to keep the props' ground clearance.
 
@@ -120,6 +120,18 @@ résumé always works no matter what the 3D is doing.
 - In Claude Code, `/refresh-projects` does the whole refresh and opens a pull request. Run
   it when you ship something, or on a monthly schedule.
 - shipshot is a case study too, with a shot of itself at work on this site.
+- A monthly scheduled task in Claude Code runs `/refresh-projects` on the 1st and, when something
+  changed, opens a pull request for review.
+
+### Documentation and checks (December 2026)
+- The README says what the site is in plain words, with a picture of each view; the
+  technical detail is in [`DEVELOPING.md`](DEVELOPING.md).
+- [`CLAUDE.md`](../CLAUDE.md) holds the rules every Claude Code session here follows: the
+  contact email stays, no secrets, only facts counted at the current commit, the house style.
+- Checked on December 16, 2026: axe-core reports 0 violations (WCAG 2.2 AA and best
+  practices) on the home page in Read and Fly at desktop and phone widths, on every case
+  study and on the 404. Lighthouse scores the home page 99 for performance on an emulated
+  phone and 100 on a desktop, and 100 for accessibility, best practices and SEO on both.
 
 ## Your turn (content only you can write)
 
@@ -130,8 +142,9 @@ résumé always works no matter what the 3D is doing.
    how the pressurization loop was structured, how you validated it, the hardest bug,
    and what you'd do differently. Recruiters remember specifics.
 3. ~~Pick GitHub projects to feature.~~ Done, and refreshed in December 2026:
-   - **Case studies, in order:** the MilViz flight-simulator work, Reddit Listener, this
-     site, Novel Architect, Isles of Resistance, Cyberpunk 2D77, EyeLevel and shipshot.
+   - **Case studies, in order:** the MilViz flight-simulator work, Forum Listener (formerly
+     Reddit Listener), this site, Novel Architect, Isles of Resistance, Cyberpunk 2D77,
+     eyelevel, shipshot and ebook_sync.
    - **Compact cards:** Star System, Event Stream Processing and motionSimulation. Pong
      and vector3d came off the site: both were early and are overshadowed by the rest.
    - **Card titles link to the product:** the live site or playable build if there is
@@ -141,18 +154,16 @@ résumé always works no matter what the 3D is doing.
      phone and desktop frames on one shared backdrop, made with shipshot (see above). The
      MilViz one is an illustration, because the add-ons' own screens are proprietary; the
      caption says so (`imageNote`).
-4. **EyeLevel update notes** (`src/content/projects/eyelevel.md` is the page to refresh as it changes):
+4. **eyelevel update notes** (`src/content/projects/eyelevel.md` is the page to refresh as it changes):
    - ~~Move the TMDB key out of the client.~~ Done: the app's own `/api` routes call TMDB.
      The old key is still in the repository's history, so rotate it in your TMDB account
      settings if you haven't.
    - ~~Upgrade from Expo SDK 52.~~ Done: SDK 58.
-   - **A live demo would lift the card.** The repository is ready for Vercel
-     (`vercel.json`, then `npm run verify:deploy -- <url>`). Once it's deployed, add a
-     `kind: live` link to `eyelevel.md`; the card title switches to it on its own, and the
-     screenshot can be retaken with real posters (the current one uses the mock API).
+   - ~~A live demo would lift the card.~~ Done: eyelevel is live at
+     <https://eyelevel-pi.vercel.app>, the card's title opens it, and the shot is taken from it.
    - Consider archiving the older watchlist repos (`eye-level`, `eyelevel-v3-frontend`,
      `movie-watchlist*`) so visitors land on the current one. Keep
-     `movie-watchlist-react-springboot-mysql` public: the EyeLevel page links to it as the 2021 version.
+     `movie-watchlist-react-springboot-mysql` public: the eyelevel page links to it as the 2021 version.
 5. **Small fixes on GitHub** (optional now that neither repo is on the site):
    - `vector3d/README.md` lists subtract, dot product and normalize as done, but they're
      commented out in `vector3d.py`.
@@ -161,18 +172,19 @@ résumé always works no matter what the 3D is doing.
    `aircraft.ts` and the gains in `autopilot.ts`, and keep `npm test` green. That makes it
    genuinely yours to discuss in interviews.
 
-## Next milestones
+## Next
 
-- **M6: Interactive pressurization demo.** The controller now runs in the sim (MFD AIR
-  page). Next: a 2D-canvas version you can disturb (change altitude, open a valve, watch it
-  recover), embedded in the C-130J case study.
-- **M7: "Take the controls".** Keyboard, touch or gamepad flying, with the autopilot
+- ~~**Pressurization in the C-130J case study.**~~ Done: the cabin-pressure figure from Read
+  (Milestone 9), the version you can disturb (gains, a rate limit, feedback and a bleed-air
+  drop), is also at the end of the MilViz case study, labeled as this site's own controller.
+- **"Take the controls".** Keyboard, touch or gamepad flying, with the autopilot
   as a stability augmentation you can switch off. Opt-in, never in the way of reading.
-- **M8: Polish.**
+- **Polish.**
   - a custom domain;
-  - Lighthouse CI budgets on pull requests;
+  - Lighthouse CI budgets on pull requests (the December 2026 scores above make a baseline);
   - privacy-friendly analytics (e.g. Plausible or GoatCounter);
-  - optional ambient sound (off by default);
-  - an RSS-driven "Writing" section from Critical Bits.
+  - ~~optional ambient sound~~ done: engine sound and music are switches on the
+    glareshield, off by default;
+  - an RSS-driven "Writing" section from Critical Bits (the site links to it today).
 - **Maybe:** a 6-DOF rigid-body model behind the same interface; a WebGPU renderer once
   it's the safe default.

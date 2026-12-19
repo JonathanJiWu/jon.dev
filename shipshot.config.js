@@ -9,6 +9,8 @@ import { milvizDisplays } from './shots/milviz-mfd.js';
 
 const GH = 'https://jonathanjiwu.github.io';
 const hideDemoNote = '.demo-note { display: none !important; }';
+// Isles of Resistance's screenshots, at the last commit that has them.
+const islesShots = 'https://raw.githubusercontent.com/JonathanJiWu/Isles-of-Resistance/7882e04fdddad8f1ff32a84db55e7346726ef993/docs/screenshots';
 
 // Novel Architect's own sample novel (novel_architect.py, _demo_answers), so its screens show a
 // plan in progress rather than empty forms.
@@ -187,10 +189,11 @@ export default {
       glow: ['rgb(40 150 190 / 0.26)', 'rgb(220 70 60 / 0.14)'],
       glowAt: ['22% 14%', '82% 86%'],
       shots: {
-        menu: { download: 'https://raw.githubusercontent.com/JonathanJiWu/Isles-of-Resistance/main/docs/screenshots/menu.png', title: 'Isles of Resistance' },
-        assault: { download: 'https://raw.githubusercontent.com/JonathanJiWu/Isles-of-Resistance/main/docs/screenshots/assault.png', title: 'Isles of Resistance' },
+        // Pinned to the last commit that has them: 1.3.1's cleanup removed docs/screenshots.
+        menu: { download: `${islesShots}/menu.png`, title: 'Isles of Resistance' },
+        assault: { download: `${islesShots}/assault.png`, title: 'Isles of Resistance' },
       },
-      notes: 'A Windows game: the sources are the screenshots in the repo’s docs/screenshots, so a release with new screenshots there refreshes this shot.',
+      notes: 'A Windows game: the sources are screenshots from its repository, pinned to commit 7882e04 because main no longer has docs/screenshots. Its README now takes its pictures from docs/readme; to show a newer look, pick a full-window title screen and battle there, or take new screenshots of the game, and update islesShots.',
     },
 
     'cyberpunk-2d77': {
