@@ -1,6 +1,6 @@
 ---
 title: ebook_sync
-summary: Sends DRM-free books from a computer to a Kobo e-reader over Wi-Fi and updates them in place, on the Kobo’s stock firmware. Pairing once over USB changes one line in the Kobo’s settings; after that, the Kobo’s own Sync button brings new books, new editions and deletions, while store purchases keep syncing.
+summary: Sends DRM-free books to a Kobo e-reader over Wi-Fi, from a computer or a home server, and updates them in place, on the Kobo’s stock firmware. Pairing once over USB changes one line in the Kobo’s settings; after that, the Kobo’s own Sync button brings new books, new editions and deletions, while store purchases keep syncing.
 kind: Personal
 period: '2026'
 stack: [Go, SQLite, JavaScript, Playwright, Docker, GitHub Actions]
@@ -41,8 +41,9 @@ passes through to the Kobo store, so store purchases keep syncing as before.
   computer off. Chrome or Edge pairs the Kobo from the browser, and on Android the app installs
   from Chrome and takes books from the Share menu.
 
-Version 1.0.0 for Windows is on GitHub: double-click `ebsync.exe`, and the app opens in the
-browser and walks through pairing. The online mode is on the main branch, not yet in a release.
+Version 1.1.0 is on GitHub. On Windows, double-click `ebsync.exe`, and the app opens in the
+browser and walks through pairing. To run it online, a container image for x86-64 and ARM
+comes with compose files for a home NAS behind Tailscale Funnel or a server behind Caddy.
 
 ## Careful with the Kobo
 

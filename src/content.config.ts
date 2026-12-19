@@ -35,6 +35,8 @@ const projects = defineCollection({
         imageAlt: z.string().optional(),
         /** A line under the shot, when it needs one (an illustration, say, rather than a screenshot). */
         imageNote: z.string().optional(),
+        /** An interactive figure shown after the case study: `cabin-loop` is the cabin-pressure loop. */
+        figure: z.enum(['cabin-loop']).optional(),
         links: z
           .array(
             z.object({
