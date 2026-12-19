@@ -63,7 +63,7 @@ Click a cockpit display to lean in to it; click its keys to press them.
 
 ## Updating the content
 
-All the text comes from two places. You shouldn't need to touch any markup.
+All the text comes from three places. You shouldn't need to touch any markup.
 
 - **`src/data/profile.ts`** holds the intro, bio, facts, what you're looking for, skills,
   strengths, interests, experience (teaching and robotics included) and education. To add
@@ -95,6 +95,19 @@ All the text comes from two places. You shouldn't need to touch any markup.
 
   The card's title links to the first `live` or `play` link, otherwise to the `source`
   link, otherwise to the case study. Every link also appears as a button.
+- **`src/content/writing/*.md`** holds the dev blog, one Markdown file per post, each with
+  its own page at `/writing/<file name>/`. A post that names a project links back to its
+  case study, and the case study links to the post:
+
+  ```yaml
+  ---
+  title: The post's title
+  summary: One or two sentences, under the title and in link previews.
+  date: 2026-12-19          # the day it was published
+  project: eyelevel         # optional: the project's file name in src/content/projects/
+  ---
+  The post, in Markdown.
+  ```
 - **The product shots** in `src/assets/projects/` (1600×1000) are made with
   [shipshot](https://github.com/JonathanJiWu/shipshot) from `shipshot.config.js`: which
   pages each shot shows, at what size and in what state. Astro resizes and converts them at
@@ -144,8 +157,8 @@ src/
   scripts/    boot.ts: Fly/Read, section tracking, the "should this device run 3D?" decision.
   components/ Astro components (hero, sections, Fly HUD, flight plan, engineering panel…).
   data/       profile.ts: the résumé content.
-  content/    Markdown case studies.
-  pages/      index, /projects/[slug]/, 404, robots.txt.
+  content/    Markdown case studies and dev blog posts.
+  pages/      index, /projects/[slug]/, /writing/[slug]/, 404, robots.txt.
 ```
 
 **Why the split.** The simulation has no rendering dependency, so it runs and is tested
