@@ -1,4 +1,4 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 
@@ -52,4 +52,21 @@ const projects = defineCollection({
       }),
 });
 
-export const collections = { projects };
+/**
+ * Dev blog posts. One Markdown file per post in src/content/writing/, each with its own page at
+ * /writing/<file name>/. A post about a project names it, and that project's case study links to it.
+ */
+const writing = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/writing' }),
+  schema: z.object({
+    title: z.string(),
+    /** One or two sentences: what the post is about. Shown under the title and in link previews. */
+    summary: z.string(),
+    /** The day it was published. */
+    date: z.coerce.date(),
+    /** The project it's about (its file name in src/content/projects/), if any. */
+    project: reference('projects').optional(),
+  }),
+});
+
+export const collections = { projects, writing };

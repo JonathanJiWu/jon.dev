@@ -15,6 +15,10 @@ const { title, summary, kind, org, role, period, stack, links, status, image, im
 // The thing itself first (the live site or game), then downloads, then the code.
 const order = { live: 0, play: 0, download: 1, source: 2, other: 3 } as const;
 const sorted = [...links].sort((a, b) => order[a.kind] - order[b.kind]);
+// Dev blog posts about this project, newest first.
+const posts = (await getCollection('writing', (w) => w.data.project?.id === project.id)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
 const { Content } = await render(project);
 ---
 
@@ -62,6 +66,13 @@ const { Content } = await render(project);
             ))}
           </p>
         )
+      }
+      {
+        posts.map((w) => (
+          <p class="post-link">
+            <span class="mono">From the dev blog:</span> <a href={url(`/writing/${w.id}/`)}>{w.data.title}</a>
+          </p>
+        ))
       }
     </header>
     {
@@ -178,6 +189,17 @@ const { Content } = await render(project);
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem;
+  }
+
+  .post-link {
+    color: var(--ink-2);
+  }
+
+  .post-link .mono {
+    color: var(--ink-3);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
   .prose :global(h2) {

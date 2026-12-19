@@ -1,6 +1,7 @@
 /**
  * The site's house style, checked: American spelling everywhere, and curly apostrophes and
- * quotes in the text that isn't Markdown (the profile, and each project's frontmatter).
+ * quotes in the text that isn't Markdown (the profile, and each project's and dev blog post's
+ * frontmatter).
  * Markdown bodies get their quotes curled at build time, so only their spelling is checked.
  */
 import { readFileSync, readdirSync } from 'node:fs';
@@ -20,14 +21,20 @@ function strings(value: unknown): string[] {
   return [];
 }
 
-const dir = join(process.cwd(), 'src/content/projects');
-const projects = readdirSync(dir)
-  .filter((f) => f.endsWith('.md'))
-  .map((f) => {
-    const text = readFileSync(join(dir, f), 'utf8');
-    const [, front = '', body = ''] = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(text) ?? [];
-    return { file: f, front, body: body.replace(/```[\s\S]*?```/g, '') };
-  });
+/** The Markdown files in one content folder: each one's frontmatter, and its body without code blocks. */
+function entries(folder: string) {
+  const dir = join(process.cwd(), folder);
+  return readdirSync(dir)
+    .filter((f) => f.endsWith('.md'))
+    .map((f) => {
+      const text = readFileSync(join(dir, f), 'utf8');
+      const [, front = '', body = ''] = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(text) ?? [];
+      return { file: f, front, body: body.replace(/```[\s\S]*?```/g, '') };
+    });
+}
+
+const projects = entries('src/content/projects');
+const posts = entries('src/content/writing');
 
 /** The frontmatter values a visitor reads: titles, summaries, captions, alt text, link labels. */
 function visibleFrontmatter(front: string): string[] {
@@ -50,6 +57,15 @@ describe('house style', () => {
 
   it('each project uses American spelling', () => {
     for (const p of projects) {
+      expect(p.front, p.file).not.toMatch(BRITISH);
+      expect(p.body, p.file).not.toMatch(BRITISH);
+    }
+  });
+
+  it('each dev blog post uses curly apostrophes and quotes in its frontmatter, and American spelling', () => {
+    expect(posts.length).toBeGreaterThan(0);
+    for (const p of posts) {
+      for (const s of visibleFrontmatter(p.front)) expect(s, `${p.file}: ${s}`).not.toMatch(STRAIGHT);
       expect(p.front, p.file).not.toMatch(BRITISH);
       expect(p.body, p.file).not.toMatch(BRITISH);
     }
