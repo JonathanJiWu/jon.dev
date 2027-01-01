@@ -4,37 +4,37 @@
       "checked": "2026-12-09"
     },
     "cyberpunk-2d77": {
-      "checked": "2026-12-16",
-      "commit": "dc0590b3cb48823472042db8717900462b7dace4"
+      "checked": "2027-01-01",
+      "commit": "1093db1c86e6be684db25ace0b5303d7800f824b"
     },
     "ebook-sync": {
-      "checked": "2026-12-18",
-      "commit": "671041a9b6870f09099c6269a3a79442e28d1cf9"
+      "checked": "2027-01-01",
+      "commit": "f0d9bea0db7406bac4a23d1db13c08ea506d66f6"
     },
     "event-stream-processing": {
       "checked": "2026-12-09",
       "commit": "632cb19e04dfbcd50c419c252a8c80f4a3c769fb"
     },
     "eyelevel": {
-      "checked": "2026-12-18",
-      "commit": "5540fb6525e91f2ed48042a7ac7635c223d853b1"
+      "checked": "2027-01-01",
+      "commit": "ab2cba7dc8e031f32d488560305e800c50ee2fdd"
     },
     "flight-portfolio": {
-      "checked": "2026-12-18",
-      "commit": "6648042adfc1f533d975cb88d7c775f77effa668",
+      "checked": "2027-01-01",
+      "commit": "a27a717a98d0627fa57254ea237f5825d8018ebe",
       "release": null,
       "homepage": null
     },
     "isles-of-resistance": {
-      "checked": "2026-12-18",
-      "commit": "5efd0d9a09168b474cc9066ff9d6c73c5a0a8452"
+      "checked": "2027-01-01",
+      "commit": "004807c5a9c0b84c5ae12b603baa61827da172e1"
     },
     "motion-simulation": {
       "checked": "2026-12-09"
     },
     "novel-architect": {
-      "checked": "2026-12-18",
-      "commit": "2ea280660ea35be52418244234e807f171801bff"
+      "checked": "2027-01-01",
+      "commit": "2795f650bd14b6ca21f33a52f6846552a7b7cbf4"
     },
     "reddit-listener": {
       "checked": "2026-12-18",
