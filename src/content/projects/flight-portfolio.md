@@ -201,7 +201,7 @@ can't trigger a spiral of catch-up steps, and the integrator allocates nothing p
 
 ## Tested like a simulation
 
-There are 274 tests. They check the properties that matter, not just that code runs:
+There are 275 tests. They check the properties that matter, not just that code runs:
 
 - **Physics:**
   - a trimmed aircraft stays trimmed;

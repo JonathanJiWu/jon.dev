@@ -213,9 +213,9 @@ for example Cloudflare Pages, Netlify or Vercel.
 
 ## Testing
 
-`npm test` runs 274 tests in about 10 seconds: 262 on the simulation and the world, and 12
-on the site itself (the cabin-pressure figure, the house style of its text, and where project
-links go). The simulation and world tests cover:
+`npm test` runs 275 tests in about 10 seconds: 262 on the simulation and the world, and 13
+on the site itself (the cabin-pressure figure, the house style of its text and the dev blog's,
+and where project links go). The simulation and world tests cover:
 
 - physics: ISA against standard tables; trimmed flight stays trimmed; coordinated turns at
   g·tan φ / V; RK4 fourth-order convergence; exact wind drift; flaps, gear and thrust lapse;
