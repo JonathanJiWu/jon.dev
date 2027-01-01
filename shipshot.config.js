@@ -9,8 +9,8 @@ import { milvizDisplays } from './shots/milviz-mfd.js';
 
 const GH = 'https://jonathanjiwu.github.io';
 const hideDemoNote = '.demo-note { display: none !important; }';
-// Isles of Resistance's screenshots, at the last commit that has them.
-const islesShots = 'https://raw.githubusercontent.com/JonathanJiWu/Isles-of-Resistance/7882e04fdddad8f1ff32a84db55e7346726ef993/docs/screenshots';
+// Isles of Resistance's screenshots, at its 1.5.0 release (the Command Table look).
+const islesShots = 'https://raw.githubusercontent.com/JonathanJiWu/Isles-of-Resistance/43be32505f70886284aa1f19a638a9363556f04b/docs/screenshots';
 
 // Novel Architect's own sample novel (novel_architect.py, _demo_answers), so its screens show a
 // plan in progress rather than empty forms.
@@ -189,11 +189,11 @@ export default {
       glow: ['rgb(40 150 190 / 0.26)', 'rgb(220 70 60 / 0.14)'],
       glowAt: ['22% 14%', '82% 86%'],
       shots: {
-        // Pinned to the last commit that has them: 1.3.1's cleanup removed docs/screenshots.
-        menu: { download: `${islesShots}/menu.png`, title: 'Isles of Resistance' },
-        assault: { download: `${islesShots}/assault.png`, title: 'Isles of Resistance' },
+        // The Defend Taiwan campaign over the title screen, then a battle turn (Mission 5, turn 3).
+        campaign: { download: `${islesShots}/campaign.png`, title: 'Isles of Resistance' },
+        crossing: { download: `${islesShots}/crossing.png`, title: 'Isles of Resistance' },
       },
-      notes: 'A Windows game: the sources are screenshots from its repository, pinned to commit 7882e04 because main no longer has docs/screenshots. Its README now takes its pictures from docs/readme; to show a newer look, pick a full-window title screen and battle there, or take new screenshots of the game, and update islesShots.',
+      notes: 'A Windows game: the sources are full-window screenshots (1600×900) from its repository’s docs/screenshots, pinned to the commit of its 1.5.0 release (43be325), so they show a released look. For a newer release, point islesShots at its commit; the game’s tests/screenshots.gd captures more screens, a plain title screen among them.',
     },
 
     'cyberpunk-2d77': {
